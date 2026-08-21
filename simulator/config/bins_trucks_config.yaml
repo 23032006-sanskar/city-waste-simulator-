@@ -1,0 +1,296 @@
+# Phase 2 seed data: bins and trucks.
+#
+# This is a SIBLING config file to area_config.yaml -- area_config.yaml is
+# frozen (Phase 1) and is not modified by Phase 2.
+#
+# All bin/truck node references below must correspond to node_ids that
+# already exist in the Phase 1 CityGraph (N1-N12). Validation of this is
+# performed in code (CityGraph is the single source of truth for which
+# nodes exist), not just assumed here.
+#
+# This file contains PUBLIC/WORLD-STATE seed data only (bin/truck metadata
+# as it would realistically be known without any sensor/observation
+# engine). Hidden ground-truth values (actual_fill_pct, etc.) are NOT
+# stored here -- see ground_truth_seed.yaml-equivalent section below,
+# which is loaded only by the isolated ground_truth package, never by any
+# API router.
+
+bins:
+  - bin_id: B1
+    node_id: N2
+    capacity_kg: 300
+    location_type: SCHOOL
+    iot_available: true
+    sensor_id: SNS-B1
+    last_observation_time: null
+
+  - bin_id: B2
+    node_id: N3
+    capacity_kg: 660
+    location_type: MARKET
+    iot_available: true
+    sensor_id: SNS-B2
+    last_observation_time: null
+
+  - bin_id: B3
+    node_id: N3
+    capacity_kg: 660
+    location_type: MARKET
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B4
+    node_id: N4
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B5
+    node_id: N4
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B6
+    node_id: N5
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B7
+    node_id: N5
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: true
+    sensor_id: SNS-B7
+    last_observation_time: null
+
+  - bin_id: B8
+    node_id: N6
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B9
+    node_id: N6
+    capacity_kg: 240
+    location_type: RESIDENTIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B10
+    node_id: N7
+    capacity_kg: 500
+    location_type: HOSPITAL
+    iot_available: true
+    sensor_id: SNS-B10
+    last_observation_time: null
+
+  - bin_id: B11
+    node_id: N7
+    capacity_kg: 500
+    location_type: HOSPITAL
+    iot_available: true
+    sensor_id: SNS-B11
+    last_observation_time: null
+
+  - bin_id: B12
+    node_id: N8
+    capacity_kg: 400
+    location_type: COMMERCIAL
+    iot_available: true
+    sensor_id: SNS-B12
+    last_observation_time: null
+
+  - bin_id: B13
+    node_id: N8
+    capacity_kg: 400
+    location_type: COMMERCIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B14
+    node_id: N9
+    capacity_kg: 400
+    location_type: COMMERCIAL
+    iot_available: true
+    sensor_id: SNS-B14
+    last_observation_time: null
+
+  - bin_id: B15
+    node_id: N9
+    capacity_kg: 400
+    location_type: COMMERCIAL
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+  - bin_id: B16
+    node_id: N12
+    capacity_kg: 120
+    location_type: PUBLIC_AREA
+    iot_available: false
+    sensor_id: null
+    last_observation_time: null
+
+trucks:
+  - truck_id: T1
+    capacity_kg: 5000
+    current_load_kg: 0
+    current_node_id: N10
+    vehicle_type: COMPACTOR
+    status: AVAILABLE
+    speed_kmph: 25
+
+  - truck_id: T2
+    capacity_kg: 1500
+    current_load_kg: 0
+    current_node_id: N10
+    vehicle_type: MINI_TRUCK
+    status: AVAILABLE
+    speed_kmph: 35
+
+  - truck_id: T3
+    capacity_kg: 3000
+    current_load_kg: 0
+    current_node_id: N10
+    vehicle_type: TIPPER
+    status: AVAILABLE
+    speed_kmph: 30
+
+# ---------------------------------------------------------------------------
+# GROUND TRUTH SEED SECTION
+# ---------------------------------------------------------------------------
+# HIDDEN. This section is loaded ONLY by ground_truth/ground_truth_store.py.
+# No API router, schema, or app.state attribute exposed to HTTP responses
+# may read this section. It exists in the same physical file as the public
+# bin/truck data purely for seed-authoring convenience (one file to keep in
+# sync per bin), NOT because the two are treated the same by the code --
+# the loader functions that read "bins"/"trucks" above and the loader
+# function that reads "ground_truth" below are entirely separate code
+# paths (see config/settings.py: load_bins_trucks_config() vs. the
+# ground_truth package's own reader).
+ground_truth:
+  bins:
+    - bin_id: B1
+      actual_fill_pct: 22
+      actual_fill_kg: 66
+      actual_fill_rate_pct_per_min: 0.03
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B2
+      actual_fill_pct: 48
+      actual_fill_kg: 317
+      actual_fill_rate_pct_per_min: 0.14
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B3
+      actual_fill_pct: 41
+      actual_fill_kg: 271
+      actual_fill_rate_pct_per_min: 0.13
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B4
+      actual_fill_pct: 30
+      actual_fill_kg: 72
+      actual_fill_rate_pct_per_min: 0.06
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B5
+      actual_fill_pct: 25
+      actual_fill_kg: 60
+      actual_fill_rate_pct_per_min: 0.05
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B6
+      actual_fill_pct: 35
+      actual_fill_kg: 84
+      actual_fill_rate_pct_per_min: 0.06
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B7
+      actual_fill_pct: 28
+      actual_fill_kg: 67
+      actual_fill_rate_pct_per_min: 0.05
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B8
+      actual_fill_pct: 33
+      actual_fill_kg: 79
+      actual_fill_rate_pct_per_min: 0.06
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B9
+      actual_fill_pct: 20
+      actual_fill_kg: 48
+      actual_fill_rate_pct_per_min: 0.05
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B10
+      actual_fill_pct: 44
+      actual_fill_kg: 220
+      actual_fill_rate_pct_per_min: 0.09
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B11
+      actual_fill_pct: 37
+      actual_fill_kg: 185
+      actual_fill_rate_pct_per_min: 0.08
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B12
+      actual_fill_pct: 52
+      actual_fill_kg: 208
+      actual_fill_rate_pct_per_min: 0.12
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B13
+      actual_fill_pct: 46
+      actual_fill_kg: 184
+      actual_fill_rate_pct_per_min: 0.11
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B14
+      actual_fill_pct: 39
+      actual_fill_kg: 156
+      actual_fill_rate_pct_per_min: 0.10
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B15
+      actual_fill_pct: 44
+      actual_fill_kg: 176
+      actual_fill_rate_pct_per_min: 0.11
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"
+
+    - bin_id: B16
+      actual_fill_pct: 18
+      actual_fill_kg: 22
+      actual_fill_rate_pct_per_min: 0.02
+      actual_sensor_condition: NORMAL
+      actual_last_collected_time: "2026-08-16T18:30:00"

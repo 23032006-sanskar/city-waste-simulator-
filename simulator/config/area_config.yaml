@@ -1,0 +1,204 @@
+# Small digital-city area inspired by KIIT / Patia / Kalarahanga / Damana,
+# Bhubaneswar. This is static WORLD STATE seed data only -- no bins, trucks,
+# events, or intelligence-relevant fields belong in this file. Those are
+# introduced in later phases as separate config sections.
+
+nodes:
+  - node_id: N1
+    name: "KIIT Square"
+    location_type: INTERSECTION
+    lat: 20.3550
+    lng: 85.8158
+
+  - node_id: N2
+    name: "KIIT Campus"
+    location_type: SCHOOL
+    lat: 20.3561
+    lng: 85.8189
+
+  - node_id: N3
+    name: "Patia Market"
+    location_type: MARKET
+    lat: 20.3502
+    lng: 85.8079
+
+  - node_id: N4
+    name: "Patia Residential Block"
+    location_type: RESIDENTIAL
+    lat: 20.3486
+    lng: 85.8112
+
+  - node_id: N5
+    name: "Kalarahanga"
+    location_type: RESIDENTIAL
+    lat: 20.3612
+    lng: 85.8033
+
+  - node_id: N6
+    name: "Damana"
+    location_type: RESIDENTIAL
+    lat: 20.3465
+    lng: 85.8201
+
+  - node_id: N7
+    name: "KIMS Hospital Zone"
+    location_type: HOSPITAL
+    lat: 20.3529
+    lng: 85.8142
+
+  - node_id: N8
+    name: "Patia Commercial Strip"
+    location_type: COMMERCIAL
+    lat: 20.3518
+    lng: 85.8095
+
+  - node_id: N9
+    name: "Chandrasekharpur Commercial"
+    location_type: COMMERCIAL
+    lat: 20.3441
+    lng: 85.8167
+
+  - node_id: N10
+    name: "Waste Collection Depot"
+    location_type: DEPOT
+    lat: 20.3475
+    lng: 85.8055
+
+  - node_id: N11
+    name: "Infocity Square"
+    location_type: INTERSECTION
+    lat: 20.3391
+    lng: 85.8121
+
+  - node_id: N12
+    name: "Community Public Park"
+    location_type: PUBLIC_AREA
+    lat: 20.3545
+    lng: 85.8210
+
+roads:
+  - road_id: R1
+    start_node: N1
+    end_node: N2
+    distance_km: 1.2
+    road_type: LOCAL
+    lane_count: 2
+    speed_limit_kmph: 30
+    normal_travel_time_min: 3.5
+
+  - road_id: R2
+    start_node: N1
+    end_node: N3
+    distance_km: 2.1
+    road_type: COLLECTOR
+    lane_count: 2
+    speed_limit_kmph: 40
+    normal_travel_time_min: 4.5
+
+  - road_id: R3
+    start_node: N3
+    end_node: N4
+    distance_km: 0.9
+    road_type: LOCAL
+    lane_count: 2
+    speed_limit_kmph: 25
+    normal_travel_time_min: 2.5
+
+  - road_id: R4
+    start_node: N1
+    end_node: N5
+    distance_km: 2.6
+    road_type: COLLECTOR
+    lane_count: 2
+    speed_limit_kmph: 40
+    normal_travel_time_min: 5.0
+
+  - road_id: R5
+    start_node: N1
+    end_node: N6
+    distance_km: 1.8
+    road_type: LOCAL
+    lane_count: 2
+    speed_limit_kmph: 30
+    normal_travel_time_min: 4.0
+
+  - road_id: R6
+    start_node: N1
+    end_node: N7
+    distance_km: 1.5
+    road_type: ARTERIAL
+    lane_count: 4
+    speed_limit_kmph: 50
+    normal_travel_time_min: 2.5
+
+  - road_id: R7
+    start_node: N3
+    end_node: N8
+    distance_km: 0.7
+    road_type: LOCAL
+    lane_count: 2
+    speed_limit_kmph: 25
+    normal_travel_time_min: 2.0
+
+  - road_id: R8
+    start_node: N8
+    end_node: N9
+    distance_km: 3.2
+    road_type: ARTERIAL
+    lane_count: 4
+    speed_limit_kmph: 50
+    normal_travel_time_min: 5.5
+
+  - road_id: R9
+    start_node: N4
+    end_node: N10
+    distance_km: 1.4
+    road_type: COLLECTOR
+    lane_count: 2
+    speed_limit_kmph: 35
+    normal_travel_time_min: 3.0
+
+  - road_id: R10
+    start_node: N9
+    end_node: N11
+    distance_km: 1.9
+    road_type: COLLECTOR
+    lane_count: 2
+    speed_limit_kmph: 40
+    normal_travel_time_min: 3.5
+
+  - road_id: R11
+    start_node: N10
+    end_node: N11
+    distance_km: 2.3
+    road_type: ARTERIAL
+    lane_count: 4
+    speed_limit_kmph: 50
+    normal_travel_time_min: 4.0
+
+  - road_id: R12
+    start_node: N2
+    end_node: N12
+    distance_km: 1.1
+    road_type: LOCAL
+    lane_count: 2
+    speed_limit_kmph: 30
+    normal_travel_time_min: 2.8
+
+  - road_id: R13
+    start_node: N7
+    end_node: N9
+    distance_km: 2.4
+    road_type: ARTERIAL
+    lane_count: 4
+    speed_limit_kmph: 50
+    normal_travel_time_min: 4.2
+
+  - road_id: R14
+    start_node: N5
+    end_node: N6
+    distance_km: 3.0
+    road_type: COLLECTOR
+    lane_count: 2
+    speed_limit_kmph: 35
+    normal_travel_time_min: 6.0

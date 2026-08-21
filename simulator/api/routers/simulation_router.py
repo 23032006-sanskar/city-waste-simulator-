@@ -1,0 +1,39 @@
+"""
+Simulation control endpoint.
+
+ISOLATION GUARANTEE: this file contains no import of the ground_truth
+package. It only calls request.app.state.simulation_engine.tick() (which
+internally touches ground truth, but that engine is simulator-internal,
+not part of the API layer) and reads request.app.state.clock's existing
+public properties to build the response. No hidden ground-truth field is
+ever read or returned here.
+
+DETERMINISM: each call advances exactly one simulation tick. Nothing here
+is driven by real-world elapsed time, background timers, or random
+scheduling -- the same sequence of calls always produces the same
+resulting simulation state (see tests/test_phase3.py,
+test_deterministic_tick_sequence).
+
+This endpoint makes NO decisions: it does not decide whether a tick
+should happen (the caller decides that, by choosing to call it), does not
+decide what should happen to any bin, and does not decide when
+collection, dispatch, or any other action should occur.
+"""
+
+from fastapi import APIRouter, Request
+
+from api.schemas.simulation_schemas import SimulationTickResponse
+
+router = APIRouter()
+
+
+@router.post("/simulation/tick", response_model=SimulationTickResponse)
+def post_simulation_tick(request: Request) -> SimulationTickResponse:
+    engine = request.app.state.simulation_engine
+    engine.tick()
+
+    clock = request.app.state.clock
+    return SimulationTickResponse(
+        tick_number=clock.tick_number,
+        sim_datetime=clock.sim_datetime.isoformat(),
+    )
