@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Waste Simulator</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #0e1620; color: #dfe9f1; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  button, select, input { font: inherit; }
+  .banner { display: none; background: #7f1d1d; color: #fee2e2; padding: 7px 16px; font-size: 12.5px; }
+  .banner.on { display: block; }
+
+  /* top bar */
+  .top { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: #131f2b; border-bottom: 1px solid #1f3040; flex-wrap: wrap; }
+  .brand { font-weight: 800; letter-spacing: .3px; color: #5eead4; font-size: 16px; white-space: nowrap; margin-right: 4px; }
+  .chip { background: #1b2b3a; border: 1px solid #2a3f52; border-radius: 7px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+  .chip b { color: #fff; font-weight: 600; }
+  .tickbtn { margin-left: auto; background: #14b8a6; color: #04211d; border: 0; border-radius: 7px; padding: 9px 15px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .tickbtn:disabled { opacity: .55; cursor: wait; }
+
+  /* map (shared by both views) */
+  .mapwrap { flex: 1; position: relative; overflow: hidden; background: radial-gradient(ellipse at 40% 35%, #16283a 0%, #0e1620 70%); min-width: 0; }
+  .mapwrap svg { width: 100%; height: 100%; display: block; }
+  svg text { font-family: system-ui, "Segoe UI", sans-serif; }
+  .legend { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 6px 10px; border-radius: 8px; font-size: 11px; background: #131f2bcc; border: 1px solid #24384a; color: #cfe0ec; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .legend .ln { display: inline-block; width: 16px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: 1px; }
+
+  /* ---------- simple view ---------- */
+  .sview { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 16px; background: #101a25; border-bottom: 1px solid #1f3040; }
+  .kpi { background: #172534; border: 1px solid #23374a; border-radius: 10px; padding: 8px 12px; min-width: 0; }
+  .kpi .k { font-size: 11.5px; color: #9db3c4; }
+  .kpi .v { font-size: 20px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .v small { font-size: 11.5px; font-weight: 600; color: #9db3c4; }
+  .sbody { flex: 1; display: flex; min-height: 0; }
+  .guide { width: 390px; flex: none; background: #111b26; border-left: 1px solid #1f3040; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .step { display: flex; gap: 10px; background: #172534; border: 1px solid #23374a; border-radius: 10px; padding: 10px 12px; }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #14b8a6; color: #04211d; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .stepbody { flex: 1; min-width: 0; }
+  .step b { font-size: 13px; color: #fff; }
+  .step p { margin: 2px 0 6px; font-size: 11.5px; color: #9db3c4; }
+  .guide select, .guide input { width: 100%; background: #1b2b3a; border: 1px solid #2a3f52; color: #dfe9f1; border-radius: 7px; padding: 6px 8px; font-size: 12px; }
+  .ghost { background: #1b2b3a; border: 1px solid #2f475c; color: #dfe9f1; border-radius: 7px; padding: 6px 9px; font-weight: 600; font-size: 11.5px; cursor: pointer; }
+  .ghost.on { background: #14b8a6; border-color: #14b8a6; color: #04211d; }
+  .stepbtn { background: #1b2b3a; border: 1px solid #2f475c; color: #5eead4; border-radius: 7px; padding: 7px 12px; font-weight: 600; font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .stepbtn:disabled { opacity: .55; cursor: wait; }
+  .plainfeed { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+  .plainfeed li { font-size: 11.5px; color: #c4d5e2; display: flex; gap: 7px; align-items: flex-start; }
+  .plainfeed li i { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex: none; }
+  .plainfeed li .ptime { color: #7f97ab; white-space: nowrap; }
+  .plainfeed li.empty { color: #7f97ab; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .evtform { background: #14202c; border: 1px solid #24384a; border-radius: 8px; padding: 8px; margin-top: 8px; }
+  .formrow { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+  .formrow label { font-size: 11px; color: #8aa3b6; }
+  .formrow select, .formrow input { background: #1b2b3a; border: 1px solid #2a3f52; color: #dfe9f1; border-radius: 7px; padding: 6px 8px; font-size: 12px; width: 100%; }
+  .formrow.hide { display: none; }
+  .injectbtn { background: #14b8a6; color: #04211d; border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 12.5px; cursor: pointer; width: 100%; }
+  .injectbtn:disabled { opacity: .55; cursor: wait; }
+  .ctlmsg, .scnmsg { font-size: 11.5px; color: #8aa3b6; min-height: 16px; word-break: break-word; }
+  .ctlmsg { margin-top: 8px; }
+  .ctlmsg.err, .scnmsg.err { color: #fca5a5; }
+  .btnrow { display: flex; gap: 8px; }
+  .btnrow > * { flex: 1; }
+
+  /* ---------- advanced view (same tools as before) ---------- */
+  .advbody { flex: 1; display: flex; min-height: 0; }
+  .side { width: 370px; background: #111b26; border-left: 1px solid #1f3040; display: flex; flex-direction: column; min-height: 0; flex: none; }
+  .tabs { display: flex; gap: 4px; padding: 10px 12px 0; border-bottom: 1px solid #1f3040; }
+  .tab { padding: 6px 12px 8px; border-radius: 7px 7px 0 0; font-size: 12px; color: #8aa3b6; cursor: pointer; background: transparent; border: 0; }
+  .tab.on { background: #1b2b3a; color: #5eead4; font-weight: 700; }
+  .tabpane { flex: 1; overflow: auto; padding: 10px 12px; display: none; min-height: 0; }
+  .tabpane.on { display: block; }
+  .evrow { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px dashed #22354a; }
+  .evrow:last-child { border-bottom: 0; }
+  .evrow .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; }
+  .evrow .etype { font-weight: 700; font-size: 12px; }
+  .evrow .edet { color: #8fa6b7; font-size: 11.5px; word-break: break-word; }
+  .evrow .etime { color: #6e879b; font-size: 10.5px; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+  .empty { color: #6e879b; font-size: 12px; padding: 14px 2px; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 12px; }
+  .kv div { display: flex; justify-content: space-between; gap: 8px; background: #1b2b3a; border-radius: 6px; padding: 5px 8px; }
+  .kv span { color: #8aa3b6; }
+  .kv b { font-weight: 700; color: #fff; }
+  .sec { font-size: 11px; color: #7d95a8; text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 6px; }
+  .etype-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 2px; border-bottom: 1px dashed #22354a; }
+  .etype-row:last-child { border-bottom: 0; }
+  .scnbox { background: #1b2b3a; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+  .scnbox .muted { color: #8aa3b6; }
+  .act { display: flex; gap: 8px; font-size: 11.5px; padding: 4px 0; border-bottom: 1px dashed #22354a; }
+  .act:last-child { border-bottom: 0; }
+  .act .ticktag { color: #5eead4; font-weight: 700; white-space: nowrap; }
+  .act .actname { font-weight: 600; }
+  .act .params { color: #8aa3b6; word-break: break-word; }
+  .queue { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .qrow { display: flex; gap: 8px; align-items: center; background: #1b2b3a; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; }
+  .qrow .qtext { flex: 1; min-width: 0; word-break: break-word; }
+  .brow { border: 1px solid #24384a; border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #14202c; }
+  .browhead { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #7d95a8; margin-bottom: 6px; }
+  .rmbtn { background: transparent; border: 0; color: #fca5a5; cursor: pointer; font-size: 13px; line-height: 1; padding: 2px 4px; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #8aa3b6; margin-bottom: 8px; }
+  .sidefoot { padding: 10px 12px 12px; border-top: 1px solid #1f3040; display: flex; flex-direction: column; gap: 8px; background: #0f1923; flex: none; }
+  .lbl { font-size: 11px; color: #7d95a8; text-transform: uppercase; letter-spacing: .5px; }
+  .sidefoot select { background: #1b2b3a; border: 1px solid #2a3f52; color: #dfe9f1; border-radius: 7px; padding: 6px 8px; font-size: 12px; width: 100%; }
+  .loadbtn { background: #1b2b3a; color: #5eead4; border: 1px solid #2a3f52; border-radius: 7px; padding: 8px 14px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+  .loadbtn:disabled { opacity: .55; cursor: wait; }
+
+  /* ---------- top navigation ---------- */
+  .navbtn { background: #1b2b3a; border: 1px solid #2f475c; color: #5eead4; border-radius: 7px; padding: 9px 12px; font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .navbtn.on { background: #14b8a6; border-color: #14b8a6; color: #04211d; }
+
+  /* ---------- benchmark view (Test & Compare) ---------- */
+  .bench { flex: 1; overflow: auto; padding: 16px 18px 40px; min-height: 0; }
+  .bhead { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; }
+  .bhead h1 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+  .bsub { margin: 0; color: #9db3c4; font-size: 12.5px; max-width: 760px; }
+  .bcard { background: #131f2b; border: 1px solid #23374a; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .bcard .sec { margin-top: 0; }
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+  .bench .formrow input, .bench .formrow select { background: #1b2b3a; border: 1px solid #2a3f52; color: #dfe9f1; border-radius: 7px; padding: 6px 8px; font-size: 12px; width: 100%; }
+  .bench .formrow label { font-size: 11px; color: #8aa3b6; }
+  .hint { font-size: 11.5px; color: #8aa3b6; margin-top: 8px; }
+  .activetest { background: #172534; border: 1px solid #2a4a5c; border-radius: 9px; padding: 10px 12px; margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 12.5px; }
+  .activetest b { color: #fff; }
+  .activetest .big { font-size: 17px; font-weight: 800; color: #5eead4; }
+  .btools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .blabel { font-size: 11.5px; color: #8aa3b6; }
+  .btools select { background: #1b2b3a; border: 1px solid #2a3f52; color: #dfe9f1; border-radius: 7px; padding: 6px 8px; font-size: 12px; }
+  .tablewrap { overflow: auto; border: 1px solid #23374a; border-radius: 9px; }
+  table.runs { border-collapse: collapse; width: 100%; font-size: 12px; min-width: 860px; }
+  table.runs th, table.runs td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #1f3040; white-space: nowrap; }
+  table.runs th { background: #172534; color: #9db3c4; font-weight: 600; font-size: 11px; }
+  table.runs td.rnum, table.runs th.rnum { text-align: right; }
+  table.runs tr:last-child td { border-bottom: 0; }
+  table.runs .sys { font-weight: 700; color: #fff; }
+  .delbtn { background: transparent; border: 0; color: #fca5a5; cursor: pointer; font-size: 12px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+  .chart { background: #172534; border: 1px solid #23374a; border-radius: 9px; padding: 10px 12px; }
+  .chart h3 { margin: 0 0 8px; font-size: 12px; color: #cfe0ec; }
+  .bar-row { display: grid; grid-template-columns: minmax(70px, 130px) 1fr auto; gap: 8px; align-items: center; font-size: 11.5px; margin-bottom: 6px; }
+  .bar-row .bname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c4d5e2; }
+  .bar-track { display: block; height: 12px; background: #0f1b29; border-radius: 6px; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; background: #14b8a6; border-radius: 6px; }
+  .bar-val { color: #fff; font-weight: 700; min-width: 56px; text-align: right; }
+  .bnote { margin-top: 10px; font-size: 11.5px; }
+  .muted { color: #8aa3b6; }
+  .badge-err { color: #fca5a5; font-weight: 600; font-size: 11px; }
+
+  /* ---------- manual view ---------- */
+  .manual { flex: 1; overflow: auto; padding: 20px 24px 60px; min-height: 0; background: #0e1620; }
+  .man { max-width: 920px; margin: 0 auto; }
+  .man h1 { font-size: 22px; margin: 0 0 4px; color: #fff; }
+  .man .lead { color: #9db3c4; margin: 0 0 14px; font-size: 13px; }
+  .man h2 { font-size: 16px; margin: 26px 0 8px; color: #5eead4; border-bottom: 1px solid #1f3040; padding-bottom: 5px; }
+  .man h3 { font-size: 13px; margin: 14px 0 4px; color: #fff; }
+  .man p, .man li { font-size: 12.5px; color: #c4d5e2; line-height: 1.55; }
+  .man ul, .man ol { margin: 6px 0 10px; padding-left: 20px; }
+  .man li { margin-bottom: 3px; }
+  .man code { background: #1b2b3a; border: 1px solid #2a3f52; border-radius: 4px; padding: 1px 5px; font: 11.5px/1.4 Consolas, "Courier New", monospace; color: #a7f3d0; }
+  .man pre { background: #101a25; border: 1px solid #23374a; border-radius: 8px; padding: 10px 12px; overflow: auto; font: 11.5px/1.5 Consolas, "Courier New", monospace; color: #d7e5ef; margin: 6px 0 12px; }
+  .man pre code { background: transparent; border: 0; padding: 0; color: inherit; font: inherit; }
+  .man table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; font-size: 12px; }
+  .man th, .man td { border: 1px solid #23374a; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .man th { background: #172534; color: #cfe0ec; }
+  .man td { color: #c4d5e2; overflow-wrap: anywhere; }
+  .man code { overflow-wrap: anywhere; }
+  .man p, .man li { overflow-wrap: anywhere; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+  .toc a { color: #5eead4; text-decoration: none; background: #172534; border: 1px solid #23374a; border-radius: 7px; padding: 4px 9px; font-size: 11.5px; }
+  .toc a:hover { background: #1b2b3a; }
+  .callout { background: #172534; border-left: 3px solid #14b8a6; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0 12px; font-size: 12.5px; color: #c4d5e2; }
+  .callout.warn { border-left-color: #f59e0b; }
+
+  @media (max-width: 1100px) {
+    body { overflow: auto; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .sbody { flex-direction: column; }
+    .sbody .mapwrap { height: 52vh; flex: none; }
+    .guide { width: 100%; border-left: 0; border-top: 1px solid #1f3040; overflow: visible; }
+  }
+  @media (max-width: 900px) {
+    .advbody { flex-direction: column; }
+    .advbody .mapwrap { height: 52vh; flex: none; }
+    .side { width: 100%; border-left: 0; border-top: 1px solid #1f3040; min-height: 60vh; }
+  }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">Cannot reach the simulator API. Check that the server is running.</div>
+<div class="top">
+  <span class="brand">Smart Waste Simulator</span>
+  <span class="chip">Step <b id="chipTick">–</b></span>
+  <span class="chip" id="chipClock">–</span>
+  <span class="chip" id="chipWeather">–</span>
+  <button class="tickbtn" id="tickBtn">Step forward 5 minutes ▶</button>
+  <button class="navbtn" id="benchBtn">📊 Test &amp; Compare</button>
+  <button class="navbtn" id="manualBtn">? Manual</button>
+  <button class="navbtn" id="advBtn">⚙ Advanced for testers</button>
+</div>
+
+<!-- ================= SIMPLE VIEW ================= -->
+<div class="sview" id="simpleView">
+  <div class="kpis" id="kpis"></div>
+  <div class="sbody">
+    <div class="mapwrap" id="mapSimple"></div>
+    <div class="guide">
+      <div class="step">
+        <div class="num">1</div>
+        <div class="stepbody">
+          <b>Choose a scenario</b>
+          <p>Pick a situation to practice. It adds real events at set steps.</p>
+          <select id="scnSelect"></select>
+          <div class="btnrow" style="margin-top:6px">
+            <button class="stepbtn" id="scnLoadBtn" style="margin-top:0">Load scenario</button>
+            <button class="loadbtn" id="resetBtn">Reset world</button>
+          </div>
+          <div class="ctlmsg" id="scnLoadMsg"></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div class="stepbody">
+          <b>What is happening</b>
+          <p>Each event in simple words.</p>
+          <ul class="plainfeed" id="plainFeed"></ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="stepbody">
+          <b>Add an event (for testing)</b>
+          <p>Choose something to happen now.</p>
+          <div class="btns" id="evtBtns">
+            <button class="ghost" data-act="block_road" type="button">Close a road</button>
+            <button class="ghost" data-act="traffic_change" type="button">Change traffic</button>
+            <button class="ghost" data-act="accident" type="button">Accident</button>
+            <button class="ghost" data-act="truck_breakdown" type="button">Truck breakdown</button>
+            <button class="ghost" data-act="weather_change" type="button">Change weather</button>
+          </div>
+          <div id="evtForm"></div>
+          <div class="ctlmsg" id="evtMsg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADVANCED VIEW (for testers) ================= -->
+<div class="advbody" id="advancedView" hidden>
+  <div class="mapwrap" id="mapAdv"></div>
+  <div class="side">
+    <div class="tabs">
+      <button class="tab on" data-tab="events">Events</button>
+      <button class="tab" data-tab="report">Evaluation</button>
+      <button class="tab" data-tab="scenario">Scenarios</button>
+      <button class="tab" data-tab="controls">Controls</button>
+    </div>
+    <div class="tabpane on" id="paneEvents"></div>
+    <div class="tabpane" id="paneReport"></div>
+    <div class="tabpane" id="paneScenario">
+      <div id="scnCurrent"></div>
+      <div class="sec">Create a scenario</div>
+      <div class="formrow">
+        <label for="newScnName">Library name</label>
+        <input id="newScnName" type="text" placeholder="my_test_scenario" spellcheck="false">
+      </div>
+      <div id="builderRows"></div>
+      <button class="loadbtn" id="addActionBtn" style="width:100%;margin-bottom:8px">+ Add action</button>
+      <div class="chk"><input type="checkbox" id="scnOverwrite"><label for="scnOverwrite">Overwrite if the name exists</label></div>
+      <button class="injectbtn" id="saveScnBtn">Save &amp; load scenario</button>
+      <div class="ctlmsg" id="builderMsg"></div>
+      <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:8px">Saved as a YAML file in scenarios/library/. Only raw disturbances are allowed.</div>
+    </div>
+    <div class="tabpane" id="paneControls">
+      <div class="formrow">
+        <label for="ctlAction">Disturbance</label>
+        <select id="ctlAction">
+          <option value="block_road">Block road</option>
+          <option value="traffic_change">Traffic change</option>
+          <option value="accident">Accident</option>
+          <option value="truck_breakdown">Truck breakdown</option>
+          <option value="weather_change">Weather change</option>
+        </select>
+      </div>
+      <div class="formrow" id="rowRoad"><label for="ctlRoad">Road</label><select id="ctlRoad"></select></div>
+      <div class="formrow" id="rowTraffic"><label for="ctlTraffic">Traffic state</label><select id="ctlTraffic"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>JAM</option></select></div>
+      <div class="formrow" id="rowTime"><label for="ctlTime">Current travel time (min)</label><input id="ctlTime" type="number" min="0" step="0.5" value="10"></div>
+      <div class="formrow" id="rowTruck"><label for="ctlTruck">Truck</label><select id="ctlTruck"></select></div>
+      <div class="formrow" id="rowText"><label for="ctlText" id="ctlTextLabel">Reason (optional)</label><input id="ctlText" type="text" placeholder="MANUAL"></div>
+      <div class="btnrow">
+        <button class="injectbtn" id="injectBtn">Inject event</button>
+        <button class="loadbtn" id="queueBtn">Add to list</button>
+      </div>
+      <div class="queue" id="ctlQueue"></div>
+      <div class="btnrow" id="queueActions" style="display:none;margin-top:8px">
+        <button class="injectbtn" id="injectAllBtn">Inject all</button>
+        <button class="loadbtn" id="clearQueueBtn">Clear</button>
+      </div>
+      <div class="ctlmsg" id="ctlMsg"></div>
+      <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:10px">Raw disturbances only. The simulator records the event and changes world state. It makes no decision.</div>
+    </div>
+    <div class="sidefoot">
+      <span class="lbl">Scenario library</span>
+      <select id="librarySelect"></select>
+      <button class="loadbtn" id="loadBtn">Load scenario</button>
+      <div class="scnmsg" id="scnMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TEST & COMPARE VIEW ================= -->
+<div class="bench" id="benchmarkView" hidden>
+  <div class="bhead">
+    <div>
+      <h1>Test &amp; Compare</h1>
+      <p class="bsub">Time your waste app on the same scenario and compare the facts side by side. Starting a test resets the world, loads the scenario and starts the clock. The simulator records facts only: no score and no winner.</p>
+    </div>
+    <button class="loadbtn" id="helpBenchBtn" type="button">? Open manual</button>
+  </div>
+
+  <div class="bcard">
+    <div class="sec">1 · Start a test</div>
+    <div class="bgrid">
+      <div class="formrow"><label for="runSystem">System name</label><input id="runSystem" type="text" placeholder="Team Alpha" maxlength="60"></div>
+      <div class="formrow"><label for="runScenario">Scenario</label><select id="runScenario"></select></div>
+      <div class="formrow"><label for="runMode">How will you drive your app?</label>
+        <select id="runMode">
+          <option value="manual">Manual: my app calls the simulator API</option>
+          <option value="auto">Auto: simulator calls my app's decision URL</option>
+        </select>
+      </div>
+      <div class="formrow" id="rowRunUrl" hidden><label for="runUrl">Your decision URL (POST)</label><input id="runUrl" type="text" placeholder="http://127.0.0.1:9000/decide" spellcheck="false"></div>
+      <div class="formrow" id="rowRunRounds" hidden><label for="runRounds">Max rounds (one round = one decision + one step)</label><input id="runRounds" type="number" min="1" max="500" value="30"></div>
+      <div class="formrow" id="rowRunDelay" hidden><label for="runDelay">Wait between rounds in ms (optional)</label><input id="runDelay" type="number" min="0" max="10000" value="0"></div>
+    </div>
+    <div class="btnrow" style="max-width:520px">
+      <button class="injectbtn" id="runStartBtn" type="button">Start test</button>
+      <button class="loadbtn" id="runFinishBtn" type="button" hidden>Finish test</button>
+    </div>
+    <div class="ctlmsg" id="runMsg"></div>
+    <div class="activetest" id="activeRun" hidden></div>
+    <div class="hint" id="runHint"></div>
+  </div>
+
+  <div class="bcard">
+    <div class="sec">2 · Results <span id="runsCount" class="muted"></span></div>
+    <div class="btools">
+      <label class="blabel" for="runFilter">Scenario:</label>
+      <select id="runFilter"></select>
+      <button class="loadbtn" id="runsRefreshBtn" type="button">Refresh</button>
+      <button class="loadbtn" id="runsCsvBtn" type="button">Download CSV</button>
+    </div>
+    <div class="tablewrap"><table class="runs" id="runsTable"></table></div>
+    <div class="charts" id="runCharts"></div>
+    <div class="muted bnote" id="runNote"></div>
+  </div>
+</div>
+
+<!-- ================= MANUAL VIEW ================= -->
+<div class="manual" id="manualView" hidden>
+<div class="man">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+    <h1>Complete Manual</h1>
+    <div style="display:flex;gap:8px">
+      <button class="loadbtn" id="manualGoBenchBtn" type="button">Open Test &amp; Compare</button>
+      <button class="loadbtn" id="manualCloseBtn" type="button">← Close manual</button>
+    </div>
+  </div>
+  <p class="lead">Everything you need: how the dashboard works, how to add events and scenarios, how to test your own waste management app, and how to compare several apps on the same scenario.</p>
+  <div class="toc">
+    <a href="#m-start">1. Start here</a>
+    <a href="#m-words">2. Words</a>
+    <a href="#m-screen">3. The screen</a>
+    <a href="#m-simple">4. Simple view</a>
+    <a href="#m-events">5. Add events</a>
+    <a href="#m-scenarios">6. Scenarios</a>
+    <a href="#m-advanced">7. Advanced tools</a>
+    <a href="#m-testing">8. Test your app</a>
+    <a href="#m-auto">9. Auto-test URL</a>
+    <a href="#m-bench">10. Compare results</a>
+    <a href="#m-api">11. API list</a>
+    <a href="#m-rules">12. Rules</a>
+    <a href="#m-faq">13. FAQ</a>
+  </div>
+
+  <h2 id="m-start">1. Start here</h2>
+  <p>This app is a <b>simulator</b>. It builds a small city waste-collection world: 12 places (N1 to N12), 14 roads (R1 to R14), 16 bins (B1 to B16) and 3 trucks (T1 to T3). Bins fill, roads close, traffic jams happen, trucks break, and weather changes.</p>
+  <p>Your own waste management app is the <b>decision maker</b>. It reads the facts from this simulator, decides what to do, and sends commands back. The simulator runs the commands exactly as given and records what happened.</p>
+  <div class="callout"><b>Important:</b> this simulator never decides anything. It does not estimate fill, predict, score, rank, pick a truck or a bin, or choose a route. All of that belongs to your app.</div>
+  <h3>Start the server</h3>
+  <pre><code>.\.venv314\Scripts\python.exe -m uvicorn main:app --reload</code></pre>
+  <p>Then open <code>http://127.0.0.1:8000/dashboard/</code>. Interactive API docs are at <code>http://127.0.0.1:8000/docs</code>.</p>
+
+  <h2 id="m-words">2. Words you will see</h2>
+  <table>
+    <tr><th>Word</th><th>What it means</th></tr>
+    <tr><td>Step (tick)</td><td>One call of <code>POST /simulation/tick</code> moves the simulator clock forward by 5 minutes. Bins fill a little, sensors take new readings, and scenario actions for that step fire. Nothing moves on its own between steps.</td></tr>
+    <tr><td>Scenario</td><td>A saved list of raw disturbances at set steps, for example "close R14 at step 2". The library files are in <code>scenarios/library/</code>.</td></tr>
+    <tr><td>Bin and truck IDs</td><td>Bins are B1 to B16. Trucks are T1, T2, T3. Each bin sits at a node (place) and each truck starts at N10 (Waste Collection Depot).</td></tr>
+    <tr><td>Observation</td><td>A raw sensor reading: <code>sensor_reading_pct</code> for one bin at one time. Only bins with a sensor send readings. Readings can be wrong.</td></tr>
+    <tr><td>Hidden truth</td><td>The real fill and real sensor condition. It stays inside the simulator and is never shown by the public API.</td></tr>
+    <tr><td>Event</td><td>A raw fact in the event log: ROAD_BLOCKED, TRAFFIC_CHANGED, ACCIDENT, TRUCK_BREAKDOWN, WEATHER_CHANGED, COMMAND_EXECUTED, COMMAND_FAILED, COMMAND_INVALIDATED, COLLECT_COMPLETED.</td></tr>
+    <tr><td>Disturbance</td><td>A raw world event added by a tester, either by hand or from a scenario. It is not a decision.</td></tr>
+    <tr><td>Command</td><td>A request your app sends for a truck: <code>/dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code>. The simulator checks it mechanically and accepts or refuses it.</td></tr>
+    <tr><td>Run (test)</td><td>One timed test of one system on one scenario. A run records facts: real time, steps, commands, collections, kg collected.</td></tr>
+  </table>
+
+  <h2 id="m-screen">3. The screen</h2>
+  <p>The top bar is always there: Step number, day and time, weather, the <b>Step forward 5 minutes</b> button, and three view buttons:</p>
+  <ul>
+    <li><b>Simple view</b> (default): 4 summary cards, the map, and 3 steps on the right.</li>
+    <li><b>📊 Test &amp; Compare</b>: start a timed test of a system, see results and charts.</li>
+    <li><b>? Manual</b>: this page.</li>
+    <li><b>⚙ Advanced for testers</b>: raw event list, evaluation report, scenario builder, manual disturbance controls.</li>
+  </ul>
+  <h3>Map colours</h3>
+  <ul>
+    <li>Roads: green = light traffic, amber = busy, orange = heavy or jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow.</li>
+    <li>Bins: a ring shows the latest sensor reading. Green = 40% or less, amber = 41 to 70%, red = more than 70%, grey dashed = no reading or no sensor. The number next to the ring is the raw sensor reading in %.</li>
+    <li>Trucks: a small label shows truck ID and status in plain words (for example "T1 working", "T3 broken"). Hover on the map gives full details.</li>
+  </ul>
+
+  <h2 id="m-simple">4. Use the simple view</h2>
+  <ol>
+    <li><b>Step 1 – Choose a scenario.</b> Pick a situation and press <b>Load scenario</b>. If you want a clean world first, press <b>Reset world</b> (it puts Step back to 0, clears events and clears the loaded scenario).</li>
+    <li><b>Press Step forward 5 minutes.</b> Each press moves the clock one step and runs any scenario action scheduled for that step. Most scenarios have actions at step 1 or step 2. If you load a scenario after the world is already past a step, those past actions will not fire. Reset first for a clean start.</li>
+    <li><b>Step 2 – What is happening.</b> Read the events in plain sentences, for example "8:10 AM Road R14 (Kalarahanga → Damana) is closed. Reason: Waterlogging." The newest event is at the top. The map and the 4 cards update too.</li>
+    <li><b>Step 3 – Add an event (for testing).</b> Pick a button, fill the small form and press <b>Add event</b>. The event happens now, at the current step.</li>
+  </ol>
+  <p>The 4 summary cards show: bins with a sensor reading over 70%, the fullest bin by raw sensor reading, closed roads, and broken trucks. They show facts only.</p>
+
+  <h2 id="m-events">5. Add an event</h2>
+  <table>
+    <tr><th>Button</th><th>Fields</th><th>API call (POST /controls/event)</th></tr>
+    <tr><td>Close a road</td><td>Road, Why? (optional text)</td><td><code>{"action":"block_road","params":{"road_id":"R1","reason":"waterlogging"}}</code></td></tr>
+    <tr><td>Change traffic</td><td>Road, How busy? (Light, Busy, Heavy, Traffic jam), Travel time in minutes</td><td><code>{"action":"traffic_change","params":{"road_id":"R2","traffic_state":"JAM","current_travel_time_min":14}}</code></td></tr>
+    <tr><td>Accident</td><td>Road, What happened? (optional text)</td><td><code>{"action":"accident","params":{"road_id":"R13","description":"collision"}}</code></td></tr>
+    <tr><td>Truck breakdown</td><td>Truck, Why? (optional text)</td><td><code>{"action":"truck_breakdown","params":{"truck_id":"T3","reason":"engine failure"}}</code></td></tr>
+    <tr><td>Change weather</td><td>Weather (Clear, Light rain, Heavy rain)</td><td><code>{"action":"weather_change","params":{"weather":"HEAVY_RAIN"}}</code></td></tr>
+  </table>
+  <p>Each disturbance adds one raw event and changes the world state. If a road closes, trucks whose route uses that road are stopped with a COMMAND_INVALIDATED event. The simulator never chooses what to do next; that is your app's job.</p>
+
+  <h2 id="m-scenarios">6. Scenarios</h2>
+  <p>The scenario library has 10 ready scenarios. Load one in the simple view (Step 1), in Advanced → Scenarios, or at the bottom of the Advanced sidebar.</p>
+  <table>
+    <tr><th>Name in the picker</th><th>File name</th><th>What happens</th></tr>
+    <tr><td>Normal Monday (calm day)</td><td>normal_monday</td><td>No disturbances. A calm baseline day.</td></tr>
+    <tr><td>Heavy rain — Monsoon</td><td>monsoon</td><td>Step 1: heavy rain. Step 2: R14 closes (waterlogging).</td></tr>
+    <tr><td>Festival traffic</td><td>festival</td><td>Step 1: R2 becomes heavy traffic (9 min), weather becomes Festival day (clear).</td></tr>
+    <tr><td>All problems together</td><td>hero</td><td>Step 1: heavy rain and R2 traffic jam (14 min). Step 2: R14 closes, accident on R13, truck T3 breaks down.</td></tr>
+    <tr><td>Accident on R13</td><td>accident</td><td>Step 2: accident on R13, then R13 closes.</td></tr>
+    <tr><td>Hospital emergency</td><td>hospital_emergency</td><td>Step 1: R6 traffic jam (12 min) and accident on R13 (hospital access).</td></tr>
+    <tr><td>Truck breakdown</td><td>truck_breakdown</td><td>Step 2: truck T2 breaks down (engine failure).</td></tr>
+    <tr><td>Sunday (light traffic)</td><td>sunday</td><td>Step 2: R2 becomes light traffic (3.5 min).</td></tr>
+    <tr><td>Bins without sensors</td><td>non_iot_region</td><td>Step 1: R5 becomes medium traffic (5 min). Many bins in this area have no sensor.</td></tr>
+    <tr><td>Faulty sensors</td><td>sensor_failure</td><td>Step 1: weather flag SENSOR_OBSERVATION_DEMO. Sensor readings are noisy in this scenario.</td></tr>
+  </table>
+  <div class="callout warn"><b>Timing rule:</b> a scenario action runs only when the simulator reaches its tick. Loading a scenario does <b>not</b> reset the world. To start clean, press <b>Reset world</b> (or call <code>POST /simulation/reset</code>), then load the scenario. Starting a test in Test &amp; Compare resets the world and loads the scenario for you.</div>
+
+  <h3>Create your own scenario in the dashboard</h3>
+  <ol>
+    <li>Open <b>⚙ Advanced for testers</b> and click the <b>Scenarios</b> tab.</li>
+    <li>Type a <b>Library name</b>: lowercase letters, digits, <code>_</code> or <code>-</code>, up to 40 characters (example: <code>my_test</code>).</li>
+    <li>For each action pick a <b>Tick</b> (1 or more), an <b>Action type</b> and its fields. Press <b>+ Add action</b> for more rows.</li>
+    <li>Tick <b>Overwrite if the name exists</b> only when you want to replace an old file.</li>
+    <li>Press <b>Save &amp; load scenario</b>. The file is saved as <code>scenarios/library/&lt;name&gt;.yaml</code> and loaded into the world.</li>
+  </ol>
+  <p>Example scenario file:</p>
+  <pre><code>scenario:
+  id: my_test
+scripted_events:
+  - tick: 1
+    action: block_road
+    params: {road_id: R14, reason: WATERLOGGING}
+  - tick: 2
+    action: truck_breakdown
+    params: {truck_id: T3, reason: ENGINE_FAILURE}</code></pre>
+  <p>Or by API: save the scenario with <code>POST /scenarios/library</code> using this JSON body:</p>
+  <pre><code>{
+  "name": "my_test",
+  "definition": {
+    "scenario": {"id": "my_test"},
+    "scripted_events": [
+      {"tick": 1, "action": "block_road", "params": {"road_id": "R14", "reason": "WATERLOGGING"}},
+      {"tick": 2, "action": "truck_breakdown", "params": {"truck_id": "T3", "reason": "ENGINE_FAILURE"}}
+    ]
+  },
+  "overwrite": false
+}</code></pre>
+  <p>Set <code>"overwrite": true</code> to replace an existing name. Then load it with <code>POST /scenarios/library/my_test</code>.</p>
+
+  <h2 id="m-advanced">7. Advanced tools for testers</h2>
+  <ul>
+    <li><b>Events tab</b>: the raw event log with event type, entity, raw data and event ID.</li>
+    <li><b>Evaluation tab</b>: the read-only factual report: tick, scenario actions executed, observations, commands received/accepted/rejected, invalidations, collections, roads blocked, trucks broken, events by type. No scores.</li>
+    <li><b>Scenarios tab</b>: the loaded scenario with its actions, plus the scenario builder.</li>
+    <li><b>Controls tab</b>: inject one raw disturbance now, or build a list (Add to list) and send all at once (Inject all).</li>
+  </ul>
+  <p>Raw endpoints: <code>POST /controls/event</code> for one event, <code>POST /controls/events</code> with <code>{"events":[{"action":...,"params":...}]}</code> for a batch.</p>
+
+  <h2 id="m-testing">8. Test your own waste app (manual mode)</h2>
+  <p>Your waste app runs as its own program. It talks to this simulator over HTTP. On every cycle it reads facts, decides, and sends commands.</p>
+  <ol>
+    <li>Start this simulator.</li>
+    <li>Open <b>📊 Test &amp; Compare</b>. Type your system name, pick a scenario, keep mode <b>Manual</b> and press <b>Start test</b>. This resets the world, loads the scenario and starts the real-time clock.</li>
+    <li>Run your app. Its loop should look like this:
+      <pre><code>1. GET /city/state, /bins, /trucks, /observations, /events
+2. decide (your own logic)
+3. POST commands: /dispatch, /route, /move, /collect, /return-to-depot
+4. POST /simulation/tick
+5. repeat until your app is done
+6. read GET /evaluation/report if you want the factual summary</code></pre>
+    </li>
+    <li>Press <b>Finish test</b> in Test &amp; Compare (or call <code>POST /runs/{run_id}/finish</code>). The result is saved and shown in the table and charts.</li>
+  </ol>
+  <h3>How commands work</h3>
+  <ul>
+    <li><b>POST /dispatch</b> <code>{"truck_id":"T1","target_node_id":"N2"}</code> sets the destination.</li>
+    <li><b>POST /route</b> <code>{"truck_id":"T1","path":["N10","N11","N9","N7","N1","N2"]}</code> sets the road path. You choose the path; the simulator never chooses it.</li>
+    <li><b>POST /move</b> <code>{"truck_id":"T1"}</code> moves the truck one node along its path.</li>
+    <li><b>POST /collect</b> <code>{"truck_id":"T1","bin_id":"B1"}</code> collects a bin. The truck must be at the bin's node.</li>
+    <li><b>POST /return-to-depot</b> <code>{"truck_id":"T1","path":[...]}</code> sends the truck back to N10 (path is optional).</li>
+  </ul>
+  <p>Each command returns <code>{"accepted": true/false, "detail": ..., "reason_code": ...}</code>. A refused command gets HTTP status 409 and a COMMAND_FAILED event. Check the response every time.</p>
+  <h3>Copy-paste example</h3>
+  <pre><code>curl -X POST http://127.0.0.1:8000/runs/start -H "Content-Type: application/json" -d "{\"system_name\":\"My Team\",\"scenario_name\":\"hero\"}"
+curl -X POST http://127.0.0.1:8000/dispatch -H "Content-Type: application/json" -d "{\"truck_id\":\"T1\",\"target_node_id\":\"N2\"}"
+curl -X POST http://127.0.0.1:8000/route -H "Content-Type: application/json" -d "{\"truck_id\":\"T1\",\"path\":[\"N10\",\"N11\",\"N9\",\"N7\",\"N1\",\"N2\"]}"
+curl -X POST http://127.0.0.1:8000/move -H "Content-Type: application/json" -d "{\"truck_id\":\"T1\"}"     (call 5 times)
+curl -X POST http://127.0.0.1:8000/collect -H "Content-Type: application/json" -d "{\"truck_id\":\"T1\",\"bin_id\":\"B1\"}"
+curl -X POST http://127.0.0.1:8000/simulation/tick
+curl http://127.0.0.1:8000/evaluation/report
+curl -X POST http://127.0.0.1:8000/runs/RUN-000001/finish</code></pre>
+
+  <h2 id="m-auto">9. Auto-test mode (decision URL)</h2>
+  <p>This is the easiest way for any outside user to plug in a waste app or website. Your app exposes <b>one</b> HTTP endpoint. The simulator calls it every round, applies the commands it returns, and steps forward one tick.</p>
+  <ol>
+    <li>In your app add an endpoint, for example <code>POST http://127.0.0.1:9000/decide</code>. It receives the same public facts as the API: <code>{"tick", "sim_datetime", "city", "bins", "trucks", "observations", "events", "report"}</code>. No hidden truth is sent.</li>
+    <li>It returns <code>{"commands": [...], "done": false}</code>. Each command is <code>{"path":"/route","body":{...}}</code>. Allowed paths: <code>/dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code>.</li>
+    <li>In Test &amp; Compare choose mode <b>Auto</b>, type your URL and max rounds, then press <b>Start test</b>. The simulator calls your URL, applies your commands, ticks, and repeats. If your answer has <code>"done": true</code>, the test stops at once. When max rounds is reached, the test also stops. Then the result is saved and shown.</li>
+  </ol>
+  <p>Each round: facts sent → your commands applied → one tick → next round. Commands with a bad path or bad body are skipped and listed in the run's <code>relay_errors</code>. If your URL cannot be reached, the test ends with a relay error and the facts collected so far.</p>
+  <p>Small example endpoint:</p>
+  <pre><code>from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.post("/decide")
+def decide(facts: dict):
+    t1 = next(t for t in facts["trucks"] if t["truck_id"] == "T1")
+    if facts["tick"] == 0:
+        return {"commands": [
+            {"path": "/dispatch", "body": {"truck_id": "T1", "target_node_id": "N2"}},
+            {"path": "/route", "body": {"truck_id": "T1", "path": ["N10", "N11", "N9", "N7", "N1", "N2"]}},
+        ]}
+    if t1["current_location"]["node_id"] == "N2":
+        return {"commands": [{"path": "/collect", "body": {"truck_id": "T1", "bin_id": "B1"}}], "done": True}
+    if t1["status"] == "MOVING":
+        return {"commands": [{"path": "/move", "body": {"truck_id": "T1"}}]}
+    return {"commands": [], "done": True}</code></pre>
+  <p>A ready example is in this repo: <code>examples/decision_app.py</code>. Run it from the simulator folder:</p>
+  <pre><code>.venv314/Scripts/python.exe examples/decision_app.py</code></pre>
+  <p>It listens on <code>http://127.0.0.1:9000/decide</code>. In Test &amp; Compare choose mode <b>Auto</b>, type that URL, pick a scenario and press <b>Start test</b>. Because the simulator calls your URL from the server side, CORS is not needed.</p>
+
+  <h2 id="m-bench">10. Test &amp; Compare: how results work</h2>
+  <p>Every finished run is saved in <code>benchmark/runs.json</code> and shown in the results table. The table shows facts only:</p>
+  <table>
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>Time (s)</td><td>Real seconds from Start test to Finish test. A slow app or slow network adds to this.</td></tr>
+    <tr><td>Steps</td><td>How many simulation steps the run took. Sim time (min) = Steps × 5.</td></tr>
+    <tr><td>Commands ok / refused</td><td>Commands accepted and commands refused by the simulator.</td></tr>
+    <tr><td>Collections</td><td>How many bins were collected (COLLECT_COMPLETED events).</td></tr>
+    <tr><td>Collected kg</td><td>Total waste weight collected (sum of collected_weight_kg).</td></tr>
+    <tr><td>Closed roads, Broken trucks</td><td>World state at the end of the run.</td></tr>
+    <tr><td>Scenario actions</td><td>How many scripted scenario actions had fired by the end.</td></tr>
+  </table>
+  <p>The charts show time taken, collections and collected kg per system for the chosen scenario filter. <b>Download CSV</b> saves the table, and <b>Delete</b> removes a saved run.</p>
+  <div class="callout warn"><b>Fair comparison:</b> compare runs with the same scenario, the same stop rule (for example max rounds) and the same machine. The timer runs from Start to Finish, so finish as soon as your app is done. The simulator records facts only. It does <b>not</b> calculate a score, a rank, or a winner. Use the numbers to compare systems yourself, or compute your own score outside from <code>GET /runs</code>.</div>
+
+  <h2 id="m-api">11. API cheat sheet</h2>
+  <table>
+    <tr><th>Endpoint</th><th>What it does</th></tr>
+    <tr><td><code>GET /health</code></td><td>Server health check.</td></tr>
+    <tr><td><code>GET /city/state</code></td><td>Nodes, roads (status, traffic, travel time), clock, weather.</td></tr>
+    <tr><td><code>GET /bins</code></td><td>Public bin data: ID, location, capacity, sensor presence.</td></tr>
+    <tr><td><code>GET /trucks</code></td><td>Public truck data: load, location, status.</td></tr>
+    <tr><td><code>GET /observations?bin_id=&amp;since=</code></td><td>Raw sensor readings.</td></tr>
+    <tr><td><code>GET /events?since=&amp;type=</code></td><td>Raw event log.</td></tr>
+    <tr><td><code>POST /simulation/tick</code></td><td>Step forward 5 minutes.</td></tr>
+    <tr><td><code>POST /simulation/reset</code></td><td>Reset the world to a clean start.</td></tr>
+    <tr><td><code>POST /dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code></td><td>Mechanical truck commands sent by your app.</td></tr>
+    <tr><td><code>GET /evaluation/report</code></td><td>Factual summary of the world so far.</td></tr>
+    <tr><td><code>GET /scenarios/current</code></td><td>The loaded scenario and its actions.</td></tr>
+    <tr><td><code>POST /scenarios/load</code></td><td>Load a scenario definition from the request body.</td></tr>
+    <tr><td><code>GET /scenarios/library</code></td><td>List scenario files in the library.</td></tr>
+    <tr><td><code>POST /scenarios/library</code></td><td>Save a new scenario YAML (<code>name</code>, <code>definition</code>, <code>overwrite</code>).</td></tr>
+    <tr><td><code>POST /scenarios/library/{name}</code></td><td>Load a scenario from the library.</td></tr>
+    <tr><td><code>POST /controls/event</code></td><td>Inject one raw disturbance.</td></tr>
+    <tr><td><code>POST /controls/events</code></td><td>Inject a batch of raw disturbances.</td></tr>
+    <tr><td><code>POST /runs/start</code></td><td>Reset, load scenario, start timer: <code>{"system_name", "scenario_name"}</code>.</td></tr>
+    <tr><td><code>POST /runs/{run_id}/finish</code></td><td>Stop timer, save facts, return the result.</td></tr>
+    <tr><td><code>GET /runs</code></td><td>Active run and all finished runs.</td></tr>
+    <tr><td><code>GET /runs/{run_id}</code></td><td>One run record.</td></tr>
+    <tr><td><code>DELETE /runs/{run_id}</code></td><td>Delete a finished run.</td></tr>
+    <tr><td><code>POST /benchmark/auto-run</code></td><td>Full auto test: <code>{"system_name", "decision_url", "scenario_name", "max_rounds", "round_delay_ms"}</code>.</td></tr>
+  </table>
+  <p>Full request and response details: open <code>http://127.0.0.1:8000/docs</code>.</p>
+
+  <h2 id="m-rules">12. Rules and limits</h2>
+  <ul>
+    <li><b>Facts only.</b> The public API never shows real fill, real sensor condition, or any score.</li>
+    <li><b>No decisions in the simulator.</b> It applies what you send and records what happens.</li>
+    <li><b>Sensor readings can be wrong.</b> Bins without a sensor have no readings. You can send trucks to them anyway.</li>
+    <li><b>One run at a time.</b> Finish or delete the active run before you start another.</li>
+    <li><b>Reset clears the world, not the results.</b> Saved runs stay in <code>benchmark/runs.json</code> until you delete them.</li>
+    <li><b>Auto-test calls the URL you type.</b> Use only URLs you trust. It is meant for local testing.</li>
+    <li><b>Floods and closures stop trucks.</b> If a road on a truck's path is closed, the simulator stops the truck and emits COMMAND_INVALIDATED. Your app must decide what to do next.</li>
+  </ul>
+
+  <h2 id="m-faq">13. FAQ and troubleshooting</h2>
+  <h3>The page says it cannot reach the simulator API</h3>
+  <p>The server is not running, or it runs on another port. Start uvicorn and open the dashboard from the same port, for example <code>http://127.0.0.1:8000/dashboard/</code>.</p>
+  <h3>The server does not start: port already in use</h3>
+  <p>Use another port: <code>-m uvicorn main:app --reload --port 8001</code>, then open <code>http://127.0.0.1:8001/dashboard/</code>.</p>
+  <h3>I see 404 for /favicon.ico or /v1/models in the logs</h3>
+  <p>These are harmless. /favicon.ico is the browser icon request. /v1/models comes from another local program that probes the port.</p>
+  <h3>I loaded a scenario but nothing happened</h3>
+  <p>Scenario actions fire when the simulator reaches their tick. Press <b>Reset world</b>, load the scenario again, then press <b>Step forward</b> enough times. Use Advanced → Scenarios to see the ticks.</p>
+  <h3>"A run is already active"</h3>
+  <p>Press <b>Finish test</b> in Test &amp; Compare first, or call <code>POST /runs/{run_id}/finish</code>. Check the active run ID with <code>GET /runs</code>.</p>
+  <h3>A command is refused (HTTP 409)</h3>
+  <p>Read <code>detail</code> and <code>reason_code</code> in the response. Common causes: truck not at the bin node, truck has no route, truck is broken, road is closed, truck is already busy. The simulator also logs a COMMAND_FAILED event.</p>
+  <h3>What happens to trucks on a step?</h3>
+  <p>A step moves the clock and runs engines (bin fill, sensors, scenario actions). Trucks move only when your app calls <code>/move</code> (or the auto-test relay sends it).</p>
+  <h3>Run the tests</h3>
+  <p><code>.venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"</code></p>
+</div>
+</div>
+
+<script>
+/* Display colors only. */
+const TRAFFIC_COL = { LOW: "#22c55e", MEDIUM: "#f59e0b", HIGH: "#f97316", JAM: "#ef4444" };
+const TRUCK_COL = {
+  AVAILABLE: "#22c55e", MOVING: "#38bdf8", COLLECTING: "#a78bfa", RETURNING: "#f59e0b",
+  BROKEN: "#ef4444", BLOCKED_ON_ROUTE: "#f97316", UNAVAILABLE: "#94a3b8"
+};
+const EVENT_COL = {
+  ROAD_BLOCKED: "#ef4444", TRAFFIC_CHANGED: "#38bdf8", ACCIDENT: "#f97316", TRUCK_BREAKDOWN: "#eab308",
+  WEATHER_CHANGED: "#a78bfa", COMMAND_EXECUTED: "#22c55e", COMMAND_FAILED: "#ef4444",
+  COMMAND_INVALIDATED: "#f97316", COLLECT_COMPLETED: "#2dd4bf"
+};
+
+/* Plain words for codes shown to a normal user. */
+const WEATHER_WORDS = { CLEAR: "Clear", RAIN: "Rain", LIGHT_RAIN: "Light rain", HEAVY_RAIN: "Heavy rain", HOT: "Very hot", FESTIVAL_CLEAR: "Festival day (clear)" };
+const TRUCK_WORDS = { AVAILABLE: "working", MOVING: "moving", COLLECTING: "collecting", RETURNING: "returning", BROKEN: "broken", BLOCKED_ON_ROUTE: "stuck (road closed)", UNAVAILABLE: "not available" };
+const TRAFFIC_WORDS = { LOW: "light", MEDIUM: "busy", HIGH: "heavy", JAM: "a traffic jam" };
+const SCENARIO_WORDS = {
+  normal_monday: "Normal Monday (calm day)", monsoon: "Heavy rain — Monsoon", festival: "Festival traffic",
+  hero: "All problems together", accident: "Accident on R13", hospital_emergency: "Hospital emergency",
+  truck_breakdown: "Truck breakdown", sunday: "Sunday (light traffic)", non_iot_region: "Bins without sensors",
+  sensor_failure: "Faulty sensors"
+};
+
+/* Raw disturbance form (advanced): which inputs each action shows, and its optional text field. */
+const CTL = {
+  block_road: { road: true, text: "reason", textLabel: "Reason (optional)", ph: "MANUAL" },
+  traffic_change: { road: true, traffic: true, time: true },
+  accident: { road: true, text: "description", textLabel: "Description (optional)", ph: "MANUAL" },
+  truck_breakdown: { truck: true, text: "reason", textLabel: "Reason (optional)", ph: "MANUAL" },
+  weather_change: { text: "weather", textLabel: "Weather", ph: "HEAVY_RAIN", needsText: true }
+};
+const CTL_ROWS = { road: "rowRoad", traffic: "rowTraffic", time: "rowTime", truck: "rowTruck" };
+const CTL_PARAMS = {
+  road: ["road_id", "ctlRoad"], traffic: ["traffic_state", "ctlTraffic"],
+  time: ["current_travel_time_min", "ctlTime"], truck: ["truck_id", "ctlTruck"]
+};
+const PANES = { events: "paneEvents", report: "paneReport", scenario: "paneScenario", controls: "paneControls" };
+const ACTION_LABELS = {
+  block_road: "Block road", traffic_change: "Traffic change", accident: "Accident",
+  truck_breakdown: "Truck breakdown", weather_change: "Weather change"
+};
+const BIN_R = 7.5, BIN_CIRC = 2 * Math.PI * BIN_R;
+
+/* Simple view: the five "add event" buttons and their fields. */
+const SIMPLE_EVENTS = {
+  block_road: { road: true, text: ["reason", "Why? (optional)", "waterlogging"] },
+  traffic_change: { road: true, traffic: true, time: true },
+  accident: { road: true, text: ["description", "What happened? (optional)", "collision"] },
+  truck_breakdown: { truck: true, text: ["reason", "Why? (optional)", "engine failure"] },
+  weather_change: { weather: true }
+};
+
+const state = {
+  city: null, bins: [], trucks: [], observations: [], events: [], report: null,
+  scenario: null, library: [], queue: [], busy: false, evtAction: null,
+  view: "simple", runs: [], activeRun: null
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hhmm = (ts) => ((ts || "").includes("T") ? ts.slice(11, 16) : "");
+const word = (code) => {
+  const s = String(code ?? "").toLowerCase().replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const weatherWord = (code) => WEATHER_WORDS[code] || word(code);
+const truckWord = (status) => TRUCK_WORDS[status] || word(status);
+const trafficWord = (t) => TRAFFIC_WORDS[t] || word(t);
+const scenarioLabel = (name) => SCENARIO_WORDS[name] || word(name);
+
+function time12(ts) {
+  const t = hhmm(ts);
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+}
+
+function groupBy(list, keyOf) {
+  const out = {};
+  for (const item of list) (out[keyOf(item)] ||= []).push(item);
+  return out;
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, { cache: "no-store", ...opts });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `${url} -> ${r.status}`);
+  return body;
+}
+
+function post(url, body) {
+  return api(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+}
+
+async function withBusy(btn, fn) {
+  if (state.busy) return;
+  state.busy = true;
+  btn.disabled = true;
+  try { await fn(); } finally { state.busy = false; btn.disabled = false; }
+}
+
+function setMsg(id, text, isErr) {
+  const el = $(id);
+  el.textContent = text;
+  el.classList.toggle("err", !!isErr);
+}
+
+function fillSelect(el, items, label = (x) => x) {
+  const key = items.join(",");
+  if (el.dataset.items === key) return;
+  const prev = el.value;
+  el.innerHTML = items.map((x) => `<option value="${esc(x)}">${esc(label(x))}</option>`).join("");
+  el.dataset.items = key;
+  if (prev && items.includes(prev)) el.value = prev;
+}
+
+function optionsHtml(items, label = (x) => x) {
+  return items.map((x) => `<option value="${esc(x)}">${esc(label(x))}</option>`).join("");
+}
+
+async function refresh() {
+  try {
+    const [city, bins, trucks, observations, events, report, scenario, library, runs] = await Promise.all([
+      api("/city/state"), api("/bins"), api("/trucks"), api("/observations"),
+      api("/events"), api("/evaluation/report"), api("/scenarios/current"), api("/scenarios/library"), api("/runs")
+    ]);
+    Object.assign(state, {
+      city, bins, trucks, observations, events, report,
+      scenario: scenario.scenario, library: library.scenarios || [],
+      runs: runs.runs || [], activeRun: runs.active_run || null
+    });
+    $("banner").classList.remove("on");
+    fillSelect($("librarySelect"), state.library);
+    fillSelect($("scnSelect"), state.library, scenarioLabel);
+    fillSelect($("ctlRoad"), city.roads.map((r) => r.road_id));
+    fillSelect($("ctlTruck"), trucks.map((t) => t.truck_id));
+    renderTop();
+    renderMap();
+    renderSummary();
+    renderPlainFeed();
+    renderEvents();
+    renderReport();
+    renderScenario();
+    if (state.view === "benchmark") renderBenchmark();
+    if (!$("builderRows").children.length) addBuilderRow();
+  } catch (err) {
+    $("banner").classList.add("on");
+  }
+}
+
+function renderTop() {
+  const clk = state.city.clock;
+  $("chipTick").textContent = clk.tick_number;
+  const when = `${word(clk.day_of_week).slice(0, 3)} ${clk.sim_datetime.slice(8, 10)} ${clk.month.slice(0, 3)}, ${time12(clk.sim_datetime)}`;
+  $("chipClock").innerHTML = `<b>${esc(when)}</b>`;
+  $("chipWeather").innerHTML = `Weather: <b>${esc(weatherWord(state.city.weather))}</b> (${esc(word(clk.season))})`;
+}
+
+function latestReadings() {
+  const latest = {};
+  for (const o of state.observations) {
+    if (!latest[o.bin_id] || o.timestamp >= latest[o.bin_id].timestamp) latest[o.bin_id] = o;
+  }
+  return latest;
+}
+
+/* ---------- summary cards (simple view) ---------- */
+function renderSummary() {
+  if (!state.city) return;
+  const readings = Object.values(latestReadings());
+  const over = readings.filter((o) => o.sensor_reading_pct > 70);
+  const top = readings.slice().sort((a, b) => b.sensor_reading_pct - a.sensor_reading_pct)[0];
+  const blocked = state.city.roads.filter((r) => r.road_status === "BLOCKED");
+  const broken = state.trucks.filter((t) => t.status === "BROKEN");
+  const cards = [
+    { k: "Bins with reading over 70%", v: over.length, s: `of ${readings.length} bins sending readings` },
+    { k: "Fullest bin (sensor reading)", v: top ? top.bin_id : "–", s: top ? `${top.sensor_reading_pct}%` : "no readings yet" },
+    { k: "Closed roads", v: blocked.length, s: blocked.length ? blocked.slice(0, 2).map((r) => r.road_id).join(", ") + (blocked.length > 2 ? "…" : "") : "none" },
+    { k: "Trucks broken", v: broken.length, s: `of ${state.trucks.length}${broken.length ? " · " + broken.map((t) => t.truck_id).join(", ") : ""}` }
+  ];
+  $("kpis").innerHTML = cards.map((c) =>
+    `<div class="kpi"><div class="k">${esc(c.k)}</div><div class="v">${esc(c.v)} <small>${esc(c.s)}</small></div></div>`
+  ).join("");
+}
+
+/* ---------- map ---------- */
+function mapSVG() {
+  const { city, bins, trucks } = state;
+  const W = 760, H = 540, PAD = 52, TOP = 42, BOTTOM = 96;
+  const lats = city.nodes.map((n) => n.lat), lngs = city.nodes.map((n) => n.lng);
+  const latMin = Math.min(...lats), latMax = Math.max(...lats);
+  const lngMin = Math.min(...lngs), lngMax = Math.max(...lngs);
+  const px = (lat, lng) => ({
+    x: PAD + (lng - lngMin) / (lngMax - lngMin) * (W - 2 * PAD),
+    y: TOP + (latMax - lat) / (latMax - latMin) * (H - TOP - BOTTOM)
+  });
+  const node = Object.fromEntries(city.nodes.map((n) => [n.node_id, n]));
+  const line = (a, b) => `x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+
+  // roads
+  for (const r of city.roads) {
+    const na = node[r.start_node], nb = node[r.end_node];
+    if (!na || !nb) continue;
+    const a = px(na.lat, na.lng), b = px(nb.lat, nb.lng);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const stateWords = r.road_status === "BLOCKED" ? "closed"
+      : r.road_status === "WATERLOGGED" ? "waterlogged"
+      : r.road_status === "SLOW" ? "slow" : "open";
+    const tip = `Road ${r.road_id}: ${na.name} to ${nb.name}. ${word(stateWords)}. Traffic: ${trafficWord(r.traffic_state)}. ${r.current_travel_time_min} min.`;
+    s += `<g><title>${esc(tip)}</title>`;
+    if (r.road_status === "BLOCKED") {
+      s += `<line ${line(a, b)} stroke="#ef4444" stroke-width="6" stroke-linecap="round" opacity="0.35"/>`;
+      s += `<line ${line(a, b)} stroke="#ef4444" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+      s += `<circle cx="${mx}" cy="${my}" r="9" fill="#ef4444"/>`;
+      s += `<text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">&#10005;</text>`;
+    } else {
+      const col = TRAFFIC_COL[r.traffic_state] || "#64748b";
+      s += `<line ${line(a, b)} stroke="#2c4257" stroke-width="4.5" stroke-linecap="round"/>`;
+      s += `<line ${line(a, b)} stroke="${col}" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>`;
+      if (r.road_status === "WATERLOGGED" || r.road_status === "SLOW") {
+        const wcol = r.road_status === "WATERLOGGED" ? "#38bdf8" : "#fde047";
+        s += `<line ${line(a, b)} stroke="${wcol}" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+      }
+    }
+    s += `</g>`;
+    s += `<text x="${mx + 6}" y="${my - 5}" font-size="9" fill="#7f97ab">${esc(r.road_id)}</text>`;
+  }
+
+  // bins: ring = latest raw sensor reading (never hidden truth)
+  const readings = latestReadings();
+  for (const [nid, list] of Object.entries(groupBy(bins, (b) => b.location.node_id))) {
+    const n = node[nid];
+    if (!n) continue;
+    const c = px(n.lat, n.lng);
+    list.forEach((b, i) => {
+      const ang = (-90 + (360 / list.length) * i) * Math.PI / 180;
+      const x = c.x + Math.cos(ang) * 25, y = c.y + Math.sin(ang) * 25;
+      const obs = readings[b.bin_id];
+      const tip = obs
+        ? `Bin ${b.bin_id}: sensor reading ${obs.sensor_reading_pct}% (at ${time12(obs.timestamp)}).`
+        : b.iot_available ? `Bin ${b.bin_id}: no sensor reading yet.` : `Bin ${b.bin_id}: no sensor.`;
+      const col = !obs ? "#64748b"
+        : obs.sensor_reading_pct <= 40 ? "#22c55e"
+        : obs.sensor_reading_pct <= 70 ? "#f59e0b" : "#ef4444";
+      s += `<g><title>${esc(tip)}</title><circle cx="${x}" cy="${y}" r="${BIN_R}" fill="#0f1b29"/>`;
+      if (obs) {
+        const pct = Math.min(Math.max(obs.sensor_reading_pct, 0), 100);
+        const dash = (BIN_CIRC * pct / 100).toFixed(1);
+        s += `<circle cx="${x}" cy="${y}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${dash} ${BIN_CIRC.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${x} ${y})"/>`;
+        s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${col}"/>`;
+        const lx = x + Math.cos(ang) * 18, ly = y + Math.sin(ang) * 18 + 3;
+        s += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${col}">${obs.sensor_reading_pct}%</text>`;
+      } else {
+        s += `<circle cx="${x}" cy="${y}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="2 3"/>`;
+        s += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8.5" fill="#8fa6b7" font-weight="700">&#8211;</text>`;
+      }
+      s += `</g>`;
+    });
+  }
+
+  // nodes
+  for (const n of city.nodes) {
+    const p = px(n.lat, n.lng);
+    const onRight = p.x > W * 0.62;
+    const lx = onRight ? p.x - 11 : p.x + 11;
+    const anchor = onRight ? "end" : "start";
+    s += `<g><title>${esc(`${n.name} (${n.node_id}) — ${word(n.location_type)}`)}</title>`;
+    s += `<circle cx="${p.x}" cy="${p.y}" r="7" fill="#22364a" stroke="#5b7891" stroke-width="2"/></g>`;
+    s += `<text x="${lx}" y="${p.y + 4}" text-anchor="${anchor}" font-size="10.5" font-weight="600" fill="#b9cbdb">${esc(n.name)}</text>`;
+    s += `<text x="${lx}" y="${p.y + 15}" text-anchor="${anchor}" font-size="8.5" fill="#7f97ab">${esc(n.node_id)}</text>`;
+  }
+
+  // trucks: pill shows id and status in plain words
+  for (const [nid, list] of Object.entries(groupBy(trucks, (t) => t.current_location.node_id))) {
+    const n = node[nid];
+    if (!n) continue;
+    const c = px(n.lat, n.lng);
+    list.forEach((t, i) => {
+      const col = TRUCK_COL[t.status] || "#94a3b8";
+      const label = truckWord(t.status);
+      const tip = `Truck ${t.truck_id} (${word(t.vehicle_type)}): ${label}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. At ${n.name}.`;
+      const y = c.y + 22 + i * 19;
+      s += `<g><title>${esc(tip)}</title>`;
+      s += `<rect x="${c.x - 16}" y="${y - 8}" width="${label.length * 5.6 + 34}" height="16" rx="5" fill="#12233a" stroke="${col}" stroke-width="1.6"/>`;
+      s += `<text x="${c.x - 8}" y="${y + 3.5}" font-size="9.5" font-weight="700" fill="${col}">${esc(t.truck_id)}</text>`;
+      s += `<text x="${c.x + 12}" y="${y + 3.5}" font-size="9" fill="${col}">${esc(label)}</text></g>`;
+    });
+  }
+
+  return s + `</svg>`;
+}
+
+const LEGEND = `<div class="legend">
+  <span><i style="background:#22c55e"></i>Light traffic</span>
+  <span><i style="background:#f59e0b"></i>Busy</span>
+  <span><i style="background:#f97316"></i>Heavy / jam</span>
+  <span><span class="ln" style="background:#ef4444"></span>Road closed</span>
+  <span><span class="ln" style="background:#38bdf8"></span>Waterlogged</span>
+  <span style="opacity:.55">|</span>
+  <span><i style="background:#22c55e"></i>Bin reading &le;40%</span>
+  <span><i style="background:#f59e0b"></i>41–70%</span>
+  <span><i style="background:#ef4444"></i>&gt;70%</span>
+  <span><i style="background:#64748b"></i>No sensor</span>
+</div>`;
+
+function renderMap() {
+  const html = mapSVG() + LEGEND;
+  $("mapSimple").innerHTML = html;
+  $("mapAdv").innerHTML = html;
+}
+
+/* ---------- "What is happening" in plain words (simple view) ---------- */
+function roadLabel(roadId) {
+  const r = state.city.roads.find((x) => x.road_id === roadId);
+  if (!r) return "";
+  const names = Object.fromEntries(state.city.nodes.map((n) => [n.node_id, n.name]));
+  return `${names[r.start_node]} → ${names[r.end_node]}`;
+}
+
+function plainEvent(e) {
+  const d = e.raw_data || {};
+  const road = roadLabel(d.road_id);
+  switch (e.event_type) {
+    case "ROAD_BLOCKED":
+      return `Road ${d.road_id || e.entity_id}${road ? ` (${road})` : ""} is closed.${d.reason ? ` Reason: ${word(d.reason)}.` : ""}`;
+    case "TRAFFIC_CHANGED":
+      return `Traffic on road ${d.road_id || e.entity_id} is now ${trafficWord(d.traffic_state)}. Travel time: ${d.current_travel_time_min} min.`;
+    case "ACCIDENT":
+      return `Accident reported on road ${d.road_id || e.entity_id}.${d.description ? ` ${word(d.description)}.` : ""}`;
+    case "TRUCK_BREAKDOWN":
+      return `Truck ${d.truck_id || e.entity_id} broke down.${d.reason ? ` Reason: ${word(d.reason)}.` : ""}`;
+    case "WEATHER_CHANGED":
+      return `Weather changed to ${weatherWord(d.weather)}.`;
+    case "COLLECT_COMPLETED":
+      return `Truck ${d.truck_id} collected bin ${d.bin_id}${d.collected_weight_kg != null ? ` (${Math.round(d.collected_weight_kg)} kg)` : ""}.`;
+    case "COMMAND_EXECUTED":
+      return `Command ${d.command_type || d.command_id} was done for truck ${d.truck_id}.`;
+    case "COMMAND_FAILED":
+      return `Command ${d.command_type || d.command_id} for truck ${d.truck_id} was refused: ${word(d.reason_code)}.`;
+    case "COMMAND_INVALIDATED":
+      return `Truck ${d.truck_id} stopped at ${d.truck_current_node}: road ${d.road_id} is closed.`;
+    default:
+      return word(e.event_type);
+  }
+}
+
+function renderPlainFeed() {
+  const events = state.events.slice(-10).reverse();
+  if (!events.length) {
+    $("plainFeed").innerHTML = `<li class="empty">No events yet. Load a scenario and step forward, or add an event.</li>`;
+    return;
+  }
+  $("plainFeed").innerHTML = events.map((e) =>
+    `<li><i style="background:${EVENT_COL[e.event_type] || "#94a3b8"}"></i><div><span class="ptime">${esc(time12(e.timestamp))}</span> ${esc(plainEvent(e))}</div></li>`
+  ).join("");
+}
+
+/* ---------- simple view: add an event ---------- */
+function renderSimpleForm() {
+  document.querySelectorAll("#evtBtns .ghost").forEach((b) => b.classList.toggle("on", b.dataset.act === state.evtAction));
+  const action = state.evtAction;
+  const box = $("evtForm");
+  if (!action) { box.innerHTML = ""; return; }
+  const cfg = SIMPLE_EVENTS[action];
+  let h = `<div class="evtform">`;
+  if (cfg.road) h += `<div class="formrow"><label for="sfRoad">Road</label><select id="sfRoad">${optionsHtml(state.city ? state.city.roads.map((r) => r.road_id) : [])}</select></div>`;
+  if (cfg.traffic) h += `<div class="formrow"><label for="sfTraffic">How busy?</label><select id="sfTraffic"><option value="LOW">Light</option><option value="MEDIUM">Busy</option><option value="HIGH">Heavy</option><option value="JAM">Traffic jam</option></select></div>`;
+  if (cfg.time) h += `<div class="formrow"><label for="sfTime">Travel time in minutes</label><input id="sfTime" type="number" min="0" step="0.5" value="10"></div>`;
+  if (cfg.truck) h += `<div class="formrow"><label for="sfTruck">Truck</label><select id="sfTruck">${optionsHtml(state.trucks.map((t) => t.truck_id), (id) => `${id} (${truckWord((state.trucks.find((t) => t.truck_id === id) || {}).status)})`)}</select></div>`;
+  if (cfg.weather) h += `<div class="formrow"><label for="sfWeather">Weather</label><select id="sfWeather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light rain</option><option value="HEAVY_RAIN">Heavy rain</option></select></div>`;
+  if (cfg.text) h += `<div class="formrow"><label for="sfText">${esc(cfg.text[1])}</label><input id="sfText" type="text" placeholder="${esc(cfg.text[2])}"></div>`;
+  h += `<div class="btnrow"><button class="injectbtn" id="sfAdd" type="button">Add event</button><button class="loadbtn" id="sfCancel" type="button">Cancel</button></div></div>`;
+  box.innerHTML = h;
+}
+
+async function addSimpleEvent() {
+  const action = state.evtAction;
+  const cfg = SIMPLE_EVENTS[action];
+  const params = {};
+  if (cfg.road) params.road_id = $("sfRoad").value;
+  if (cfg.traffic) params.traffic_state = $("sfTraffic").value;
+  if (cfg.time) params.current_travel_time_min = Number($("sfTime").value);
+  if (cfg.truck) params.truck_id = $("sfTruck").value;
+  if (cfg.weather) params.weather = $("sfWeather").value;
+  if (cfg.text) {
+    const txt = $("sfText").value.trim();
+    if (txt) params[cfg.text[0]] = txt;
+  }
+  if (cfg.time && (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0)) {
+    return setMsg("evtMsg", "Enter a valid travel time.", true);
+  }
+  setMsg("evtMsg", "Adding…");
+  try {
+    const res = await post("/controls/event", { action, params });
+    state.evtAction = null;
+    renderSimpleForm();
+    await refresh();
+    setMsg("evtMsg", `Event added (${res.event_id}). Look at "What is happening".`);
+  } catch (err) {
+    setMsg("evtMsg", "Could not add event: " + err.message, true);
+  }
+}
+
+$("evtBtns").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  state.evtAction = state.evtAction === b.dataset.act ? null : b.dataset.act;
+  setMsg("evtMsg", "");
+  renderSimpleForm();
+});
+
+$("evtForm").addEventListener("click", (e) => {
+  if (e.target.id === "sfCancel") { state.evtAction = null; renderSimpleForm(); return; }
+  if (e.target.id === "sfAdd") withBusy(e.target, addSimpleEvent);
+});
+
+$("scnLoadBtn").addEventListener("click", () => withBusy($("scnLoadBtn"), async () => {
+  const name = $("scnSelect").value;
+  if (!name) return;
+  setMsg("scnLoadMsg", "Loading…");
+  try {
+    const res = await post("/scenarios/library/" + encodeURIComponent(name));
+    $("librarySelect").value = name;
+    await refresh();
+    setMsg("scnLoadMsg", `Loaded "${scenarioLabel(name)}" (${res.scheduled_actions} actions). Press "Step forward" to start.`);
+  } catch (err) {
+    setMsg("scnLoadMsg", "Could not load scenario: " + err.message, true);
+  }
+}));
+
+/* ---------- advanced view: raw event list / report / scenario / controls ---------- */
+function renderEvents() {
+  const events = state.events.slice(-120).reverse();
+  if (!events.length) {
+    $("paneEvents").innerHTML = `<div class="empty">No events yet. Advance a tick or load a scenario.</div>`;
+    return;
+  }
+  $("paneEvents").innerHTML = events.map((e) => {
+    const col = EVENT_COL[e.event_type] || "#94a3b8";
+    const details = Object.entries(e.raw_data || {}).slice(0, 3)
+      .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ");
+    return `<div class="evrow">
+      <span class="dot" style="background:${col}"></span>
+      <div style="min-width:0">
+        <div class="etype">${esc(e.event_type)} <span style="color:#7f97ab;font-weight:500">${esc(e.entity_id)}</span></div>
+        <div class="edet">${esc(details)}</div>
+        <div class="edet" style="color:#6e879b">${esc(e.event_id)}</div>
+      </div>
+      <span class="etime">${esc(hhmm(e.timestamp))}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderReport() {
+  const r = state.report;
+  if (!r) { $("paneReport").innerHTML = `<div class="empty">No report yet.</div>`; return; }
+  const rows = [
+    ["Tick", r.tick_number], ["Scenario", r.scenario_id ?? "none"],
+    ["Scenario actions", r.scenario_actions_executed], ["Observations", r.observations],
+    ["Commands received", r.commands_received], ["Commands accepted", r.commands_accepted],
+    ["Commands rejected", r.commands_rejected], ["Invalidations", r.command_invalidations],
+    ["Collections", r.successful_collections], ["Roads blocked", r.roads_blocked],
+    ["Trucks broken", r.trucks_broken], ["Sim time", (r.generated_at_sim_time || "").replace("T", " ")]
+  ];
+  const etypes = Object.entries(r.events_by_type || {});
+  $("paneReport").innerHTML = `
+    <div class="kv">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+    <div class="sec">Events by raw type</div>
+    ${etypes.length
+      ? etypes.map(([k, v]) => `<div class="etype-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")
+      : `<div class="empty">No events yet.</div>`}
+    <div class="sec">Note</div>
+    <div class="edet" style="color:#8fa6b7;font-size:11.5px">Read-only factual report. It does not change the world and contains no decisions or scores.</div>`;
+}
+
+function renderScenario() {
+  const scn = state.scenario;
+  if (!scn) {
+    $("scnCurrent").innerHTML = `<div class="empty">No scenario is loaded. Pick one from the library below or create one here.</div>`;
+    return;
+  }
+  const acts = scn.scripted_events || [];
+  $("scnCurrent").innerHTML = `
+    <div class="scnbox"><b>${esc(scn.id)}</b><div class="muted">${acts.length} scripted action${acts.length === 1 ? "" : "s"}</div></div>
+    ${acts.map((a) => `<div class="act"><span class="ticktag">tick ${esc(a.tick)}</span><div><span class="actname">${esc(a.action)}</span> <span class="params">${esc(JSON.stringify(a.params || {}))}</span></div></div>`).join("")}
+    <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:8px">Actions run once at their scheduled tick. They are raw world disturbances, not decisions.</div>`;
+}
+
+function setTab(tab) {
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  for (const [key, pane] of Object.entries(PANES)) $(pane).classList.toggle("on", key === tab);
+}
+
+function syncControlForm() {
+  const cfg = CTL[$("ctlAction").value];
+  for (const [key, row] of Object.entries(CTL_ROWS)) $(row).classList.toggle("hide", !cfg[key]);
+  $("rowText").classList.toggle("hide", !cfg.text);
+  if (cfg.text) {
+    $("ctlTextLabel").textContent = cfg.textLabel;
+    $("ctlText").placeholder = cfg.ph;
+  }
+}
+
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+$("ctlAction").addEventListener("change", () => {
+  $("ctlText").value = "";
+  syncControlForm();
+});
+syncControlForm();
+
+function checkParams(cfg, params) {
+  /* Form checks only. The simulator validates the request itself. */
+  if (cfg.road && !params.road_id) throw new Error("Pick a road.");
+  if (cfg.truck && !params.truck_id) throw new Error("Pick a truck.");
+  if (cfg.time && (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0)) throw new Error("Enter a valid travel time (0 or more).");
+  if (cfg.needsText && !params[cfg.text]) throw new Error("Enter a weather value, for example HEAVY_RAIN.");
+}
+
+function readControlForm() {
+  const action = $("ctlAction").value;
+  const cfg = CTL[action];
+  const params = {};
+  for (const [key, [param, id]] of Object.entries(CTL_PARAMS)) {
+    if (cfg[key]) params[param] = $(id).value;
+  }
+  if (cfg.time) params.current_travel_time_min = Number(params.current_travel_time_min);
+  const text = $("ctlText").value.trim();
+  if (cfg.text && text) params[cfg.text] = text;
+  checkParams(cfg, params);
+  return { action, params };
+}
+
+function eventSummary(ev) {
+  const p = ev.params;
+  const parts = [ACTION_LABELS[ev.action] || ev.action];
+  if (p.road_id) parts.push(p.road_id);
+  if (p.truck_id) parts.push(p.truck_id);
+  if (p.weather) parts.push(p.weather);
+  if (p.traffic_state) parts.push(p.traffic_state);
+  if (p.current_travel_time_min !== undefined) parts.push(p.current_travel_time_min + " min");
+  return parts.join(" · ");
+}
+
+function renderQueue() {
+  const q = state.queue;
+  $("ctlQueue").innerHTML = q.map((ev, i) =>
+    `<div class="qrow"><span class="qtext">${i + 1}. ${esc(eventSummary(ev))}</span><button class="rmbtn" type="button" data-q="${i}" title="Remove">&#10005;</button></div>`
+  ).join("");
+  $("queueActions").style.display = q.length ? "" : "none";
+  $("injectAllBtn").textContent = `Inject all (${q.length})`;
+}
+
+$("ctlQueue").addEventListener("click", (e) => {
+  const i = e.target.dataset.q;
+  if (i === undefined) return;
+  state.queue.splice(Number(i), 1);
+  renderQueue();
+});
+
+$("injectBtn").addEventListener("click", () => withBusy($("injectBtn"), async () => {
+  let ev;
+  try { ev = readControlForm(); } catch (err) { return setMsg("ctlMsg", err.message, true); }
+  setMsg("ctlMsg", "Injecting…");
+  try {
+    const res = await post("/controls/event", ev);
+    setMsg("ctlMsg", `Injected ${res.event_type} (${res.event_id}) at ${res.timestamp}`);
+    await refresh();
+  } catch (err) {
+    setMsg("ctlMsg", "Could not inject event: " + err.message, true);
+  }
+}));
+
+$("queueBtn").addEventListener("click", () => {
+  try {
+    state.queue.push(readControlForm());
+    renderQueue();
+    setMsg("ctlMsg", `Added to list (${state.queue.length} pending).`);
+  } catch (err) {
+    setMsg("ctlMsg", err.message, true);
+  }
+});
+
+$("injectAllBtn").addEventListener("click", () => withBusy($("injectAllBtn"), async () => {
+  if (!state.queue.length) return;
+  setMsg("ctlMsg", "Injecting…");
+  try {
+    const res = await post("/controls/events", { events: state.queue });
+    state.queue = [];
+    renderQueue();
+    const bad = res.results.filter((r) => !r.accepted);
+    const tail = bad.length ? ` First error: ${bad[0].error}` : "";
+    setMsg("ctlMsg", `Injected ${res.accepted}, rejected ${res.rejected}.${tail}`, bad.length > 0);
+    await refresh();
+  } catch (err) {
+    setMsg("ctlMsg", "Could not inject events: " + err.message, true);
+  }
+}));
+
+$("clearQueueBtn").addEventListener("click", () => {
+  state.queue = [];
+  renderQueue();
+  setMsg("ctlMsg", "List cleared.");
+});
+
+/* Scenario builder: rows of scheduled raw disturbances. */
+function paramFieldsHtml(cfg) {
+  let h = "";
+  if (cfg.road) h += `<div class="formrow"><label>Road</label><select data-f="road">${optionsHtml(state.city ? state.city.roads.map((r) => r.road_id) : [])}</select></div>`;
+  if (cfg.traffic) h += `<div class="formrow"><label>Traffic state</label><select data-f="traffic"><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>JAM</option></select></div>`;
+  if (cfg.time) h += `<div class="formrow"><label>Travel time (min)</label><input data-f="time" type="number" min="0" step="0.5" value="10"></div>`;
+  if (cfg.truck) h += `<div class="formrow"><label>Truck</label><select data-f="truck">${optionsHtml(state.trucks.map((t) => t.truck_id))}</select></div>`;
+  if (cfg.text) h += `<div class="formrow"><label>${esc(cfg.textLabel)}</label><input data-f="text" type="text" placeholder="${esc(cfg.ph)}"></div>`;
+  return h;
+}
+
+function addBuilderRow() {
+  const row = document.createElement("div");
+  row.className = "brow";
+  row.innerHTML = `
+    <div class="browhead"><span>Action</span><button class="rmbtn" type="button" title="Remove action">&#10005;</button></div>
+    <div class="formrow"><label>Tick</label><input data-f="tick" type="number" min="1" step="1" value="1"></div>
+    <div class="formrow"><label>Action type</label><select data-f="action">${Object.entries(ACTION_LABELS).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select></div>
+    <div class="bparams"></div>`;
+  const actionSel = row.querySelector('[data-f="action"]');
+  const sync = () => { row.querySelector(".bparams").innerHTML = paramFieldsHtml(CTL[actionSel.value]); };
+  actionSel.addEventListener("change", sync);
+  sync();
+  $("builderRows").appendChild(row);
+  renumberBuilderRows();
+}
+
+function renumberBuilderRows() {
+  document.querySelectorAll("#builderRows .brow").forEach((row, i) => {
+    row.querySelector(".browhead span").textContent = `Action ${i + 1}`;
+  });
+}
+
+function readBuilderRow(row) {
+  const tick = Number(row.querySelector('[data-f="tick"]').value);
+  if (!Number.isInteger(tick) || tick < 1) throw new Error("Each action needs a tick of 1 or more.");
+  const action = row.querySelector('[data-f="action"]').value;
+  const cfg = CTL[action];
+  const get = (f) => row.querySelector(`[data-f="${f}"]`);
+  const params = {};
+  if (cfg.road) params.road_id = get("road").value;
+  if (cfg.traffic) params.traffic_state = get("traffic").value;
+  if (cfg.time) params.current_travel_time_min = Number(get("time").value);
+  if (cfg.truck) params.truck_id = get("truck").value;
+  const text = get("text") ? get("text").value.trim() : "";
+  if (cfg.text && text) params[cfg.text] = text;
+  checkParams(cfg, params);
+  return { tick, action, params };
+}
+
+$("addActionBtn").addEventListener("click", addBuilderRow);
+
+$("builderRows").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("rmbtn")) return;
+  e.target.closest(".brow").remove();
+  renumberBuilderRows();
+});
+
+$("saveScnBtn").addEventListener("click", () => withBusy($("saveScnBtn"), async () => {
+  const name = $("newScnName").value.trim();
+  if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(name)) {
+    return setMsg("builderMsg", "Name must use lowercase letters, digits, _ or - (max 40 characters).", true);
+  }
+  const rows = [...document.querySelectorAll("#builderRows .brow")];
+  if (!rows.length) return setMsg("builderMsg", "Add at least one action.", true);
+  let scripted_events;
+  try { scripted_events = rows.map(readBuilderRow); } catch (err) { return setMsg("builderMsg", err.message, true); }
+  const definition = { scenario: { id: name }, scripted_events };
+  setMsg("builderMsg", "Saving…");
+  try {
+    await post("/scenarios/library", { name, definition, overwrite: $("scnOverwrite").checked });
+    const res = await post("/scenarios/library/" + encodeURIComponent(name));
+    await refresh();
+    $("librarySelect").value = name;
+    setMsg("builderMsg", `Saved and loaded ${res.scenario_id} (${res.scheduled_actions} actions). Advance ticks to trigger them.`);
+  } catch (err) {
+    setMsg("builderMsg", "Could not save scenario: " + err.message, true);
+  }
+}));
+
+$("loadBtn").addEventListener("click", () => withBusy($("loadBtn"), async () => {
+  const name = $("librarySelect").value;
+  if (!name) return;
+  setMsg("scnMsg", "Loading…");
+  try {
+    const res = await post("/scenarios/library/" + encodeURIComponent(name));
+    setMsg("scnMsg", `Loaded ${res.scenario_id} (${res.scheduled_actions} actions). Advance ticks to trigger them.`);
+    setTab("scenario");
+    await refresh();
+  } catch (err) {
+    setMsg("scnMsg", "Could not load scenario: " + err.message, true);
+  }
+}));
+
+$("tickBtn").addEventListener("click", () => withBusy($("tickBtn"), async () => {
+  try {
+    await post("/simulation/tick");
+    await refresh();
+  } catch (err) {
+    $("banner").classList.add("on");
+  }
+}));
+
+$("advBtn").addEventListener("click", () => showView(state.view === "advanced" ? "simple" : "advanced"));
+$("benchBtn").addEventListener("click", () => showView(state.view === "benchmark" ? "simple" : "benchmark"));
+$("manualBtn").addEventListener("click", () => showView(state.view === "manual" ? "simple" : "manual"));
+$("helpBenchBtn").addEventListener("click", () => showView("manual"));
+$("manualCloseBtn").addEventListener("click", () => showView("simple"));
+$("manualGoBenchBtn").addEventListener("click", () => showView("benchmark"));
+
+/* ---------- view switching (simple / advanced / test & compare / manual) ---------- */
+function showView(view) {
+  state.view = view;
+  $("simpleView").hidden = view !== "simple";
+  $("advancedView").hidden = view !== "advanced";
+  $("benchmarkView").hidden = view !== "benchmark";
+  $("manualView").hidden = view !== "manual";
+  $("advBtn").textContent = view === "advanced" ? "← Simple view" : "⚙ Advanced for testers";
+  $("advBtn").classList.toggle("on", view === "advanced");
+  $("benchBtn").classList.toggle("on", view === "benchmark");
+  $("manualBtn").classList.toggle("on", view === "manual");
+  if (view === "manual") $("manualView").scrollTop = 0;
+  if (view === "benchmark") renderBenchmark();
+}
+
+/* ---------- simple view: reset world ---------- */
+$("resetBtn").addEventListener("click", () => withBusy($("resetBtn"), async () => {
+  setMsg("scnLoadMsg", "Resetting…");
+  try {
+    await post("/simulation/reset");
+    state.evtAction = null;
+    renderSimpleForm();
+    await refresh();
+    setMsg("scnLoadMsg", "World reset to Step 0. Now load a scenario and press \"Step forward\".");
+  } catch (err) {
+    setMsg("scnLoadMsg", "Could not reset: " + err.message, true);
+  }
+}));
+
+/* ---------- Test & Compare (benchmark runs: facts only, no scores) ---------- */
+function fmtNum(v, d = 1) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(d) : "–";
+}
+function runScenarioLabel(run) { return run.scenario ? scenarioLabel(run.scenario) : "No scenario"; }
+function elapsed(run) {
+  const sec = Math.max(0, (Date.now() - Date.parse(run.started_at_utc)) / 1000);
+  return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+}
+
+function renderBenchmark() {
+  if (!$("runScenario")) return;
+  const scnSel = $("runScenario");
+  const scnKey = "|" + state.library.join(",");
+  if (scnSel.dataset.items !== scnKey) {
+    const prev = scnSel.value;
+    scnSel.innerHTML = `<option value="">No scenario (empty world)</option>` + optionsHtml(state.library, scenarioLabel);
+    scnSel.dataset.items = scnKey;
+    if (state.library.includes(prev)) scnSel.value = prev;
+  }
+  const auto = $("runMode").value === "auto";
+  $("rowRunUrl").hidden = !auto;
+  $("rowRunRounds").hidden = !auto;
+  $("rowRunDelay").hidden = !auto;
+  $("runHint").textContent = auto
+    ? "Auto mode: Start resets the world, loads the scenario, then calls your decision URL every round. Each round sends facts, applies the commands you return, and steps forward. The test ends when your app answers done:true or after max rounds. Keep this page open while it runs."
+    : "Manual mode: Start resets the world, loads the scenario and starts the timer. Run your app against this simulator API, then press Finish test. The Manual (section 8) has the full steps and a curl example.";
+
+  const active = state.activeRun;
+  $("runFinishBtn").hidden = !active;
+  if (active) {
+    $("activeRun").hidden = false;
+    $("activeRun").innerHTML = `<span class="big" id="activeTimer">${esc(elapsed(active))}</span>
+      <span>Running: <b>${esc(active.system_name)}</b> (${esc(active.run_id)})</span>
+      <span>Scenario: <b>${esc(runScenarioLabel(active))}</b></span>
+      <span>Step: <b>${esc(state.city ? state.city.clock.tick_number : "–")}</b></span>
+      <span>Collections: <b>${esc(state.report ? state.report.successful_collections : "–")}</b></span>`;
+    $("runStartBtn").textContent = "A test is running…";
+  } else {
+    $("activeRun").hidden = true;
+    $("activeRun").innerHTML = "";
+    $("runStartBtn").textContent = "Start test";
+  }
+
+  const runs = state.runs || [];
+  const keys = [...new Set(runs.map((r) => r.scenario || "__none__"))];
+  const filterSel = $("runFilter");
+  const fKey = "|" + keys.join(",");
+  if (filterSel.dataset.items !== fKey) {
+    const prev = filterSel.value || "__all__";
+    filterSel.innerHTML = `<option value="__all__">All scenarios</option>` + keys
+      .map((k) => `<option value="${esc(k)}">${esc(k === "__none__" ? "No scenario" : scenarioLabel(k))}</option>`).join("");
+    filterSel.dataset.items = fKey;
+    filterSel.value = [...filterSel.options].some((o) => o.value === prev) ? prev : "__all__";
+  }
+  const filter = filterSel.value || "__all__";
+  const shown = runs.filter((r) => filter === "__all__" || (r.scenario || "__none__") === filter);
+  $("runsCount").textContent = runs.length ? `(${shown.length} of ${runs.length} tests)` : "";
+  renderRunsTable(shown);
+  renderRunCharts(shown);
+  $("runNote").textContent = runs.length
+    ? "Facts only: Time is real seconds from Start to Finish. Two tests are comparable when they use the same scenario and the same stop rule. The simulator does not score, rank, or pick a winner."
+    : "No tests yet. Start a test above. Results are saved in benchmark/runs.json.";
+}
+
+function renderRunsTable(runs) {
+  const tbl = $("runsTable");
+  if (!runs.length) {
+    tbl.innerHTML = `<tr><td class="empty" style="border:0">No finished tests for this filter yet.</td></tr>`;
+    return;
+  }
+  const head = `<thead><tr>
+    <th>System</th><th>Scenario</th><th class="rnum">Time (s)</th><th class="rnum">Steps</th><th class="rnum">Sim time (min)</th>
+    <th class="rnum">Commands ok / refused</th><th class="rnum">Collections</th><th class="rnum">Collected kg</th>
+    <th class="rnum">Closed roads</th><th class="rnum">Broken trucks</th><th class="rnum">Scenario actions</th><th>Finished</th><th></th>
+  </tr></thead>`;
+  const rows = runs.map((r) => {
+    const errs = r.relay_errors || [];
+    const warn = errs.length ? ` <span class="badge-err" title="${esc(errs.join(" | "))}">&#9888; relay error</span>` : "";
+    const when = r.finished_at_utc ? new Date(r.finished_at_utc).toLocaleString() : "–";
+    return `<tr>
+      <td class="sys">${esc(r.system_name)}${warn}<div class="muted" style="font-weight:400;font-size:10.5px">${esc(r.run_id)}</div></td>
+      <td>${esc(runScenarioLabel(r))}</td>
+      <td class="rnum">${esc(fmtNum(r.wall_seconds, 1))}</td>
+      <td class="rnum">${esc(r.sim_ticks_advanced)}</td>
+      <td class="rnum">${esc(r.sim_minutes_elapsed)}</td>
+      <td class="rnum">${esc(r.commands_accepted)} / ${esc(r.commands_rejected)}</td>
+      <td class="rnum">${esc(r.successful_collections)}</td>
+      <td class="rnum">${esc(fmtNum(r.collected_weight_kg, 0))}</td>
+      <td class="rnum">${esc(r.roads_blocked)}</td>
+      <td class="rnum">${esc(r.trucks_broken)}</td>
+      <td class="rnum">${esc(r.scenario_actions_executed)}</td>
+      <td>${esc(when)}</td>
+      <td><button class="delbtn" type="button" data-del="${esc(r.run_id)}">Delete</button></td>
+    </tr>`;
+  }).join("");
+  tbl.innerHTML = head + `<tbody>${rows}</tbody>`;
+}
+
+function renderRunCharts(runs) {
+  const box = $("runCharts");
+  if (!runs.length) { box.innerHTML = ""; return; }
+  const specs = [
+    { title: "Time taken (real seconds)", value: (r) => r.wall_seconds, fmt: (v) => fmtNum(v, 1) + " s" },
+    { title: "Collections done", value: (r) => r.successful_collections, fmt: (v) => String(v) },
+    { title: "Waste collected (kg)", value: (r) => r.collected_weight_kg, fmt: (v) => fmtNum(v, 0) + " kg" }
+  ];
+  box.innerHTML = specs.map((spec) => {
+    const items = runs.slice().sort((a, b) => spec.value(b) - spec.value(a));
+    const max = Math.max(...items.map(spec.value), 0) || 1;
+    const rows = items.map((r) => {
+      const v = Number(spec.value(r)) || 0;
+      const pct = Math.max(0, Math.min(100, (v / max) * 100));
+      return `<div class="bar-row" title="${esc(r.system_name + " — " + runScenarioLabel(r) + " (" + r.run_id + ")")}">
+        <span class="bname">${esc(r.system_name)}</span>
+        <span class="bar-track"><span class="bar-fill" style="width:${pct.toFixed(1)}%"></span></span>
+        <span class="bar-val">${esc(spec.fmt(v))}</span>
+      </div>`;
+    }).join("");
+    return `<div class="chart"><h3>${esc(spec.title)}</h3>${rows}</div>`;
+  }).join("");
+}
+
+function downloadCsv() {
+  const runs = state.runs || [];
+  if (!runs.length) return setMsg("runMsg", "No results to download yet.", true);
+  const cols = ["run_id", "system_name", "scenario", "wall_seconds", "sim_ticks_advanced", "sim_minutes_elapsed",
+    "commands_received", "commands_accepted", "commands_rejected", "command_invalidations", "successful_collections",
+    "collected_weight_kg", "roads_blocked", "trucks_broken", "scenario_actions_executed", "scenario_id",
+    "started_at_utc", "finished_at_utc", "relay_errors"];
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [cols.join(",")].concat(runs.map((r) => cols.map((c) => cell(
+    c === "relay_errors" ? (r.relay_errors || []).join(" | ") : c === "scenario" ? runScenarioLabel(r) : r[c]
+  )).join(",")));
+  const blob = new Blob([lines.join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "benchmark-results.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setMsg("runMsg", `Downloaded ${runs.length} result${runs.length === 1 ? "" : "s"} as CSV.`);
+}
+
+$("runMode").addEventListener("change", renderBenchmark);
+$("runFilter").addEventListener("change", renderBenchmark);
+$("runsRefreshBtn").addEventListener("click", () => withBusy($("runsRefreshBtn"), async () => {
+  await refresh();
+  setMsg("runMsg", "Results refreshed.");
+}));
+$("runsCsvBtn").addEventListener("click", downloadCsv);
+
+$("runStartBtn").addEventListener("click", () => withBusy($("runStartBtn"), async () => {
+  if (state.activeRun) return setMsg("runMsg", "A test is already running. Press Finish test first.", true);
+  const system_name = $("runSystem").value.trim();
+  const scenario_name = $("runScenario").value || null;
+  const mode = $("runMode").value;
+  if (!system_name) return setMsg("runMsg", "Type a system name first.", true);
+  if (mode === "auto") {
+    const decision_url = $("runUrl").value.trim();
+    const max_rounds = Number($("runRounds").value);
+    const round_delay_ms = Number($("runDelay").value || 0);
+    if (!/^https?:\/\//.test(decision_url)) return setMsg("runMsg", "Enter a decision URL that starts with http:// or https://", true);
+    if (!Number.isInteger(max_rounds) || max_rounds < 1 || max_rounds > 500) return setMsg("runMsg", "Max rounds must be 1 to 500.", true);
+    if (!Number.isInteger(round_delay_ms) || round_delay_ms < 0 || round_delay_ms > 10000) return setMsg("runMsg", "Wait must be 0 to 10000 ms.", true);
+    setMsg("runMsg", "Running auto test… this can take a few seconds.");
+    try {
+      const res = await post("/benchmark/auto-run", { system_name, decision_url, scenario_name, max_rounds, round_delay_ms });
+      await refresh();
+      const errs = res.relay_errors || [];
+      const extra = errs.length ? ` Relay errors: ${errs.length} (${errs[0]})` : "";
+      setMsg("runMsg", `Finished ${res.run_id}: ${res.system_name} — ${fmtNum(res.wall_seconds, 1)} s, ${res.sim_ticks_advanced} steps, ${res.successful_collections} collections, ${fmtNum(res.collected_weight_kg, 0)} kg.${extra}`, errs.length > 0);
+    } catch (err) {
+      await refresh().catch(() => {});
+      setMsg("runMsg", "Could not run auto test: " + err.message, true);
+    }
+    return;
+  }
+  setMsg("runMsg", "Starting…");
+  try {
+    const res = await post("/runs/start", { system_name, scenario_name });
+    await refresh();
+    setMsg("runMsg", `Started ${res.run_id}. The world is reset and the scenario is loaded. Run your app against this simulator, then press Finish test.`);
+  } catch (err) {
+    await refresh().catch(() => {});
+    setMsg("runMsg", "Could not start test: " + err.message, true);
+  }
+}));
+
+$("runFinishBtn").addEventListener("click", () => withBusy($("runFinishBtn"), async () => {
+  const active = state.activeRun;
+  if (!active) return;
+  setMsg("runMsg", "Finishing…");
+  try {
+    const res = await post("/runs/" + encodeURIComponent(active.run_id) + "/finish");
+    await refresh();
+    setMsg("runMsg", `Finished ${res.run_id}: ${res.system_name} — ${fmtNum(res.wall_seconds, 1)} s, ${res.sim_ticks_advanced} steps, ${res.successful_collections} collections, ${fmtNum(res.collected_weight_kg, 0)} kg.`);
+  } catch (err) {
+    await refresh().catch(() => {});
+    setMsg("runMsg", "Could not finish test: " + err.message, true);
+  }
+}));
+
+$("runsTable").addEventListener("click", (e) => {
+  const id = e.target.dataset.del;
+  if (!id) return;
+  if (!confirm(`Delete ${id}? This only removes the saved result.`)) return;
+  withBusy(e.target, async () => {
+    try {
+      await api("/runs/" + encodeURIComponent(id), { method: "DELETE" });
+      await refresh();
+      setMsg("runMsg", `Deleted ${id}.`);
+    } catch (err) {
+      setMsg("runMsg", "Could not delete: " + err.message, true);
+    }
+  });
+});
+
+refresh();
+setInterval(() => { if (!state.busy) refresh(); }, 5000);
+setInterval(() => {
+  const el = $("activeTimer");
+  if (el && state.activeRun) el.textContent = elapsed(state.activeRun);
+}, 1000);
+</script>
+</body>
+</html>

@@ -34,6 +34,11 @@ PHASE 6 SCOPE (additive):
 PHASE 7 SCOPE (additive):
   - mechanical validation and execution of caller-supplied commands
 
+TESTING TOOLS (additive):
+  - benchmark runs (facts only, no scores) to time and compare external
+    decision apps, and a mechanical relay that forwards public facts to an
+    external decision URL and applies the commands it returns
+
 EXPLICITLY NOT IN PHASE 1-7 (per design doc Sections A-H and
 approved corrections): control panel,
 evaluation, and -- per the core architectural rule -- absolutely no
@@ -43,18 +48,26 @@ route optimization, or re-routing logic. This service is an
 environment/problem generator only.
 """
 
+from pathlib import Path
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from api.routers import (
+    benchmark_router,
     bins_router,
     city_router,
     commands_router,
+    controls_router,
+    evaluation_router,
     events_router,
     health_router,
     observations_router,
+    scenarios_router,
     simulation_router,
     trucks_router,
 )
+from benchmark import run_store
 from commands.command_engine import CommandEngine
 from config.settings import settings
 from domain.bin import BinPublic
@@ -71,18 +84,8 @@ from ground_truth.ground_truth_store import GroundTruthStore
 from observations.observation_store import ObservationStore
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(
-        title="Smart Waste Collection Simulator",
-        description=(
-            "Environment / problem generator for the Smart Waste Collection "
-            "Dynamic Routing system. Contains no decision-making, "
-            "optimization, or prediction logic -- see design doc Sections "
-            "A-H for the enforced boundary with the intelligence service."
-        ),
-        version="0.7.0-phase7",
-    )
-
+def _init_simulator_state(app: FastAPI) -> None:
+    """Build a clean world and attach it to app.state. Also used by POST /simulation/reset."""
     # --- Phase 1 wiring (unchanged) ---
     area_config = settings.load_area_config()
 
@@ -172,6 +175,23 @@ def create_app() -> FastAPI:
         scenario_engine=app.state.scenario_engine,
     )
 
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Smart Waste Collection Simulator",
+        description=(
+            "Environment / problem generator for the Smart Waste Collection "
+            "Dynamic Routing system. Contains no decision-making, "
+            "optimization, or prediction logic -- see design doc Sections "
+            "A-H for the enforced boundary with the intelligence service."
+        ),
+        version="0.8.0-testing-tools",
+    )
+
+    _init_simulator_state(app)
+    app.state.reset_world = lambda: _init_simulator_state(app)
+    app.state.run_store = run_store.RunStore(run_store.RUNS_FILE)
+
     app.include_router(health_router.router, tags=["health"])
     app.include_router(city_router.router, tags=["city"])
     app.include_router(bins_router.router, tags=["bins"])
@@ -180,6 +200,15 @@ def create_app() -> FastAPI:
     app.include_router(observations_router.router, tags=["observations"])
     app.include_router(events_router.router, tags=["events"])
     app.include_router(commands_router.router, tags=["commands"])
+    app.include_router(evaluation_router.router, tags=["evaluation"])
+    app.include_router(scenarios_router.router, tags=["scenarios"])
+    app.include_router(controls_router.router, tags=["controls"])
+    app.include_router(benchmark_router.router, tags=["benchmark"])
+    app.mount("/dashboard", StaticFiles(directory=Path(__file__).parent / "dashboard", html=True), name="dashboard")
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        return RedirectResponse(url="/dashboard/", status_code=307)
 
     return app
 

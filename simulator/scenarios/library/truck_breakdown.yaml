@@ -1,0 +1,3 @@
+scenario: {id: truck-breakdown}
+scripted_events:
+  - {tick: 2, action: truck_breakdown, params: {truck_id: T2, reason: ENGINE_FAILURE}}

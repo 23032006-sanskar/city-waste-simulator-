@@ -1,0 +1,4 @@
+scenario: {id: accident}
+scripted_events:
+  - {tick: 2, action: accident, params: {road_id: R13, description: COLLISION}}
+  - {tick: 2, action: block_road, params: {road_id: R13, reason: ACCIDENT}}

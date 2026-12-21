@@ -1,5 +1,5 @@
 """
-Simulation control endpoint.
+Simulation control endpoints.
 
 ISOLATION GUARANTEE: this file contains no import of the ground_truth
 package. It only calls request.app.state.simulation_engine.tick() (which
@@ -37,3 +37,10 @@ def post_simulation_tick(request: Request) -> SimulationTickResponse:
         tick_number=clock.tick_number,
         sim_datetime=clock.sim_datetime.isoformat(),
     )
+
+
+@router.post("/simulation/reset")
+def post_simulation_reset(request: Request) -> dict[str, str]:
+    """Reset the world to a clean start (same as a fresh server). Used to start a fair test."""
+    request.app.state.reset_world()
+    return {"status": "reset"}

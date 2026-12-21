@@ -1,0 +1,7 @@
+scenario: {id: hero-combined-disturbance}
+scripted_events:
+  - {tick: 1, action: weather_change, params: {weather: HEAVY_RAIN}}
+  - {tick: 1, action: traffic_change, params: {road_id: R2, traffic_state: JAM, current_travel_time_min: 14.0}}
+  - {tick: 2, action: block_road, params: {road_id: R14, reason: WATERLOGGING}}
+  - {tick: 2, action: accident, params: {road_id: R13, description: COLLISION}}
+  - {tick: 2, action: truck_breakdown, params: {truck_id: T3, reason: MECHANICAL_FAILURE}}

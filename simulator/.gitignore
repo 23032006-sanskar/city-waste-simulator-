@@ -1,0 +1,11 @@
+# Python caches and local environments
+__pycache__/
+*.pyc
+.venv*/
+.pytest_cache/
+.pytest-tmp/
+.pytest-run-*/
+
+# Local benchmark results (runtime data)
+benchmark/runs.json
+benchmark/runs.json.tmp

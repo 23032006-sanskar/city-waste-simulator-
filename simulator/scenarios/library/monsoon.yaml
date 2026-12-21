@@ -1,0 +1,4 @@
+scenario: {id: monsoon}
+scripted_events:
+  - {tick: 1, action: weather_change, params: {weather: HEAVY_RAIN}}
+  - {tick: 2, action: block_road, params: {road_id: R14, reason: WATERLOGGING}}

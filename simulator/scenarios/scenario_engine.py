@@ -19,8 +19,12 @@ class ScenarioEngine:
     def scenario(self) -> Optional[Scenario]:
         return self._scenario
 
+    def validate(self, definition: dict) -> Scenario:
+        """Check a scenario definition with the strict loader without loading it."""
+        return self._loader.load_dict(definition)
+
     def load(self, definition: dict) -> Scenario:
-        self._scenario = self._loader.load_dict(definition)
+        self._scenario = self.validate(definition)
         self._executed_indices.clear()
         return self._scenario
 
