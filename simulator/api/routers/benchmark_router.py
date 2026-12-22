@@ -50,6 +50,16 @@ class AutoStartRequest(BaseModel):
     stop_when_all_collected: bool = True
 
 
+class LiveScenarioRequest(BaseModel):
+    scenario_name: str
+
+
+class LiveEventRequest(BaseModel):
+    action: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    tick: int | None = Field(default=None, ge=1)
+
+
 def _system_name(raw: str) -> str:
     name = raw.strip()
     if not name or len(name) > 60:
@@ -150,6 +160,7 @@ def _create_run(
         "scenario_id": scenario_id,
         "custom_events": len(plan_events),
         "plan": {"scenarios": list(scenario_names), "events": list(plan_events)},
+        "live_additions": [],
         "status": "running",
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "start_tick": app.state.clock.tick_number,
@@ -265,6 +276,68 @@ def start_auto_run(request: Request, body: AutoStartRequest) -> dict[str, Any]:
         app.state.run_controls[run["run_id"]] = {"stop": stop, "thread": thread}
         thread.start()
         return run
+
+
+@router.post("/runs/active/scenario")
+def add_live_scenario(request: Request, body: LiveScenarioRequest) -> dict[str, Any]:
+    """Add a library scenario to the running test. Its actions start from the next step."""
+    app = request.app
+    with app.state.run_lock:
+        store = app.state.run_store
+        run = _active_run(store)
+        if run is None:
+            raise HTTPException(status_code=409, detail="No test is running. Start the timer first.")
+        name = body.scenario_name.strip()
+        definition = _library_definition(name)
+        if len(run.get("scenario_names") or []) >= 30:
+            raise HTTPException(status_code=422, detail="Add at most 30 scenarios to one test.")
+        current_tick = app.state.clock.tick_number
+        try:
+            added = app.state.scenario_engine.add_actions(
+                definition.get("scripted_events") or [], tick_shift=current_tick, scenario_id=name
+            )
+        except ScenarioValidationError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        fresh = store.get(run["run_id"]) or run
+        names = list(fresh.get("scenario_names") or []) + [name]
+        fresh["scenario_names"] = names
+        fresh["scenario"] = names[0] if len(names) == 1 else None
+        plan = dict(fresh.get("plan") or {"scenarios": [], "events": []})
+        plan["scenarios"] = list(plan.get("scenarios") or []) + [name]
+        fresh["plan"] = plan
+        fresh.setdefault("live_additions", []).append({
+            "kind": "scenario", "name": name, "at_tick": current_tick + 1, "actions": added,
+        })
+        store.add(fresh)
+        return fresh
+
+
+@router.post("/runs/active/event")
+def add_live_event(request: Request, body: LiveEventRequest) -> dict[str, Any]:
+    """Add one raw event to the running test. It fires at the given step or the next step."""
+    app = request.app
+    with app.state.run_lock:
+        store = app.state.run_store
+        run = _active_run(store)
+        if run is None:
+            raise HTTPException(status_code=409, detail="No test is running. Start the timer first.")
+        current_tick = app.state.clock.tick_number
+        tick = max(body.tick or (current_tick + 1), current_tick + 1)
+        event = {"tick": tick, "action": body.action, "params": dict(body.params)}
+        try:
+            app.state.scenario_engine.add_actions([event])
+        except ScenarioValidationError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        fresh = store.get(run["run_id"]) or run
+        plan = dict(fresh.get("plan") or {"scenarios": [], "events": []})
+        plan["events"] = list(plan.get("events") or []) + [event]
+        fresh["plan"] = plan
+        fresh["custom_events"] = len(plan["events"])
+        fresh.setdefault("live_additions", []).append({
+            "kind": "event", "tick": tick, "action": body.action, "params": dict(body.params),
+        })
+        store.add(fresh)
+        return fresh
 
 
 @router.post("/runs/{run_id}/finish")

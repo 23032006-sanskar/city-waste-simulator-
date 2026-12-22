@@ -4,8 +4,8 @@ Run from the simulator folder (no extra packages needed):
 
     .venv314/Scripts/python.exe examples/decision_app.py
 
-Then open the dashboard -> Test & Compare -> mode Auto ->
-decision URL http://127.0.0.1:9000/decide -> Start test.
+Then open the dashboard Simple view -> Step 3 -> mode Auto ->
+decision URL http://127.0.0.1:9000/decide -> Start timer.
 
 It only shows the connector shape: read public facts, return simulator commands.
 It decides one fixed task (send T1 to bin B1 and collect it). Replace decide()

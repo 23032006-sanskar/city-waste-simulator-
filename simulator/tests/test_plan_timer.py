@@ -416,6 +416,62 @@ def _walk_t1_and_collect_all(client):
             assert client.post("/collect", json={"truck_id": "T1", "bin_id": bin_["bin_id"]}).status_code == 200
 
 
+def test_add_scenario_and_event_while_a_test_runs(client):
+    run = client.post("/runs/start", json={"system_name": "Live Team"}).json()
+    client.post("/simulation/tick")
+    assert client.get("/city/state").json()["clock"]["tick_number"] == 1
+
+    added_scn = client.post("/runs/active/scenario", json={"scenario_name": "monsoon"})
+    assert added_scn.status_code == 200
+    body = added_scn.json()
+    assert body["scenario_names"] == ["monsoon"]
+    assert body["plan"]["scenarios"] == ["monsoon"]
+    assert body["live_additions"][0]["kind"] == "scenario"
+    assert body["live_additions"][0]["at_tick"] == 2
+
+    event = {"tick": 3, "action": "block_road", "params": {"road_id": "R1", "reason": "LIVE"}}
+    added_evt = client.post("/runs/active/event", json={"action": "block_road", "params": {"road_id": "R1", "reason": "LIVE"}, "tick": 3})
+    assert added_evt.status_code == 200
+    body = added_evt.json()
+    assert body["custom_events"] == 1
+    assert body["plan"]["events"] == [event]
+    assert body["live_additions"][-1] == {"kind": "event", **event}
+
+    client.post("/simulation/tick")  # tick 2: monsoon action 1 (heavy rain)
+    assert client.get("/city/state").json()["weather"] == "HEAVY_RAIN"
+    client.post("/simulation/tick")  # tick 3: monsoon closes R14 and the live event closes R1
+    roads = {r["road_id"]: r for r in client.get("/city/state").json()["roads"]}
+    assert roads["R14"]["road_status"] == "BLOCKED"
+    assert roads["R1"]["road_status"] == "BLOCKED"
+
+    done = client.post(f"/runs/{run['run_id']}/finish").json()
+    assert done["scenario_actions_executed"] == 3
+    assert done["plan"]["scenarios"] == ["monsoon"]
+    assert done["plan"]["events"] == [event]
+    assert len(done["live_additions"]) == 2
+    assert set(done).isdisjoint(FORBIDDEN_KEYS)
+
+
+def test_live_add_needs_a_running_test_and_a_valid_event(client):
+    idle_evt = client.post("/runs/active/event", json={"action": "weather_change", "params": {"weather": "RAIN"}})
+    assert idle_evt.status_code == 409
+    idle_scn = client.post("/runs/active/scenario", json={"scenario_name": "monsoon"})
+    assert idle_scn.status_code == 409
+
+    run = client.post("/runs/start", json={"system_name": "Live Bad"}).json()
+    assert client.post("/runs/active/event", json={"action": "reroute", "params": {}}).status_code == 422
+    assert client.post("/runs/active/scenario", json={"scenario_name": "no_such"}).status_code == 404
+
+    client.post("/simulation/tick")
+    client.post("/simulation/tick")
+    res = client.post("/runs/active/event", json={"action": "weather_change", "params": {"weather": "RAIN"}, "tick": 1})
+    assert res.status_code == 200
+    assert res.json()["live_additions"][-1]["tick"] == 3  # old step -> next step
+    client.post("/simulation/tick")
+    assert client.get("/city/state").json()["weather"] == "RAIN"
+    client.post(f"/runs/{run['run_id']}/finish")
+
+
 def test_manual_run_auto_stops_when_all_bins_are_taken(client):
     run = client.post("/runs/start", json={"system_name": "Manual Team"}).json()
     assert run["status"] == "running"

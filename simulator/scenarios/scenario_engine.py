@@ -1,6 +1,7 @@
 """Tick-driven executor for explicitly configured raw world disturbances."""
 
-from typing import List, Optional
+import threading
+from typing import Any, List, Optional
 
 from events.event import Event
 from events.world_event_engine import WorldEventEngine
@@ -14,6 +15,7 @@ class ScenarioEngine:
         self._world_event_engine = world_event_engine
         self._scenario: Optional[Scenario] = None
         self._executed_indices: set[int] = set()
+        self._lock = threading.RLock()
 
     @property
     def scenario(self) -> Optional[Scenario]:
@@ -28,16 +30,40 @@ class ScenarioEngine:
         self._executed_indices.clear()
         return self._scenario
 
-    def execute_for_tick(self, tick_number: int) -> List[Event]:
-        if self._scenario is None:
-            return []
+    def add_actions(
+        self, raw_actions: List[dict], tick_shift: int = 0, scenario_id: str = "live-plan"
+    ) -> int:
+        """Append validated raw actions to the loaded scenario. Ticks shift by tick_shift.
 
-        emitted_events = []
-        for index, action in enumerate(self._scenario.scripted_actions):
-            if action.tick == tick_number and index not in self._executed_indices:
-                emitted_events.append(self._execute(action))
-                self._executed_indices.add(index)
-        return emitted_events
+        Used to add a scenario or an event while a test is already running. The new
+        actions start from a future tick and the earlier executed indices stay valid.
+        """
+        with self._lock:
+            current = self._scenario or Scenario(scenario_id=scenario_id, scripted_actions=())
+            shifted: List[Any] = []
+            for raw in raw_actions:
+                item = dict(raw)
+                item["tick"] = int(item.get("tick", 1)) + tick_shift
+                shifted.append(item)
+            definition = {"scenario": {"id": current.scenario_id}, "scripted_events": shifted}
+            extra = self._loader.load_dict(definition).scripted_actions if shifted else ()
+            self._scenario = Scenario(
+                scenario_id=current.scenario_id,
+                scripted_actions=tuple(current.scripted_actions) + tuple(extra),
+            )
+            return len(extra)
+
+    def execute_for_tick(self, tick_number: int) -> List[Event]:
+        with self._lock:
+            if self._scenario is None:
+                return []
+
+            emitted_events = []
+            for index, action in enumerate(self._scenario.scripted_actions):
+                if action.tick == tick_number and index not in self._executed_indices:
+                    emitted_events.append(self._execute(action))
+                    self._executed_indices.add(index)
+            return emitted_events
 
     def _execute(self, action: ScheduledScenarioAction) -> Event:
         params = action.params
