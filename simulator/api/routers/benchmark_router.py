@@ -1,4 +1,5 @@
 """Benchmark runs for testing external decision apps. Records facts only; no scores or ranking."""
+import threading
 from datetime import datetime, timezone
 from typing import Any
 
@@ -7,24 +8,46 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from api.routers import scenarios_router
-from benchmark.auto_runner import relay_run
-from benchmark.facts import run_metrics
+from benchmark.auto_runner import relay_rounds
+from benchmark.facts import all_bins_collected, run_metrics
 from scenarios.scenario_loader import ScenarioValidationError
 
 router = APIRouter()
 
 
+class PlanEventRequest(BaseModel):
+    tick: int = Field(ge=1)
+    action: str
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
 class RunStartRequest(BaseModel):
     system_name: str
     scenario_name: str | None = None
+    scenario_names: list[str] | None = None
+    events: list[PlanEventRequest] | None = None
 
 
 class AutoRunRequest(BaseModel):
     system_name: str
     decision_url: str
     scenario_name: str | None = None
+    scenario_names: list[str] | None = None
+    events: list[PlanEventRequest] | None = None
     max_rounds: int = Field(default=30, ge=1, le=500)
     round_delay_ms: int = Field(default=0, ge=0, le=10000)
+    stop_when_all_collected: bool = True
+
+
+class AutoStartRequest(BaseModel):
+    system_name: str
+    decision_url: str
+    scenario_name: str | None = None
+    scenario_names: list[str] | None = None
+    events: list[PlanEventRequest] | None = None
+    max_rounds: int = Field(default=300, ge=1, le=2000)
+    round_delay_ms: int = Field(default=0, ge=0, le=10000)
+    stop_when_all_collected: bool = True
 
 
 def _system_name(raw: str) -> str:
@@ -43,71 +66,224 @@ def _require_idle(store) -> None:
         raise HTTPException(status_code=409, detail="A run is already active. Finish it first.")
 
 
-def _prepare_world(app, scenario_name: str | None) -> tuple[str | None, str | None]:
-    """Check the scenario, reset the world, and load it. Returns (library name, scenario id)."""
-    definition = None
-    if scenario_name:
-        path = scenarios_router._LIBRARY / f"{scenario_name}.yaml"
-        if not path.is_file() or path.parent != scenarios_router._LIBRARY:
-            raise HTTPException(status_code=404, detail="Unknown scenario")
+def _library_definition(name: str) -> dict[str, Any]:
+    path = scenarios_router._LIBRARY / f"{name}.yaml"
+    if not path.is_file() or path.parent != scenarios_router._LIBRARY:
+        raise HTTPException(status_code=404, detail="Unknown scenario")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=422, detail="Scenario definition must be a mapping")
+    return data
+
+
+def _tick_key(action: Any) -> int:
+    if isinstance(action, dict) and isinstance(action.get("tick"), int) and not isinstance(action.get("tick"), bool):
+        return action["tick"]
+    return 0
+
+
+def _prepare_world(
+    app,
+    scenario_name: str | None,
+    scenario_names: list[str] | None = None,
+    events: list[PlanEventRequest] | None = None,
+) -> tuple[str | None, list[str], str | None, list[dict[str, Any]]]:
+    """Validate the plan, reset the world and load it.
+
+    The plan is any number of library scenarios plus custom events (each with a tick
+    and a location). Returns (single scenario name, all names, scenario id, custom events).
+    """
+    names = list(scenario_names) if scenario_names else ([scenario_name] if scenario_name else [])
+    if len(names) > 30:
+        raise HTTPException(status_code=422, detail="Add at most 30 scenarios to one test.")
+    actions: list[dict[str, Any]] = []
+    first_id: str | None = None
+    for index, name in enumerate(names):
+        definition = _library_definition(name)
         try:
-            definition = yaml.safe_load(path.read_text(encoding="utf-8"))
-            app.state.scenario_engine.validate(definition)
+            scenario = app.state.scenario_engine.validate(definition)
         except ScenarioValidationError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
+        if index == 0:
+            first_id = scenario.scenario_id
+        actions.extend(definition.get("scripted_events") or [])
+    custom = [event.model_dump() for event in (events or [])]
+    if not names and not custom:
+        app.state.reset_world()
+        return None, [], None, []
+
+    actions.extend(custom)
+    actions.sort(key=_tick_key)
+    if len(names) == 1 and not custom:
+        plan_id = first_id
+    elif names:
+        plan_id = "combined-" + "-".join(names) + ("-plus-events" if custom else "")
+    else:
+        plan_id = "custom-plan"
+    plan_id = (plan_id or "custom-plan")[:120]
+    definition = {"scenario": {"id": plan_id}, "scripted_events": actions}
+    try:
+        app.state.scenario_engine.validate(definition)
+    except ScenarioValidationError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
     app.state.reset_world()
-    if definition is not None:
-        app.state.scenario_engine.load(definition)
-        return scenario_name, app.state.scenario_engine.scenario.scenario_id
-    return None, None
+    app.state.scenario_engine.load(definition)
+    label = names[0] if len(names) == 1 else None
+    return label, names, app.state.scenario_engine.scenario.scenario_id, custom
 
 
 def _create_run(
-    app, store, system_name: str, scenario_name: str | None, scenario_id: str | None
+    app,
+    store,
+    system_name: str,
+    scenario: str | None,
+    scenario_names: list[str],
+    scenario_id: str | None,
+    plan_events: list[dict[str, Any]],
 ) -> dict[str, Any]:
     run = {
         "run_id": store.next_id(),
         "system_name": system_name,
-        "scenario": scenario_name,
+        "scenario": scenario,
+        "scenario_names": scenario_names,
         "scenario_id": scenario_id,
+        "custom_events": len(plan_events),
+        "plan": {"scenarios": list(scenario_names), "events": list(plan_events)},
         "status": "running",
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "start_tick": app.state.clock.tick_number,
         "sim_start_time": app.state.clock.sim_datetime.isoformat(),
+        "start_event_index": len(app.state.event_store.list_all()),
     }
     store.add(run)
     return run
 
 
-def _finish_run(app, store, run: dict[str, Any]) -> dict[str, Any]:
-    now = datetime.now(timezone.utc)
-    started = datetime.fromisoformat(run["started_at_utc"])
-    run.update(run_metrics(app, run))
-    run["finished_at_utc"] = now.isoformat()
-    run["wall_seconds"] = round((now - started).total_seconds(), 3)
-    run["status"] = "finished"
-    store.add(run)
-    return run
+def _finish_run(app, store, run: dict[str, Any], stop_reason: str) -> dict[str, Any]:
+    with app.state.run_lock:
+        fresh = store.get(run["run_id"]) or run
+        if fresh.get("status") != "running":
+            return fresh
+        if run.get("relay_errors"):
+            fresh["relay_errors"] = run["relay_errors"]
+        now = datetime.now(timezone.utc)
+        started = datetime.fromisoformat(fresh["started_at_utc"])
+        fresh.update(run_metrics(app, fresh))
+        fresh["stop_reason"] = stop_reason
+        fresh["finished_at_utc"] = now.isoformat()
+        fresh["wall_seconds"] = round((now - started).total_seconds(), 3)
+        fresh["status"] = "finished"
+        store.add(fresh)
+        return fresh
+
+
+def _auto_worker(
+    app, run_id: str, decision_url: str, max_rounds: int,
+    round_delay_ms: int, stop_when_all_collected: bool,
+) -> None:
+    store = app.state.run_store
+    control = app.state.run_controls[run_id]
+    run = store.get(run_id)
+    errors: list[str] = []
+    reason = "relay_error"
+    try:
+        errors, reason = relay_rounds(
+            app,
+            decision_url=decision_url,
+            max_rounds=max_rounds,
+            round_delay_ms=round_delay_ms,
+            stop_event=control["stop"],
+            all_collected=(
+                (lambda: all_bins_collected(app, run["start_event_index"]))
+                if stop_when_all_collected else None
+            ),
+        )
+    except Exception as error:  # never leave a run stuck in "running"
+        errors.append(f"auto test stopped on an internal error: {error}")
+        reason = "relay_error"
+    finally:
+        try:
+            with app.state.run_lock:
+                current = store.get(run_id)
+                if current is not None and current.get("status") == "running":
+                    if errors:
+                        current["relay_errors"] = errors[:20]
+                    if control["stop"].is_set():
+                        reason = "manual_stop"
+                    _finish_run(app, store, current, reason)
+        finally:
+            app.state.run_controls.pop(run_id, None)
+
+
+def maybe_finish_manual_run(app) -> None:
+    """Auto-stop a manual run when the last trash can is collected."""
+    store = getattr(app.state, "run_store", None)
+    if store is None:
+        return
+    run = _active_run(store)
+    if run is None or run.get("run_id") in getattr(app.state, "run_controls", {}):
+        return
+    if all_bins_collected(app, run.get("start_event_index", 0)):
+        _finish_run(app, store, run, "all_bins_collected")
 
 
 @router.post("/runs/start")
 def start_run(request: Request, body: RunStartRequest) -> dict[str, Any]:
-    store = request.app.state.run_store
-    _require_idle(store)
-    system_name = _system_name(body.system_name)
-    scenario_name, scenario_id = _prepare_world(request.app, body.scenario_name)
-    return _create_run(request.app, store, system_name, scenario_name, scenario_id)
+    app = request.app
+    with app.state.run_lock:
+        store = app.state.run_store
+        _require_idle(store)
+        system_name = _system_name(body.system_name)
+        scenario, names, scenario_id, plan_events = _prepare_world(
+            app, body.scenario_name, body.scenario_names, body.events
+        )
+        return _create_run(app, store, system_name, scenario, names, scenario_id, plan_events)
+
+
+@router.post("/runs/start-auto")
+def start_auto_run(request: Request, body: AutoStartRequest) -> dict[str, Any]:
+    """Start the timer and call the decision app in the background. Stop with /finish."""
+    if not body.decision_url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=422, detail="decision_url must start with http:// or https://")
+    app = request.app
+    with app.state.run_lock:
+        store = app.state.run_store
+        _require_idle(store)
+        system_name = _system_name(body.system_name)
+        scenario, names, scenario_id, plan_events = _prepare_world(
+            app, body.scenario_name, body.scenario_names, body.events
+        )
+        run = _create_run(app, store, system_name, scenario, names, scenario_id, plan_events)
+        stop = threading.Event()
+        thread = threading.Thread(
+            target=_auto_worker,
+            args=(app, run["run_id"], body.decision_url, body.max_rounds,
+                  body.round_delay_ms, body.stop_when_all_collected),
+            daemon=True,
+        )
+        app.state.run_controls[run["run_id"]] = {"stop": stop, "thread": thread}
+        thread.start()
+        return run
 
 
 @router.post("/runs/{run_id}/finish")
 def finish_run(request: Request, run_id: str) -> dict[str, Any]:
     store = request.app.state.run_store
+    app = request.app
     run = store.get(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail="Unknown run")
     if run.get("status") != "running":
         raise HTTPException(status_code=409, detail="Run is already finished.")
-    return _finish_run(request.app, store, run)
+    control = app.state.run_controls.get(run_id)
+    if control is not None:
+        control["stop"].set()
+        control["thread"].join(timeout=2.0)
+        fresh = store.get(run_id)
+        if fresh and fresh.get("status") != "running":
+            return fresh
+    return _finish_run(app, store, run, "manual_stop")
 
 
 @router.get("/runs")
@@ -118,6 +294,17 @@ def list_runs(request: Request) -> dict[str, Any]:
         "active_run": _active_run(store),
         "runs": [run for run in reversed(runs) if run.get("status") != "running"],
     }
+
+
+@router.get("/runs/active/progress")
+def active_run_progress(request: Request) -> dict[str, Any]:
+    app = request.app
+    run = _active_run(app.state.run_store)
+    if run is None:
+        return {"active": None}
+    started = datetime.fromisoformat(run["started_at_utc"])
+    elapsed = max(0.0, (datetime.now(timezone.utc) - started).total_seconds())
+    return {"active": {**run, **run_metrics(app, run), "elapsed_seconds": round(elapsed, 1)}}
 
 
 @router.get("/runs/{run_id}")
@@ -142,20 +329,28 @@ def delete_run(request: Request, run_id: str) -> dict[str, Any]:
 
 @router.post("/benchmark/auto-run")
 def auto_run(request: Request, body: AutoRunRequest) -> dict[str, Any]:
-    """Test an external decision app: send facts, apply its commands, step, time it."""
+    """Test an external decision app in one call: send facts, apply commands, step, time it."""
     if not body.decision_url.startswith(("http://", "https://")):
         raise HTTPException(status_code=422, detail="decision_url must start with http:// or https://")
-    store = request.app.state.run_store
-    _require_idle(store)
-    system_name = _system_name(body.system_name)
-    scenario_name, scenario_id = _prepare_world(request.app, body.scenario_name)
-    run = _create_run(request.app, store, system_name, scenario_name, scenario_id)
-    errors = relay_run(
-        request.app,
+    app = request.app
+    with app.state.run_lock:
+        store = app.state.run_store
+        _require_idle(store)
+        system_name = _system_name(body.system_name)
+        scenario, names, scenario_id, plan_events = _prepare_world(
+            app, body.scenario_name, body.scenario_names, body.events
+        )
+        run = _create_run(app, store, system_name, scenario, names, scenario_id, plan_events)
+    errors, reason = relay_rounds(
+        app,
         decision_url=body.decision_url,
         max_rounds=body.max_rounds,
         round_delay_ms=body.round_delay_ms,
+        all_collected=(
+            (lambda: all_bins_collected(app, run["start_event_index"]))
+            if body.stop_when_all_collected else None
+        ),
     )
     if errors:
         run["relay_errors"] = errors[:20]
-    return _finish_run(request.app, store, run)
+    return _finish_run(app, store, run, reason)

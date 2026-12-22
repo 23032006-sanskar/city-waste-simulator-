@@ -89,6 +89,20 @@ class GroundTruthStore:
         gt.actual_fill_pct = new_fill_pct
         return gt
 
+    def add_waste(
+        self, bin_id: str, added_kg: float, capacity_kg: float
+    ) -> BinGroundTruth:
+        """Physical waste dump at a bin. Adds fill up to capacity; never goes over."""
+        gt = self._bin_ground_truth[bin_id]
+        new_fill_kg = gt.actual_fill_kg + float(added_kg)
+        if new_fill_kg > capacity_kg:
+            new_fill_kg = capacity_kg
+        if new_fill_kg < 0:
+            new_fill_kg = 0.0
+        gt.actual_fill_kg = new_fill_kg
+        gt.actual_fill_pct = (new_fill_kg / capacity_kg * 100.0) if capacity_kg > 0 else 0.0
+        return gt
+
     def collect_bin(self, bin_id: str, sim_datetime_iso: str) -> BinGroundTruth:
         """
         Physical collection/reset mechanism. Sets actual_fill_kg and

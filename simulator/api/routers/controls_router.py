@@ -8,7 +8,7 @@ router = APIRouter()
 
 
 class ControlEventRequest(BaseModel):
-    action: Literal["block_road", "traffic_change", "accident", "truck_breakdown", "weather_change"]
+    action: Literal["block_road", "traffic_change", "accident", "truck_breakdown", "weather_change", "bin_waste_dump"]
     params: dict[str, Any]
 
 
@@ -26,6 +26,8 @@ def _apply_control_event(engine, item: ControlEventRequest):
         return engine.record_accident(p["road_id"], p.get("description", "MANUAL"))
     if item.action == "truck_breakdown":
         return engine.break_truck(p["truck_id"], p.get("reason", "MANUAL"))
+    if item.action == "bin_waste_dump":
+        return engine.dump_waste_on_bin(p["bin_id"], float(p["added_kg"]), p.get("reason", "MANUAL"))
     return engine.change_weather(p["weather"])
 
 

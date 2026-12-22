@@ -5,6 +5,7 @@ from typing import Any, Dict, Iterable
 
 import yaml
 
+from domain.bin import BinPublic
 from domain.city_graph import CityGraph
 from domain.enums import TrafficState
 from domain.truck import TruckPublic
@@ -16,9 +17,15 @@ class ScenarioValidationError(ValueError):
 
 
 class ScenarioLoader:
-    def __init__(self, city_graph: CityGraph, trucks: Iterable[TruckPublic]) -> None:
+    def __init__(
+        self,
+        city_graph: CityGraph,
+        trucks: Iterable[TruckPublic],
+        bins: Iterable[BinPublic] = (),
+    ) -> None:
         self._city_graph = city_graph
         self._truck_ids = {truck.truck_id for truck in trucks}
+        self._bin_ids = {bin_public.bin_id for bin_public in bins}
 
     def load_file(self, path: Path) -> Scenario:
         with path.open("r", encoding="utf-8") as scenario_file:
@@ -134,6 +141,28 @@ class ScenarioLoader:
 
         if action_type == ScenarioActionType.WEATHER_CHANGE:
             return {"weather": self._required_string(index, params, "weather")}
+
+        if action_type == ScenarioActionType.BIN_WASTE_DUMP:
+            bin_id = self._required_string(index, params, "bin_id")
+            if bin_id not in self._bin_ids:
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}] references unknown bin_id: {bin_id}"
+                )
+            added_kg = params.get("added_kg")
+            if (
+                isinstance(added_kg, bool)
+                or not isinstance(added_kg, (int, float))
+                or added_kg <= 0
+                or added_kg > 100000
+            ):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.added_kg must be a number greater than 0 (max 100000)"
+                )
+            return {
+                "bin_id": bin_id,
+                "added_kg": float(added_kg),
+                "reason": self._optional_string(params, "reason", "SCENARIO"),
+            }
 
         raise ScenarioValidationError(f"scripted_events[{index}] has unsupported action")
 

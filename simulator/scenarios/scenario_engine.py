@@ -51,4 +51,6 @@ class ScenarioEngine:
             return self._world_event_engine.break_truck(**params)
         if action.action == ScenarioActionType.WEATHER_CHANGE:
             return self._world_event_engine.change_weather(**params)
+        if action.action == ScenarioActionType.BIN_WASTE_DUMP:
+            return self._world_event_engine.dump_waste_on_bin(**params)
         raise RuntimeError(f"Unsupported loaded scenario action: {action.action}")

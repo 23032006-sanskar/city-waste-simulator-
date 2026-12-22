@@ -1,6 +1,7 @@
 """Mechanical relay for testing an external decision app. It never decides anything itself."""
+import threading
 import time
-from typing import Any
+from typing import Any, Callable, Optional
 
 import httpx
 
@@ -45,15 +46,26 @@ def _apply_command(engine, item: Any) -> str | None:
     return None
 
 
-def relay_run(app, *, decision_url: str, max_rounds: int, round_delay_ms: int) -> list[str]:
-    """Send public facts, apply the returned commands, step forward. Returns relay errors.
+def relay_rounds(
+    app,
+    *,
+    decision_url: str,
+    max_rounds: int,
+    round_delay_ms: int,
+    stop_event: Optional[threading.Event] = None,
+    all_collected: Optional[Callable[[], bool]] = None,
+) -> tuple[list[str], str]:
+    """Send public facts, apply returned commands, step forward.
 
-    Each round: POST facts to the decision app -> apply its commands -> step one tick,
-    unless the app answers with {"done": true}.
+    Returns (relay errors, stop reason). Stop reasons are facts:
+    manual_stop, all_bins_collected, decision_app_done, max_rounds, relay_error.
     """
     errors: list[str] = []
+    stop = stop_event or threading.Event()
     with httpx.Client(timeout=10.0) as client:
         for _ in range(max_rounds):
+            if stop.is_set():
+                return errors, "manual_stop"
             facts = public_facts(app)
             try:
                 response = client.post(decision_url, json=facts)
@@ -61,21 +73,40 @@ def relay_run(app, *, decision_url: str, max_rounds: int, round_delay_ms: int) -
                 answer = response.json()
             except (httpx.HTTPError, ValueError) as error:
                 errors.append(f"decision app call failed: {error}")
-                return errors
+                return errors, "relay_error"
+            if stop.is_set():
+                return errors, "manual_stop"
             if not isinstance(answer, dict):
                 errors.append("decision app response must be a JSON object")
-                return errors
+                return errors, "relay_error"
             commands = answer.get("commands") or []
             if not isinstance(commands, list):
                 errors.append("decision app 'commands' must be a list")
-                return errors
+                return errors, "relay_error"
             for item in commands:
+                if stop.is_set():
+                    return errors, "manual_stop"
                 problem = _apply_command(app.state.command_engine, item)
                 if problem:
                     errors.append(problem)
+            if all_collected is not None and all_collected():
+                return errors, "all_bins_collected"
             if answer.get("done") is True:
-                return errors
+                return errors, "decision_app_done"
+            if stop.is_set():
+                return errors, "manual_stop"
             app.state.simulation_engine.tick()
-            if round_delay_ms > 0:
-                time.sleep(round_delay_ms / 1000.0)
+            if round_delay_ms > 0 and stop.wait(round_delay_ms / 1000.0):
+                return errors, "manual_stop"
+    return errors, "max_rounds"
+
+
+def relay_run(app, *, decision_url: str, max_rounds: int, round_delay_ms: int) -> list[str]:
+    """Blocking relay used by the one-call auto test. Returns relay errors."""
+    errors, _ = relay_rounds(
+        app,
+        decision_url=decision_url,
+        max_rounds=max_rounds,
+        round_delay_ms=round_delay_ms,
+    )
     return errors

@@ -66,6 +66,19 @@
   .ctlmsg.err, .scnmsg.err { color: #fca5a5; }
   .btnrow { display: flex; gap: 8px; }
   .btnrow > * { flex: 1; }
+  .stopbtn { background: #ef4444; color: #fff; border: 0; border-radius: 7px; padding: 8px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .stopbtn:disabled { opacity: .55; cursor: wait; }
+  .planchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .pchip { display: inline-flex; align-items: center; gap: 5px; background: #1b2b3a; border: 1px solid #2a4a5c; border-radius: 999px; padding: 3px 8px; font-size: 11px; color: #a7f3d0; }
+  .pchip button { background: transparent; border: 0; color: #fca5a5; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
+  .planlist { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .planlist .pempty { color: #6e879b; font-size: 11.5px; }
+  .pickhelp { font-size: 11px; color: #5eead4; margin-top: 2px; }
+  .livebox { margin-top: 8px; background: #14202c; border: 1px solid #2a4a5c; border-radius: 8px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; }
+  .livebox .big { font-size: 19px; font-weight: 800; color: #5eead4; }
+  .finalbox { margin-top: 8px; background: #12302c; border: 1px solid #14b8a6; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #d1fae5; }
+  .finalbox .big { font-size: 15px; font-weight: 800; color: #fff; display: block; margin-bottom: 3px; }
+  .mapwrap svg g[data-road], .mapwrap svg g[data-bin] { cursor: pointer; }
 
   /* ---------- advanced view (same tools as before) ---------- */
   .advbody { flex: 1; display: flex; min-height: 0; }
@@ -211,12 +224,16 @@
       <div class="step">
         <div class="num">1</div>
         <div class="stepbody">
-          <b>Choose a scenario</b>
-          <p>Pick a situation to practice. It adds real events at set steps.</p>
-          <select id="scnSelect"></select>
+          <b>Add scenarios (you can add many)</b>
+          <p>Pick a saved scenario and press Add. Add as many as you want. All their events join one test plan.</p>
+          <div class="btnrow">
+            <select id="scnSelect" style="flex:2"></select>
+            <button class="stepbtn" id="scnAddBtn" style="margin-top:0;flex:1">+ Add scenario</button>
+          </div>
+          <div class="planchips" id="planScenarios"></div>
           <div class="btnrow" style="margin-top:6px">
-            <button class="stepbtn" id="scnLoadBtn" style="margin-top:0">Load scenario</button>
             <button class="loadbtn" id="resetBtn">Reset world</button>
+            <button class="loadbtn" id="clearPlanBtn">Clear plan</button>
           </div>
           <div class="ctlmsg" id="scnLoadMsg"></div>
         </div>
@@ -224,25 +241,51 @@
       <div class="step">
         <div class="num">2</div>
         <div class="stepbody">
-          <b>What is happening</b>
-          <p>Each event in simple words.</p>
-          <ul class="plainfeed" id="plainFeed"></ul>
-        </div>
-      </div>
-      <div class="step">
-        <div class="num">3</div>
-        <div class="stepbody">
-          <b>Add an event (for testing)</b>
-          <p>Choose something to happen now.</p>
+          <b>Add events on roads and trash cans</b>
+          <p>Pick an event, the step when it happens, and a place. Click a road or a bin on the map, or use the list. Add as many events as you want.</p>
           <div class="btns" id="evtBtns">
             <button class="ghost" data-act="block_road" type="button">Close a road</button>
             <button class="ghost" data-act="traffic_change" type="button">Change traffic</button>
             <button class="ghost" data-act="accident" type="button">Accident</button>
             <button class="ghost" data-act="truck_breakdown" type="button">Truck breakdown</button>
             <button class="ghost" data-act="weather_change" type="button">Change weather</button>
+            <button class="ghost" data-act="bin_waste_dump" type="button">Waste at a bin</button>
           </div>
           <div id="evtForm"></div>
           <div class="ctlmsg" id="evtMsg"></div>
+          <div class="planlist" id="planEvents"></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div class="stepbody">
+          <b>Start the timer and your decision app</b>
+          <p>Start resets the world, loads the whole plan and starts the timer. Auto mode calls your decision app each round. The test stops by itself when all trash cans are taken.</p>
+          <div class="formrow"><label for="testMode">How does your decision app talk to the simulator?</label>
+            <select id="testMode">
+              <option value="auto">Auto: simulator calls my app's URL</option>
+              <option value="manual">Manual: my app calls the simulator API</option>
+            </select>
+          </div>
+          <div class="formrow" id="rowTestUrl"><label for="testUrl">Decision app URL (POST)</label><input id="testUrl" type="text" value="http://127.0.0.1:9000/decide" spellcheck="false"></div>
+          <div class="formrow" id="rowTestRounds"><label for="testRounds">Max rounds</label><input id="testRounds" type="number" min="1" max="2000" value="300"></div>
+          <div class="formrow" id="rowTestDelay"><label for="testDelay">Wait between rounds (ms)</label><input id="testDelay" type="number" min="0" max="10000" value="200"></div>
+          <div class="formrow"><label for="testSystem">System name</label><input id="testSystem" type="text" maxlength="60" value="My App"></div>
+          <div class="btnrow">
+            <button class="injectbtn" id="startTimerBtn" type="button">▶ Start timer</button>
+            <button class="stopbtn" id="stopTimerBtn" type="button" hidden>■ Stop timer</button>
+          </div>
+          <div class="livebox" id="liveBox" hidden></div>
+          <div class="finalbox" id="finalBox" hidden></div>
+          <div class="ctlmsg" id="testMsg"></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div class="stepbody">
+          <b>What is happening</b>
+          <p>Each event in simple words.</p>
+          <ul class="plainfeed" id="plainFeed"></ul>
         </div>
       </div>
     </div>
@@ -339,7 +382,7 @@
     </div>
     <div class="btnrow" style="max-width:520px">
       <button class="injectbtn" id="runStartBtn" type="button">Start test</button>
-      <button class="loadbtn" id="runFinishBtn" type="button" hidden>Finish test</button>
+      <button class="stopbtn" id="runFinishBtn" type="button" hidden>■ Stop timer (finish test)</button>
     </div>
     <div class="ctlmsg" id="runMsg"></div>
     <div class="activetest" id="activeRun" hidden></div>
@@ -400,20 +443,21 @@
     <tr><th>Word</th><th>What it means</th></tr>
     <tr><td>Step (tick)</td><td>One call of <code>POST /simulation/tick</code> moves the simulator clock forward by 5 minutes. Bins fill a little, sensors take new readings, and scenario actions for that step fire. Nothing moves on its own between steps.</td></tr>
     <tr><td>Scenario</td><td>A saved list of raw disturbances at set steps, for example "close R14 at step 2". The library files are in <code>scenarios/library/</code>.</td></tr>
+    <tr><td>Plan</td><td>Everything you add in Simple view Step 1 and 2: any number of scenarios plus your own events (each with a step and a place like a road or a trash can). Start timer merges all of it into one test.</td></tr>
     <tr><td>Bin and truck IDs</td><td>Bins are B1 to B16. Trucks are T1, T2, T3. Each bin sits at a node (place) and each truck starts at N10 (Waste Collection Depot).</td></tr>
     <tr><td>Observation</td><td>A raw sensor reading: <code>sensor_reading_pct</code> for one bin at one time. Only bins with a sensor send readings. Readings can be wrong.</td></tr>
     <tr><td>Hidden truth</td><td>The real fill and real sensor condition. It stays inside the simulator and is never shown by the public API.</td></tr>
-    <tr><td>Event</td><td>A raw fact in the event log: ROAD_BLOCKED, TRAFFIC_CHANGED, ACCIDENT, TRUCK_BREAKDOWN, WEATHER_CHANGED, COMMAND_EXECUTED, COMMAND_FAILED, COMMAND_INVALIDATED, COLLECT_COMPLETED.</td></tr>
+    <tr><td>Event</td><td>A raw fact in the event log: ROAD_BLOCKED, TRAFFIC_CHANGED, ACCIDENT, TRUCK_BREAKDOWN, WEATHER_CHANGED, BIN_WASTE_DUMPED, COMMAND_EXECUTED, COMMAND_FAILED, COMMAND_INVALIDATED, COLLECT_COMPLETED.</td></tr>
     <tr><td>Disturbance</td><td>A raw world event added by a tester, either by hand or from a scenario. It is not a decision.</td></tr>
     <tr><td>Command</td><td>A request your app sends for a truck: <code>/dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code>. The simulator checks it mechanically and accepts or refuses it.</td></tr>
-    <tr><td>Run (test)</td><td>One timed test of one system on one scenario. A run records facts: real time, steps, commands, collections, kg collected.</td></tr>
+    <tr><td>Run (test)</td><td>One timed test of one system on one plan (one or more scenarios plus custom events). A run records facts: real time, steps, commands, trash cans taken, collections, kg collected, stop reason.</td></tr>
   </table>
 
   <h2 id="m-screen">3. The screen</h2>
   <p>The top bar is always there: Step number, day and time, weather, the <b>Step forward 5 minutes</b> button, and three view buttons:</p>
   <ul>
-    <li><b>Simple view</b> (default): 4 summary cards, the map, and 3 steps on the right.</li>
-    <li><b>📊 Test &amp; Compare</b>: start a timed test of a system, see results and charts.</li>
+    <li><b>Simple view</b> (default): 4 summary cards, the map, and 4 steps on the right: add scenarios, add events on roads and trash cans, start the timer with your decision app, and read what is happening.</li>
+    <li><b>📊 Test &amp; Compare</b>: saved results table, charts and CSV download. You can also start a single-scenario test there.</li>
     <li><b>? Manual</b>: this page.</li>
     <li><b>⚙ Advanced for testers</b>: raw event list, evaluation report, scenario builder, manual disturbance controls.</li>
   </ul>
@@ -426,14 +470,16 @@
 
   <h2 id="m-simple">4. Use the simple view</h2>
   <ol>
-    <li><b>Step 1 – Choose a scenario.</b> Pick a situation and press <b>Load scenario</b>. If you want a clean world first, press <b>Reset world</b> (it puts Step back to 0, clears events and clears the loaded scenario).</li>
-    <li><b>Press Step forward 5 minutes.</b> Each press moves the clock one step and runs any scenario action scheduled for that step. Most scenarios have actions at step 1 or step 2. If you load a scenario after the world is already past a step, those past actions will not fire. Reset first for a clean start.</li>
-    <li><b>Step 2 – What is happening.</b> Read the events in plain sentences, for example "8:10 AM Road R14 (Kalarahanga → Damana) is closed. Reason: Waterlogging." The newest event is at the top. The map and the 4 cards update too.</li>
-    <li><b>Step 3 – Add an event (for testing).</b> Pick a button, fill the small form and press <b>Add event</b>. The event happens now, at the current step.</li>
+    <li><b>Step 1 – Add scenarios.</b> Pick a saved scenario and press <b>+ Add scenario</b>. Add as many as you want (for example Monsoon + Festival + Accident). Every scenario joins one test plan. Remove one with its ✕. <b>Clear plan</b> empties the whole plan. <b>Reset world</b> puts the world back to Step 0 (your plan stays).</li>
+    <li><b>Step 2 – Add events on roads and trash cans.</b> Pick an event type. Set <b>Step when it happens</b> (1 = first step after the timer starts). For a road event pick a road from the list or click the road on the map. For <b>Waste at a bin</b> pick a trash can from the list or click it on the map. Fill the fields and press <b>+ Add to plan</b>. Add as many events as you want, at any step and any place. Remove one with its ✕.</li>
+    <li><b>Step 3 – Start the timer and your decision app.</b> Choose how your app talks to the simulator (Auto URL or Manual API). Type the system name. Press <b>▶ Start timer</b>. The simulator resets the world, loads the whole plan (all scenarios + all custom events) and starts the timer. In Auto mode it calls your decision app every round. During the test you see the live timer, trash cans taken (x of 16), step and kg. Press <b>■ Stop timer</b> to stop everything at once. The test also stops by itself when your app has taken all 16 trash cans, or when your app answers <code>done: true</code>. Then the <b>final result</b> box shows how many trash cans the trucks took (for example "trucks took 5 of 16 trash cans (820 kg)"), the time, the steps and why the test stopped.</li>
+    <li><b>Step 4 – What is happening.</b> Read the events in plain sentences, for example "8:10 AM Road R14 (Kalarahanga → Damana) is closed. Reason: Waterlogging." The newest event is at the top. The map and the 4 cards update too.</li>
   </ol>
   <p>The 4 summary cards show: bins with a sensor reading over 70%, the fullest bin by raw sensor reading, closed roads, and broken trucks. They show facts only.</p>
+  <div class="callout"><b>Want to step by hand?</b> Use Manual mode in Step 3. Start timer loads the whole plan. Then press <b>Step forward 5 minutes</b> in the top bar to move one step at a time, and press <b>Stop timer</b> when you are done.</div>
 
   <h2 id="m-events">5. Add an event</h2>
+  <p>In Simple view Step 2 you add events to the plan. Each event has a <b>step</b> and a <b>place</b> (road, trash can or truck). You can pick the place from the list or click it on the map. The event fires when the test reaches that step after you press <b>Start timer</b>.</p>
   <table>
     <tr><th>Button</th><th>Fields</th><th>API call (POST /controls/event)</th></tr>
     <tr><td>Close a road</td><td>Road, Why? (optional text)</td><td><code>{"action":"block_road","params":{"road_id":"R1","reason":"waterlogging"}}</code></td></tr>
@@ -441,11 +487,13 @@
     <tr><td>Accident</td><td>Road, What happened? (optional text)</td><td><code>{"action":"accident","params":{"road_id":"R13","description":"collision"}}</code></td></tr>
     <tr><td>Truck breakdown</td><td>Truck, Why? (optional text)</td><td><code>{"action":"truck_breakdown","params":{"truck_id":"T3","reason":"engine failure"}}</code></td></tr>
     <tr><td>Change weather</td><td>Weather (Clear, Light rain, Heavy rain)</td><td><code>{"action":"weather_change","params":{"weather":"HEAVY_RAIN"}}</code></td></tr>
+    <tr><td>Waste at a bin</td><td>Trash can (bin), Waste to add (kg), Why? (optional text)</td><td><code>{"action":"bin_waste_dump","params":{"bin_id":"B7","added_kg":120,"reason":"extra waste"}}</code></td></tr>
   </table>
-  <p>Each disturbance adds one raw event and changes the world state. If a road closes, trucks whose route uses that road are stopped with a COMMAND_INVALIDATED event. The simulator never chooses what to do next; that is your app's job.</p>
+  <p>Each disturbance adds one raw event and changes the world state. If a road closes, trucks whose route uses that road are stopped with a COMMAND_INVALIDATED event. A waste dump adds hidden fill to that bin (up to its capacity); the event only shows the bin and the added kg, never the bin's real fill. The simulator never chooses what to do next; that is your app's job.</p>
+  <p>To make an event happen at once (not in the plan), use the Controls tab in Advanced, or <code>POST /controls/event</code> / <code>POST /controls/events</code>.</p>
 
   <h2 id="m-scenarios">6. Scenarios</h2>
-  <p>The scenario library has 10 ready scenarios. Load one in the simple view (Step 1), in Advanced → Scenarios, or at the bottom of the Advanced sidebar.</p>
+  <p>The scenario library has 10 ready scenarios. Add as many as you want in the simple view (Step 1). To load one alone, use Advanced → Scenarios or the bottom of the Advanced sidebar.</p>
   <table>
     <tr><th>Name in the picker</th><th>File name</th><th>What happens</th></tr>
     <tr><td>Normal Monday (calm day)</td><td>normal_monday</td><td>No disturbances. A calm baseline day.</td></tr>
@@ -459,7 +507,7 @@
     <tr><td>Bins without sensors</td><td>non_iot_region</td><td>Step 1: R5 becomes medium traffic (5 min). Many bins in this area have no sensor.</td></tr>
     <tr><td>Faulty sensors</td><td>sensor_failure</td><td>Step 1: weather flag SENSOR_OBSERVATION_DEMO. Sensor readings are noisy in this scenario.</td></tr>
   </table>
-  <div class="callout warn"><b>Timing rule:</b> a scenario action runs only when the simulator reaches its tick. Loading a scenario does <b>not</b> reset the world. To start clean, press <b>Reset world</b> (or call <code>POST /simulation/reset</code>), then load the scenario. Starting a test in Test &amp; Compare resets the world and loads the scenario for you.</div>
+  <div class="callout warn"><b>Timing rule:</b> a scenario action runs only when the simulator reaches its tick. Loading a scenario alone does <b>not</b> reset the world. To start clean, press <b>Reset world</b> (or call <code>POST /simulation/reset</code>), then load the scenario. Pressing <b>Start timer</b> in Simple view (or Start test in Test &amp; Compare) resets the world and loads the whole plan for you. When you add several scenarios to a plan, their actions are merged and sorted by step: all actions at step 1 run first, then step 2, and so on.</div>
 
   <h3>Create your own scenario in the dashboard</h3>
   <ol>
@@ -506,7 +554,7 @@ scripted_events:
   <p>Your waste app runs as its own program. It talks to this simulator over HTTP. On every cycle it reads facts, decides, and sends commands.</p>
   <ol>
     <li>Start this simulator.</li>
-    <li>Open <b>📊 Test &amp; Compare</b>. Type your system name, pick a scenario, keep mode <b>Manual</b> and press <b>Start test</b>. This resets the world, loads the scenario and starts the real-time clock.</li>
+    <li>In <b>Simple view</b>, build your plan (Step 1 and 2). In Step 3 choose mode <b>Manual</b>, type your system name and press <b>▶ Start timer</b>. The world resets, the whole plan loads and the real-time clock starts. (Or open <b>📊 Test &amp; Compare</b>, pick one scenario, keep mode Manual and press Start test.)</li>
     <li>Run your app. Its loop should look like this:
       <pre><code>1. GET /city/state, /bins, /trucks, /observations, /events
 2. decide (your own logic)
@@ -515,7 +563,7 @@ scripted_events:
 5. repeat until your app is done
 6. read GET /evaluation/report if you want the factual summary</code></pre>
     </li>
-    <li>Press <b>Finish test</b> in Test &amp; Compare (or call <code>POST /runs/{run_id}/finish</code>). The result is saved and shown in the table and charts.</li>
+    <li>Press <b>■ Stop timer</b> in Simple view (or Finish test in Test &amp; Compare, or call <code>POST /runs/{run_id}/finish</code>). All things stop (no more ticks and no more commands). The result is saved and the final result shows how many trash cans the trucks took. If your app collects all 16 trash cans first, the test stops by itself and shows the final result.</li>
   </ol>
   <h3>How commands work</h3>
   <ul>
@@ -541,9 +589,10 @@ curl -X POST http://127.0.0.1:8000/runs/RUN-000001/finish</code></pre>
   <ol>
     <li>In your app add an endpoint, for example <code>POST http://127.0.0.1:9000/decide</code>. It receives the same public facts as the API: <code>{"tick", "sim_datetime", "city", "bins", "trucks", "observations", "events", "report"}</code>. No hidden truth is sent.</li>
     <li>It returns <code>{"commands": [...], "done": false}</code>. Each command is <code>{"path":"/route","body":{...}}</code>. Allowed paths: <code>/dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code>.</li>
-    <li>In Test &amp; Compare choose mode <b>Auto</b>, type your URL and max rounds, then press <b>Start test</b>. The simulator calls your URL, applies your commands, ticks, and repeats. If your answer has <code>"done": true</code>, the test stops at once. When max rounds is reached, the test also stops. Then the result is saved and shown.</li>
+    <li>In <b>Simple view</b> Step 3 choose mode <b>Auto</b>, type your URL, max rounds and wait time, then press <b>▶ Start timer</b>. (Test &amp; Compare mode Auto works too, with one scenario.) The simulator calls your URL, applies your commands, ticks, and repeats. Live boxes show the timer, the step and how many trash cans are taken. Press <b>■ Stop timer</b> at any time to stop everything. The test also stops by itself when your answer has <code>"done": true</code>, when all 16 trash cans are taken, or when max rounds is reached. Then the result is saved and the final result is shown.</li>
   </ol>
   <p>Each round: facts sent → your commands applied → one tick → next round. Commands with a bad path or bad body are skipped and listed in the run's <code>relay_errors</code>. If your URL cannot be reached, the test ends with a relay error and the facts collected so far.</p>
+  <p>The auto test runs in the background, so the page stays usable and the Stop timer button works at once. The run record stores a factual <code>stop_reason</code>: <code>manual_stop</code>, <code>all_bins_collected</code>, <code>decision_app_done</code>, <code>max_rounds</code> or <code>relay_error</code>.</p>
   <p>Small example endpoint:</p>
   <pre><code>from fastapi import FastAPI
 
@@ -573,11 +622,15 @@ def decide(facts: dict):
     <tr><td>Time (s)</td><td>Real seconds from Start test to Finish test. A slow app or slow network adds to this.</td></tr>
     <tr><td>Steps</td><td>How many simulation steps the run took. Sim time (min) = Steps × 5.</td></tr>
     <tr><td>Commands ok / refused</td><td>Commands accepted and commands refused by the simulator.</td></tr>
-    <tr><td>Collections</td><td>How many bins were collected (COLLECT_COMPLETED events).</td></tr>
+    <tr><td>Trash cans taken</td><td>How many different bins were collected at least once in this run, out of the 16 bins.</td></tr>
+    <tr><td>Collections</td><td>How many collections happened in total (COLLECT_COMPLETED events). A bin collected twice counts twice here.</td></tr>
     <tr><td>Collected kg</td><td>Total waste weight collected (sum of collected_weight_kg).</td></tr>
     <tr><td>Closed roads, Broken trucks</td><td>World state at the end of the run.</td></tr>
-    <tr><td>Scenario actions</td><td>How many scripted scenario actions had fired by the end.</td></tr>
+    <tr><td>Plan actions</td><td>How many scripted actions in the plan (scenarios + custom events) had fired by the end.</td></tr>
+    <tr><td>Stopped by</td><td>Why the test ended: you pressed Stop timer, all 16 trash cans were taken, the app answered done, max rounds, or a relay error.</td></tr>
   </table>
+  <p>The Plan / scenario column lists all scenarios and custom events that were part of that run. The filter groups them: single scenarios by name, and combined plans as "Mixed / custom plan".</p>
+  <p>Every run record also saves the <b>full plan</b> in its <code>plan</code> field: <code>{"scenarios": [...], "events": [...]}</code>. Press <b>Repeat plan</b> on a row in Test &amp; Compare to copy that plan back into Simple view, then press <b>Start timer</b> to run it again. You can also repeat it by API: send <code>scenario_names = plan.scenarios</code> and <code>events = plan.events</code> to <code>POST /runs/start</code> or <code>POST /runs/start-auto</code>.</p>
   <p>The charts show time taken, collections and collected kg per system for the chosen scenario filter. <b>Download CSV</b> saves the table, and <b>Delete</b> removes a saved run.</p>
   <div class="callout warn"><b>Fair comparison:</b> compare runs with the same scenario, the same stop rule (for example max rounds) and the same machine. The timer runs from Start to Finish, so finish as soon as your app is done. The simulator records facts only. It does <b>not</b> calculate a score, a rank, or a winner. Use the numbers to compare systems yourself, or compute your own score outside from <code>GET /runs</code>.</div>
 
@@ -599,15 +652,26 @@ def decide(facts: dict):
     <tr><td><code>GET /scenarios/library</code></td><td>List scenario files in the library.</td></tr>
     <tr><td><code>POST /scenarios/library</code></td><td>Save a new scenario YAML (<code>name</code>, <code>definition</code>, <code>overwrite</code>).</td></tr>
     <tr><td><code>POST /scenarios/library/{name}</code></td><td>Load a scenario from the library.</td></tr>
-    <tr><td><code>POST /controls/event</code></td><td>Inject one raw disturbance.</td></tr>
-    <tr><td><code>POST /controls/events</code></td><td>Inject a batch of raw disturbances.</td></tr>
-    <tr><td><code>POST /runs/start</code></td><td>Reset, load scenario, start timer: <code>{"system_name", "scenario_name"}</code>.</td></tr>
-    <tr><td><code>POST /runs/{run_id}/finish</code></td><td>Stop timer, save facts, return the result.</td></tr>
+    <tr><td><code>POST /controls/event</code></td><td>Inject one raw disturbance now (including <code>bin_waste_dump</code>).</td></tr>
+    <tr><td><code>POST /controls/events</code></td><td>Inject a batch of raw disturbances now.</td></tr>
+    <tr><td><code>POST /runs/start</code></td><td>Reset, load the plan, start timer (manual mode): <code>{"system_name", "scenario_name" | "scenario_names": [...], "events": [{"tick", "action", "params"}]}</code>.</td></tr>
+    <tr><td><code>POST /runs/start-auto</code></td><td>Start timer and call the decision app in the background: same plan fields plus <code>decision_url</code>, <code>max_rounds</code>, <code>round_delay_ms</code>, <code>stop_when_all_collected</code>.</td></tr>
+    <tr><td><code>POST /runs/{run_id}/finish</code></td><td>Stop timer (also stops a running auto test), save facts, return the final result with <code>stop_reason</code>, <code>bins_collected</code> and <code>total_bins</code>.</td></tr>
+    <tr><td><code>GET /runs/active/progress</code></td><td>Live facts of the running test: elapsed seconds, step, bins taken, collections, kg.</td></tr>
     <tr><td><code>GET /runs</code></td><td>Active run and all finished runs.</td></tr>
     <tr><td><code>GET /runs/{run_id}</code></td><td>One run record.</td></tr>
     <tr><td><code>DELETE /runs/{run_id}</code></td><td>Delete a finished run.</td></tr>
-    <tr><td><code>POST /benchmark/auto-run</code></td><td>Full auto test: <code>{"system_name", "decision_url", "scenario_name", "max_rounds", "round_delay_ms"}</code>.</td></tr>
+    <tr><td><code>POST /benchmark/auto-run</code></td><td>Full auto test in one call: <code>{"system_name", "decision_url", "scenario_name" | "scenario_names", "events", "max_rounds", "round_delay_ms"}</code>.</td></tr>
   </table>
+  <p>Plan example with two scenarios and two custom events:</p>
+  <pre><code>{
+  "system_name": "My App",
+  "scenario_names": ["monsoon", "festival"],
+  "events": [
+    {"tick": 1, "action": "bin_waste_dump", "params": {"bin_id": "B1", "added_kg": 40}},
+    {"tick": 2, "action": "block_road", "params": {"road_id": "R5", "reason": "LIVE"}}
+  ]
+}</code></pre>
   <p>Full request and response details: open <code>http://127.0.0.1:8000/docs</code>.</p>
 
   <h2 id="m-rules">12. Rules and limits</h2>
@@ -615,7 +679,11 @@ def decide(facts: dict):
     <li><b>Facts only.</b> The public API never shows real fill, real sensor condition, or any score.</li>
     <li><b>No decisions in the simulator.</b> It applies what you send and records what happens.</li>
     <li><b>Sensor readings can be wrong.</b> Bins without a sensor have no readings. You can send trucks to them anyway.</li>
-    <li><b>One run at a time.</b> Finish or delete the active run before you start another.</li>
+    <li><b>One run at a time.</b> Stop timer or finish the active run before you start another.</li>
+    <li><b>Reset world is blocked while a test is running.</b> Press Stop timer first. <code>POST /simulation/reset</code> returns 409 while a run is active.</li>
+    <li><b>Many scenarios and events in one plan.</b> You can add up to 30 scenarios and as many custom events as you want. All actions are merged and run in step order.</li>
+    <li><b>The test stops by itself when all 16 trash cans are taken.</b> You can also press Stop timer at any time. The final result shows how many trash cans the trucks took.</li>
+    <li><b>Waste at a bin is a raw disturbance.</b> It adds hidden fill to that bin, up to capacity. The event shows only the bin and the added kg. Your app still decides what to do.</li>
     <li><b>Reset clears the world, not the results.</b> Saved runs stay in <code>benchmark/runs.json</code> until you delete them.</li>
     <li><b>Auto-test calls the URL you type.</b> Use only URLs you trust. It is meant for local testing.</li>
     <li><b>Floods and closures stop trucks.</b> If a road on a truck's path is closed, the simulator stops the truck and emits COMMAND_INVALIDATED. Your app must decide what to do next.</li>
@@ -629,9 +697,11 @@ def decide(facts: dict):
   <h3>I see 404 for /favicon.ico or /v1/models in the logs</h3>
   <p>These are harmless. /favicon.ico is the browser icon request. /v1/models comes from another local program that probes the port.</p>
   <h3>I loaded a scenario but nothing happened</h3>
-  <p>Scenario actions fire when the simulator reaches their tick. Press <b>Reset world</b>, load the scenario again, then press <b>Step forward</b> enough times. Use Advanced → Scenarios to see the ticks.</p>
+  <p>Scenario actions fire when the simulator reaches their tick. In Simple view, press <b>Start timer</b> (Manual mode works without a decision app): it resets the world, loads the whole plan and starts at Step 0. Then press <b>Step forward</b> enough times, or run your app. Use Advanced → Scenarios to see the ticks.</p>
+  <h3>Reset world says "A test is running"</h3>
+  <p>The world cannot be reset during an active test. Press <b>■ Stop timer</b> first, then press <b>Reset world</b>.</p>
   <h3>"A run is already active"</h3>
-  <p>Press <b>Finish test</b> in Test &amp; Compare first, or call <code>POST /runs/{run_id}/finish</code>. Check the active run ID with <code>GET /runs</code>.</p>
+  <p>Press <b>■ Stop timer</b> in Simple view, or Finish test in Test &amp; Compare, or call <code>POST /runs/{run_id}/finish</code>. Check the active run ID with <code>GET /runs</code>.</p>
   <h3>A command is refused (HTTP 409)</h3>
   <p>Read <code>detail</code> and <code>reason_code</code> in the response. Common causes: truck not at the bin node, truck has no route, truck is broken, road is closed, truck is already busy. The simulator also logs a COMMAND_FAILED event.</p>
   <h3>What happens to trucks on a step?</h3>
@@ -651,7 +721,7 @@ const TRUCK_COL = {
 const EVENT_COL = {
   ROAD_BLOCKED: "#ef4444", TRAFFIC_CHANGED: "#38bdf8", ACCIDENT: "#f97316", TRUCK_BREAKDOWN: "#eab308",
   WEATHER_CHANGED: "#a78bfa", COMMAND_EXECUTED: "#22c55e", COMMAND_FAILED: "#ef4444",
-  COMMAND_INVALIDATED: "#f97316", COLLECT_COMPLETED: "#2dd4bf"
+  COMMAND_INVALIDATED: "#f97316", COLLECT_COMPLETED: "#2dd4bf", BIN_WASTE_DUMPED: "#f472b6"
 };
 
 /* Plain words for codes shown to a normal user. */
@@ -691,13 +761,16 @@ const SIMPLE_EVENTS = {
   traffic_change: { road: true, traffic: true, time: true },
   accident: { road: true, text: ["description", "What happened? (optional)", "collision"] },
   truck_breakdown: { truck: true, text: ["reason", "Why? (optional)", "engine failure"] },
-  weather_change: { weather: true }
+  weather_change: { weather: true },
+  bin_waste_dump: { bin: true, kg: true, text: ["reason", "Why? (optional)", "extra waste"] }
 };
 
 const state = {
   city: null, bins: [], trucks: [], observations: [], events: [], report: null,
   scenario: null, library: [], queue: [], busy: false, evtAction: null,
-  view: "simple", runs: [], activeRun: null
+  view: "simple", runs: [], activeRun: null,
+  planScenarios: [], planEvents: [], pickRoad: null, pickBin: null,
+  progress: null, lastResultId: null
 };
 
 const $ = (id) => document.getElementById(id);
@@ -768,6 +841,7 @@ function optionsHtml(items, label = (x) => x) {
 
 async function refresh() {
   try {
+    const prevActiveId = state.activeRun ? state.activeRun.run_id : null;
     const [city, bins, trucks, observations, events, report, scenario, library, runs] = await Promise.all([
       api("/city/state"), api("/bins"), api("/trucks"), api("/observations"),
       api("/events"), api("/evaluation/report"), api("/scenarios/current"), api("/scenarios/library"), api("/runs")
@@ -789,6 +863,12 @@ async function refresh() {
     renderEvents();
     renderReport();
     renderScenario();
+    renderPlan();
+    if (prevActiveId && (!state.activeRun || state.activeRun.run_id !== prevActiveId)) {
+      state.progress = null;
+      onRunEnded(prevActiveId);
+    }
+    renderTestPanel();
     if (state.view === "benchmark") renderBenchmark();
     if (!$("builderRows").children.length) addBuilderRow();
   } catch (err) {
@@ -855,8 +935,10 @@ function mapSVG() {
     const stateWords = r.road_status === "BLOCKED" ? "closed"
       : r.road_status === "WATERLOGGED" ? "waterlogged"
       : r.road_status === "SLOW" ? "slow" : "open";
-    const tip = `Road ${r.road_id}: ${na.name} to ${nb.name}. ${word(stateWords)}. Traffic: ${trafficWord(r.traffic_state)}. ${r.current_travel_time_min} min.`;
-    s += `<g><title>${esc(tip)}</title>`;
+    const tip = `Road ${r.road_id}: ${na.name} to ${nb.name}. ${word(stateWords)}. Traffic: ${trafficWord(r.traffic_state)}. ${r.current_travel_time_min} min. Click to pick this road for a plan event.`;
+    s += `<g data-road="${esc(r.road_id)}"><title>${esc(tip)}</title>`;
+    s += `<line ${line(a, b)} stroke="transparent" stroke-width="18" pointer-events="stroke"/>`;
+    if (state.pickRoad === r.road_id) s += `<line ${line(a, b)} stroke="#5eead4" stroke-width="11" stroke-linecap="round" opacity="0.65"/>`;
     if (r.road_status === "BLOCKED") {
       s += `<line ${line(a, b)} stroke="#ef4444" stroke-width="6" stroke-linecap="round" opacity="0.35"/>`;
       s += `<line ${line(a, b)} stroke="#ef4444" stroke-width="6" stroke-dasharray="2 8" stroke-linecap="round"/>`;
@@ -891,7 +973,9 @@ function mapSVG() {
       const col = !obs ? "#64748b"
         : obs.sensor_reading_pct <= 40 ? "#22c55e"
         : obs.sensor_reading_pct <= 70 ? "#f59e0b" : "#ef4444";
-      s += `<g><title>${esc(tip)}</title><circle cx="${x}" cy="${y}" r="${BIN_R}" fill="#0f1b29"/>`;
+      s += `<g data-bin="${esc(b.bin_id)}"><title>${esc(tip)} Click to pick this bin for a plan event.</title><circle cx="${x}" cy="${y}" r="15" fill="transparent"/>`;
+      if (state.pickBin === b.bin_id) s += `<circle cx="${x}" cy="${y}" r="${BIN_R + 5}" fill="none" stroke="#5eead4" stroke-width="2.5"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="${BIN_R}" fill="#0f1b29"/>`;
       if (obs) {
         const pct = Math.min(Math.max(obs.sensor_reading_pct, 0), 100);
         const dash = (BIN_CIRC * pct / 100).toFixed(1);
@@ -980,6 +1064,8 @@ function plainEvent(e) {
       return `Truck ${d.truck_id || e.entity_id} broke down.${d.reason ? ` Reason: ${word(d.reason)}.` : ""}`;
     case "WEATHER_CHANGED":
       return `Weather changed to ${weatherWord(d.weather)}.`;
+    case "BIN_WASTE_DUMPED":
+      return `Extra waste dumped at bin ${d.bin_id || e.entity_id}${d.added_kg != null ? ` (${Math.round(d.added_kg)} kg)` : ""}.${d.reason ? ` Reason: ${word(d.reason)}.` : ""}`;
     case "COLLECT_COMPLETED":
       return `Truck ${d.truck_id} collected bin ${d.bin_id}${d.collected_weight_kg != null ? ` (${Math.round(d.collected_weight_kg)} kg)` : ""}.`;
     case "COMMAND_EXECUTED":
@@ -1004,78 +1090,306 @@ function renderPlainFeed() {
   ).join("");
 }
 
-/* ---------- simple view: add an event ---------- */
+/* ---------- simple view: plan builder (many scenarios + events) ---------- */
+function nodeName(nodeId) {
+  const n = state.city ? state.city.nodes.find((x) => x.node_id === nodeId) : null;
+  return n ? n.name : nodeId;
+}
+
+function binLabel(id) {
+  const b = state.bins.find((x) => x.bin_id === id);
+  return b ? `${id} — ${nodeName(b.location.node_id)}` : id;
+}
+
 function renderSimpleForm() {
   document.querySelectorAll("#evtBtns .ghost").forEach((b) => b.classList.toggle("on", b.dataset.act === state.evtAction));
   const action = state.evtAction;
   const box = $("evtForm");
   if (!action) { box.innerHTML = ""; return; }
   const cfg = SIMPLE_EVENTS[action];
+  const roadIds = state.city ? state.city.roads.map((r) => r.road_id) : [];
+  const binIds = state.bins.map((b) => b.bin_id);
   let h = `<div class="evtform">`;
-  if (cfg.road) h += `<div class="formrow"><label for="sfRoad">Road</label><select id="sfRoad">${optionsHtml(state.city ? state.city.roads.map((r) => r.road_id) : [])}</select></div>`;
+  h += `<div class="formrow"><label for="sfTick">Step when it happens (1 = first step after start)</label><input id="sfTick" type="number" min="1" step="1" value="${esc(state.planTick ?? 1)}"></div>`;
+  if (cfg.road) h += `<div class="formrow"><label for="sfRoad">Road</label><select id="sfRoad">${optionsHtml(roadIds)}</select><div class="pickhelp">Tip: click a road on the map to pick it.</div></div>`;
+  if (cfg.bin) h += `<div class="formrow"><label for="sfBin">Trash can (bin)</label><select id="sfBin">${optionsHtml(binIds, binLabel)}</select><div class="pickhelp">Tip: click a trash can on the map to pick it.</div></div>`;
   if (cfg.traffic) h += `<div class="formrow"><label for="sfTraffic">How busy?</label><select id="sfTraffic"><option value="LOW">Light</option><option value="MEDIUM">Busy</option><option value="HIGH">Heavy</option><option value="JAM">Traffic jam</option></select></div>`;
   if (cfg.time) h += `<div class="formrow"><label for="sfTime">Travel time in minutes</label><input id="sfTime" type="number" min="0" step="0.5" value="10"></div>`;
+  if (cfg.kg) h += `<div class="formrow"><label for="sfKg">Waste to add (kg)</label><input id="sfKg" type="number" min="1" step="1" value="100"></div>`;
   if (cfg.truck) h += `<div class="formrow"><label for="sfTruck">Truck</label><select id="sfTruck">${optionsHtml(state.trucks.map((t) => t.truck_id), (id) => `${id} (${truckWord((state.trucks.find((t) => t.truck_id === id) || {}).status)})`)}</select></div>`;
   if (cfg.weather) h += `<div class="formrow"><label for="sfWeather">Weather</label><select id="sfWeather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light rain</option><option value="HEAVY_RAIN">Heavy rain</option></select></div>`;
   if (cfg.text) h += `<div class="formrow"><label for="sfText">${esc(cfg.text[1])}</label><input id="sfText" type="text" placeholder="${esc(cfg.text[2])}"></div>`;
-  h += `<div class="btnrow"><button class="injectbtn" id="sfAdd" type="button">Add event</button><button class="loadbtn" id="sfCancel" type="button">Cancel</button></div></div>`;
+  h += `<div class="btnrow"><button class="injectbtn" id="sfAdd" type="button">+ Add to plan</button><button class="loadbtn" id="sfCancel" type="button">Cancel</button></div></div>`;
   box.innerHTML = h;
+  if (cfg.road && state.pickRoad && roadIds.includes(state.pickRoad)) $("sfRoad").value = state.pickRoad;
+  if (cfg.bin && state.pickBin && binIds.includes(state.pickBin)) $("sfBin").value = state.pickBin;
 }
 
-async function addSimpleEvent() {
+function addPlanEvent() {
   const action = state.evtAction;
   const cfg = SIMPLE_EVENTS[action];
+  const tick = Number($("sfTick").value);
   const params = {};
+  if (!Number.isInteger(tick) || tick < 1 || tick > 1000) return setMsg("evtMsg", "Step must be a whole number from 1 to 1000.", true);
   if (cfg.road) params.road_id = $("sfRoad").value;
+  if (cfg.bin) params.bin_id = $("sfBin").value;
+  if (cfg.kg) {
+    params.added_kg = Number($("sfKg").value);
+    if (!Number.isFinite(params.added_kg) || params.added_kg <= 0 || params.added_kg > 100000) return setMsg("evtMsg", "Enter waste kg from 1 to 100000.", true);
+  }
   if (cfg.traffic) params.traffic_state = $("sfTraffic").value;
-  if (cfg.time) params.current_travel_time_min = Number($("sfTime").value);
+  if (cfg.time) {
+    params.current_travel_time_min = Number($("sfTime").value);
+    if (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0) return setMsg("evtMsg", "Enter a valid travel time.", true);
+  }
   if (cfg.truck) params.truck_id = $("sfTruck").value;
   if (cfg.weather) params.weather = $("sfWeather").value;
   if (cfg.text) {
     const txt = $("sfText").value.trim();
     if (txt) params[cfg.text[0]] = txt;
   }
-  if (cfg.time && (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0)) {
-    return setMsg("evtMsg", "Enter a valid travel time.", true);
-  }
-  setMsg("evtMsg", "Adding…");
-  try {
-    const res = await post("/controls/event", { action, params });
-    state.evtAction = null;
-    renderSimpleForm();
-    await refresh();
-    setMsg("evtMsg", `Event added (${res.event_id}). Look at "What is happening".`);
-  } catch (err) {
-    setMsg("evtMsg", "Could not add event: " + err.message, true);
-  }
+  state.planTick = tick;
+  state.planEvents.push({ tick, action, params });
+  renderPlan();
+  renderMap();
+  setMsg("evtMsg", `Added to plan: step ${tick}, ${eventSummary(state.planEvents[state.planEvents.length - 1])}. Add another or change the event type.`);
+}
+
+function renderPlan() {
+  $("planScenarios").innerHTML = state.planScenarios.map((name, i) =>
+    `<span class="pchip">${esc(scenarioLabel(name))}<button type="button" data-rm-scn="${i}" title="Remove">&#10005;</button></span>`
+  ).join("");
+  $("planEvents").innerHTML = state.planEvents.length
+    ? state.planEvents.map((ev, i) => `<div class="qrow"><span class="qtext"><b>Step ${esc(ev.tick)}</b> · ${esc(eventSummary(ev))}</span><button class="rmbtn" type="button" data-rm-evt="${i}" title="Remove">&#10005;</button></div>`).join("")
+    : `<div class="pempty">No custom events yet. Add scenarios or events above.</div>`;
+  const total = state.planEvents.length + state.planScenarios.length;
+  $("clearPlanBtn").textContent = total ? `Clear plan (${total})` : "Clear plan";
 }
 
 $("evtBtns").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
   state.evtAction = state.evtAction === b.dataset.act ? null : b.dataset.act;
+  state.pickRoad = null;
+  state.pickBin = null;
   setMsg("evtMsg", "");
   renderSimpleForm();
+  renderMap();
 });
 
 $("evtForm").addEventListener("click", (e) => {
-  if (e.target.id === "sfCancel") { state.evtAction = null; renderSimpleForm(); return; }
-  if (e.target.id === "sfAdd") withBusy(e.target, addSimpleEvent);
+  if (e.target.id === "sfCancel") { state.evtAction = null; state.pickRoad = null; state.pickBin = null; renderSimpleForm(); renderMap(); return; }
+  if (e.target.id === "sfAdd") addPlanEvent();
 });
 
-$("scnLoadBtn").addEventListener("click", () => withBusy($("scnLoadBtn"), async () => {
+$("evtForm").addEventListener("change", (e) => {
+  if (e.target.id === "sfRoad") { state.pickRoad = e.target.value; state.pickBin = null; renderMap(); }
+  if (e.target.id === "sfBin") { state.pickBin = e.target.value; state.pickRoad = null; renderMap(); }
+  if (e.target.id === "sfTick") state.planTick = Number(e.target.value) || 1;
+});
+
+function onMapClick(e) {
+  if (!state.evtAction) { setMsg("evtMsg", "Pick an event type first, then click a road or trash can on the map."); return; }
+  const cfg = SIMPLE_EVENTS[state.evtAction];
+  const roadEl = e.target.closest("[data-road]");
+  const binEl = e.target.closest("[data-bin]");
+  if (roadEl && cfg.road) {
+    state.pickRoad = roadEl.dataset.road;
+    state.pickBin = null;
+    renderMap();
+    renderSimpleForm();
+    setMsg("evtMsg", `Picked road ${state.pickRoad} on the map.`);
+  } else if (binEl && cfg.bin) {
+    state.pickBin = binEl.dataset.bin;
+    state.pickRoad = null;
+    renderMap();
+    renderSimpleForm();
+    const picked = state.bins.find((b) => b.bin_id === state.pickBin);
+    setMsg("evtMsg", `Picked trash can ${state.pickBin}${picked ? ` (${nodeName(picked.location.node_id)})` : ""} on the map.`);
+  }
+}
+
+["mapSimple", "mapAdv"].forEach((id) => $(id).addEventListener("click", onMapClick));
+
+$("scnAddBtn").addEventListener("click", () => {
   const name = $("scnSelect").value;
   if (!name) return;
-  setMsg("scnLoadMsg", "Loading…");
+  state.planScenarios.push(name);
+  renderPlan();
+  setMsg("scnLoadMsg", `Added "${scenarioLabel(name)}" to the plan (${state.planScenarios.length} scenarios).`);
+});
+
+$("planScenarios").addEventListener("click", (e) => {
+  const i = e.target.dataset.rmScn;
+  if (i === undefined) return;
+  state.planScenarios.splice(Number(i), 1);
+  renderPlan();
+  setMsg("scnLoadMsg", "");
+});
+
+$("planEvents").addEventListener("click", (e) => {
+  const i = e.target.dataset.rmEvt;
+  if (i === undefined) return;
+  state.planEvents.splice(Number(i), 1);
+  renderPlan();
+  renderMap();
+});
+
+$("clearPlanBtn").addEventListener("click", () => {
+  state.planScenarios = [];
+  state.planEvents = [];
+  state.pickRoad = null;
+  state.pickBin = null;
+  renderPlan();
+  renderMap();
+  renderSimpleForm();
+  setMsg("scnLoadMsg", "Plan cleared.");
+  setMsg("evtMsg", "");
+});
+
+/* ---------- simple view: timer, live progress, final result ---------- */
+const STOP_WORDS = {
+  manual_stop: "You pressed Stop timer.",
+  all_bins_collected: "All trash cans were taken. The test stopped by itself.",
+  decision_app_done: "Your decision app said it was done.",
+  max_rounds: "The test reached the max rounds.",
+  relay_error: "The simulator could not reach your decision app."
+};
+
+function showFinalResult(run) {
+  if (!run) return;
+  state.lastResultId = run.run_id;
+  const box = $("finalBox");
+  const bins = run.bins_collected ?? run.successful_collections ?? 0;
+  const total = run.total_bins ?? state.bins.length ?? 16;
+  box.innerHTML = `<span class="big">Final result: trucks took ${esc(bins)} of ${esc(total)} trash cans (${esc(fmtNum(run.collected_weight_kg, 0))} kg).</span>
+    Time: <b>${esc(fmtNum(run.wall_seconds, 1))} s</b> · Steps: <b>${esc(run.sim_ticks_advanced ?? 0)}</b> · Collections: <b>${esc(run.successful_collections ?? 0)}</b> · Commands ok / refused: <b>${esc(run.commands_accepted ?? 0)} / ${esc(run.commands_rejected ?? 0)}</b><br>
+    ${esc(STOP_WORDS[run.stop_reason] || "Test finished.")}`;
+  box.hidden = false;
+}
+
+function onRunEnded(runId) {
+  if (state.lastResultId === runId) return;
+  const done = (state.runs || []).find((r) => r.run_id === runId);
+  if (done) {
+    showFinalResult(done);
+    setMsg("testMsg", `Test finished (${done.run_id}). See the final result.`);
+  }
+}
+
+function renderTestPanel() {
+  const auto = $("testMode").value === "auto";
+  $("rowTestUrl").hidden = !auto;
+  $("rowTestRounds").hidden = !auto;
+  $("rowTestDelay").hidden = !auto;
+  const active = state.activeRun;
+  $("stopTimerBtn").hidden = !active;
+  $("startTimerBtn").disabled = !!active;
+  $("resetBtn").disabled = !!active;
+  $("resetBtn").title = active ? "Stop the timer before you reset the world." : "";
+  $("startTimerBtn").textContent = active ? "Timer running…" : "▶ Start timer";
+  const live = $("liveBox");
+  if (!active) { live.hidden = true; live.innerHTML = ""; return; }
+  const p = state.progress && state.progress.run_id === active.run_id ? state.progress : active;
+  const elapsedSec = p.elapsed_seconds ?? Math.max(0, (Date.now() - Date.parse(active.started_at_utc)) / 1000);
+  const secs = Math.max(0, Number(elapsedSec) || 0);
+  const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+  const ss = String(Math.floor(secs % 60)).padStart(2, "0");
+  live.hidden = false;
+  live.innerHTML = `<span class="big" id="liveTimer">${mm}:${ss}</span>
+    <span>Running: <b>${esc(active.system_name)}</b> (${esc(active.run_id)})</span>
+    <span>Trash cans taken: <b>${esc(p.bins_collected ?? 0)} / ${esc(p.total_bins ?? state.bins.length)}</b></span>
+    <span>Step: <b>${esc(p.end_tick ?? (state.city ? state.city.clock.tick_number : "–"))}</b></span>
+    <span>Collections: <b>${esc(p.successful_collections ?? 0)}</b></span>
+    <span>Collected: <b>${esc(fmtNum(p.collected_weight_kg ?? 0, 0))} kg</b></span>`;
+}
+
+function testPlanPayload() {
+  return {
+    scenario_names: state.planScenarios.slice(),
+    events: state.planEvents.map((ev) => ({ tick: ev.tick, action: ev.action, params: ev.params }))
+  };
+}
+
+$("testMode").addEventListener("change", renderTestPanel);
+
+$("startTimerBtn").addEventListener("click", () => withBusy($("startTimerBtn"), async () => {
+  if (state.activeRun) return setMsg("testMsg", "A test is already running. Press Stop timer first.", true);
+  const system_name = $("testSystem").value.trim() || "My App";
+  const mode = $("testMode").value;
+  const max_rounds = Number($("testRounds").value || 300);
+  const round_delay_ms = Number($("testDelay").value || 0);
+  const body = { system_name, ...testPlanPayload() };
+  if (mode === "auto") {
+    const decision_url = $("testUrl").value.trim();
+    if (!/^https?:\/\//.test(decision_url)) return setMsg("testMsg", "Enter a decision app URL that starts with http:// or https://", true);
+    if (!Number.isInteger(max_rounds) || max_rounds < 1 || max_rounds > 2000) return setMsg("testMsg", "Max rounds must be 1 to 2000.", true);
+    if (!Number.isInteger(round_delay_ms) || round_delay_ms < 0 || round_delay_ms > 10000) return setMsg("testMsg", "Wait must be 0 to 10000 ms.", true);
+    setMsg("testMsg", "Starting timer…");
+    try {
+      const res = await post("/runs/start-auto", { ...body, decision_url, max_rounds, round_delay_ms });
+      state.lastResultId = null;
+      state.progress = null;
+      $("finalBox").hidden = true;
+      await refresh();
+      const early = (state.runs || []).find((r) => r.run_id === res.run_id);
+      if (early) {
+        showFinalResult(early);
+        setMsg("testMsg", `Test finished (${early.run_id}). See the final result.`);
+      } else {
+        setMsg("testMsg", `Timer started (${res.run_id}). Your decision app is being called every round. Press Stop timer to stop.`);
+      }
+    } catch (err) {
+      await refresh().catch(() => {});
+      setMsg("testMsg", "Could not start test: " + err.message, true);
+    }
+    return;
+  }
+  setMsg("testMsg", "Starting timer…");
   try {
-    const res = await post("/scenarios/library/" + encodeURIComponent(name));
-    $("librarySelect").value = name;
+    const res = await post("/runs/start", body);
+    state.lastResultId = null;
+    state.progress = null;
+    $("finalBox").hidden = true;
     await refresh();
-    setMsg("scnLoadMsg", `Loaded "${scenarioLabel(name)}" (${res.scheduled_actions} actions). Press "Step forward" to start.`);
+    setMsg("testMsg", `Timer started (${res.run_id}). The world is reset and the whole plan is loaded. Run your app against this simulator API, then press Stop timer.`);
   } catch (err) {
-    setMsg("scnLoadMsg", "Could not load scenario: " + err.message, true);
+    await refresh().catch(() => {});
+    setMsg("testMsg", "Could not start test: " + err.message, true);
   }
 }));
+
+$("stopTimerBtn").addEventListener("click", () => withBusy($("stopTimerBtn"), async () => {
+  const active = state.activeRun;
+  if (!active) return;
+  setMsg("testMsg", "Stopping timer…");
+  try {
+    const res = await post("/runs/" + encodeURIComponent(active.run_id) + "/finish");
+    state.progress = null;
+    await refresh();
+    const saved = (state.runs || []).find((r) => r.run_id === res.run_id) || res;
+    showFinalResult(saved);
+    setMsg("testMsg", "Timer stopped. All things stopped. See the final result.");
+  } catch (err) {
+    await refresh().catch(() => {});
+    setMsg("testMsg", "Could not stop timer: " + err.message, true);
+  }
+}));
+
+async function pollLive() {
+  const active = state.activeRun;
+  if (!active) return;
+  try {
+    const res = await api("/runs/active/progress");
+    if (res.active && res.active.run_id === active.run_id) {
+      state.progress = res.active;
+      renderTestPanel();
+    } else if (!res.active) {
+      state.progress = null;
+      await refresh();
+    }
+  } catch (err) { /* the next refresh shows the banner */ }
+}
 
 /* ---------- advanced view: raw event list / report / scenario / controls ---------- */
 function renderEvents() {
@@ -1182,8 +1496,10 @@ function readControlForm() {
 
 function eventSummary(ev) {
   const p = ev.params;
-  const parts = [ACTION_LABELS[ev.action] || ev.action];
+  const parts = [ACTION_LABELS[ev.action] || (ev.action === "bin_waste_dump" ? "Waste at bin" : ev.action)];
   if (p.road_id) parts.push(p.road_id);
+  if (p.bin_id) parts.push(p.bin_id);
+  if (p.added_kg !== undefined) parts.push(p.added_kg + " kg");
   if (p.truck_id) parts.push(p.truck_id);
   if (p.weather) parts.push(p.weather);
   if (p.traffic_state) parts.push(p.traffic_state);
@@ -1378,25 +1694,45 @@ function showView(view) {
 }
 
 /* ---------- simple view: reset world ---------- */
-$("resetBtn").addEventListener("click", () => withBusy($("resetBtn"), async () => {
-  setMsg("scnLoadMsg", "Resetting…");
-  try {
-    await post("/simulation/reset");
-    state.evtAction = null;
-    renderSimpleForm();
-    await refresh();
-    setMsg("scnLoadMsg", "World reset to Step 0. Now load a scenario and press \"Step forward\".");
-  } catch (err) {
-    setMsg("scnLoadMsg", "Could not reset: " + err.message, true);
-  }
-}));
+$("resetBtn").addEventListener("click", () => {
+  if (state.activeRun) return setMsg("scnLoadMsg", "A test is running. Press Stop timer first, then reset the world.", true);
+  withBusy($("resetBtn"), async () => {
+    setMsg("scnLoadMsg", "Resetting…");
+    try {
+      await post("/simulation/reset");
+      state.evtAction = null;
+      state.progress = null;
+      renderSimpleForm();
+      await refresh();
+      setMsg("scnLoadMsg", "World reset to Step 0. Your plan is still here. Press Start timer to run it.");
+    } catch (err) {
+      setMsg("scnLoadMsg", "Could not reset: " + err.message, true);
+    }
+  });
+});
 
 /* ---------- Test & Compare (benchmark runs: facts only, no scores) ---------- */
 function fmtNum(v, d = 1) {
   const n = Number(v);
   return Number.isFinite(n) ? n.toFixed(d) : "–";
 }
-function runScenarioLabel(run) { return run.scenario ? scenarioLabel(run.scenario) : "No scenario"; }
+function runScenarioLabel(run) {
+  const names = run.scenario_names && run.scenario_names.length ? run.scenario_names : (run.scenario ? [run.scenario] : []);
+  const parts = names.map(scenarioLabel);
+  if (run.custom_events) parts.push(`${run.custom_events} custom event${run.custom_events === 1 ? "" : "s"}`);
+  return parts.length ? parts.join(" + ") : "No scenario";
+}
+function runFilterKey(run) {
+  const names = run.scenario_names && run.scenario_names.length ? run.scenario_names : (run.scenario ? [run.scenario] : []);
+  if (names.length === 1 && !run.custom_events) return names[0];
+  if (names.length || run.custom_events) return "__plan__";
+  return "__none__";
+}
+function filterLabel(key) {
+  if (key === "__plan__") return "Mixed / custom plan";
+  if (key === "__none__") return "No scenario";
+  return scenarioLabel(key);
+}
 function elapsed(run) {
   const sec = Math.max(0, (Date.now() - Date.parse(run.started_at_utc)) / 1000);
   return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
@@ -1417,18 +1753,20 @@ function renderBenchmark() {
   $("rowRunRounds").hidden = !auto;
   $("rowRunDelay").hidden = !auto;
   $("runHint").textContent = auto
-    ? "Auto mode: Start resets the world, loads the scenario, then calls your decision URL every round. Each round sends facts, applies the commands you return, and steps forward. The test ends when your app answers done:true or after max rounds. Keep this page open while it runs."
-    : "Manual mode: Start resets the world, loads the scenario and starts the timer. Run your app against this simulator API, then press Finish test. The Manual (section 8) has the full steps and a curl example.";
+    ? "Auto mode: Start resets the world, loads the scenario, then calls your decision URL every round. Each round sends facts, applies the commands you return, and steps forward. The test ends when the app answers done:true, when all trash cans are collected, or after max rounds. Keep this page open while it runs."
+    : "Manual mode: Start resets the world, loads the scenario and starts the timer. Run your app against this simulator API, then press Stop timer. The test also stops by itself when all trash cans are collected. To combine several scenarios and add events on the map, use Simple view.";
 
   const active = state.activeRun;
   $("runFinishBtn").hidden = !active;
   if (active) {
+    const live = state.progress && state.progress.run_id === active.run_id ? state.progress : null;
     $("activeRun").hidden = false;
     $("activeRun").innerHTML = `<span class="big" id="activeTimer">${esc(elapsed(active))}</span>
       <span>Running: <b>${esc(active.system_name)}</b> (${esc(active.run_id)})</span>
-      <span>Scenario: <b>${esc(runScenarioLabel(active))}</b></span>
+      <span>Plan: <b>${esc(runScenarioLabel(active))}</b></span>
+      <span>Trash cans taken: <b>${esc(live ? `${live.bins_collected} / ${live.total_bins}` : "–")}</b></span>
       <span>Step: <b>${esc(state.city ? state.city.clock.tick_number : "–")}</b></span>
-      <span>Collections: <b>${esc(state.report ? state.report.successful_collections : "–")}</b></span>`;
+      <span>Collections: <b>${esc(live ? live.successful_collections : (state.report ? state.report.successful_collections : "–"))}</b></span>`;
     $("runStartBtn").textContent = "A test is running…";
   } else {
     $("activeRun").hidden = true;
@@ -1437,18 +1775,18 @@ function renderBenchmark() {
   }
 
   const runs = state.runs || [];
-  const keys = [...new Set(runs.map((r) => r.scenario || "__none__"))];
+  const keys = [...new Set(runs.map(runFilterKey))];
   const filterSel = $("runFilter");
   const fKey = "|" + keys.join(",");
   if (filterSel.dataset.items !== fKey) {
     const prev = filterSel.value || "__all__";
     filterSel.innerHTML = `<option value="__all__">All scenarios</option>` + keys
-      .map((k) => `<option value="${esc(k)}">${esc(k === "__none__" ? "No scenario" : scenarioLabel(k))}</option>`).join("");
+      .map((k) => `<option value="${esc(k)}">${esc(filterLabel(k))}</option>`).join("");
     filterSel.dataset.items = fKey;
     filterSel.value = [...filterSel.options].some((o) => o.value === prev) ? prev : "__all__";
   }
   const filter = filterSel.value || "__all__";
-  const shown = runs.filter((r) => filter === "__all__" || (r.scenario || "__none__") === filter);
+  const shown = runs.filter((r) => filter === "__all__" || runFilterKey(r) === filter);
   $("runsCount").textContent = runs.length ? `(${shown.length} of ${runs.length} tests)` : "";
   renderRunsTable(shown);
   renderRunCharts(shown);
@@ -1464,9 +1802,9 @@ function renderRunsTable(runs) {
     return;
   }
   const head = `<thead><tr>
-    <th>System</th><th>Scenario</th><th class="rnum">Time (s)</th><th class="rnum">Steps</th><th class="rnum">Sim time (min)</th>
-    <th class="rnum">Commands ok / refused</th><th class="rnum">Collections</th><th class="rnum">Collected kg</th>
-    <th class="rnum">Closed roads</th><th class="rnum">Broken trucks</th><th class="rnum">Scenario actions</th><th>Finished</th><th></th>
+    <th>System</th><th>Plan / scenario</th><th class="rnum">Time (s)</th><th class="rnum">Steps</th><th class="rnum">Sim time (min)</th>
+    <th class="rnum">Commands ok / refused</th><th class="rnum">Trash cans taken</th><th class="rnum">Collections</th><th class="rnum">Collected kg</th>
+    <th class="rnum">Closed roads</th><th class="rnum">Broken trucks</th><th class="rnum">Plan actions</th><th>Stopped by</th><th>Finished</th><th></th>
   </tr></thead>`;
   const rows = runs.map((r) => {
     const errs = r.relay_errors || [];
@@ -1479,13 +1817,15 @@ function renderRunsTable(runs) {
       <td class="rnum">${esc(r.sim_ticks_advanced)}</td>
       <td class="rnum">${esc(r.sim_minutes_elapsed)}</td>
       <td class="rnum">${esc(r.commands_accepted)} / ${esc(r.commands_rejected)}</td>
+      <td class="rnum">${esc(r.bins_collected ?? "–")} / ${esc(r.total_bins ?? "–")}</td>
       <td class="rnum">${esc(r.successful_collections)}</td>
       <td class="rnum">${esc(fmtNum(r.collected_weight_kg, 0))}</td>
       <td class="rnum">${esc(r.roads_blocked)}</td>
       <td class="rnum">${esc(r.trucks_broken)}</td>
       <td class="rnum">${esc(r.scenario_actions_executed)}</td>
+      <td>${esc(STOP_WORDS[r.stop_reason] || "–")}</td>
       <td>${esc(when)}</td>
-      <td><button class="delbtn" type="button" data-del="${esc(r.run_id)}">Delete</button></td>
+      <td>${r.plan ? `<button class="loadbtn" type="button" data-repeat="${esc(r.run_id)}" title="Copy this plan into Simple view" style="padding:3px 8px;font-size:11px">Repeat plan</button> ` : ""}<button class="delbtn" type="button" data-del="${esc(r.run_id)}">Delete</button></td>
     </tr>`;
   }).join("");
   tbl.innerHTML = head + `<tbody>${rows}</tbody>`;
@@ -1519,12 +1859,12 @@ function downloadCsv() {
   const runs = state.runs || [];
   if (!runs.length) return setMsg("runMsg", "No results to download yet.", true);
   const cols = ["run_id", "system_name", "scenario", "wall_seconds", "sim_ticks_advanced", "sim_minutes_elapsed",
-    "commands_received", "commands_accepted", "commands_rejected", "command_invalidations", "successful_collections",
-    "collected_weight_kg", "roads_blocked", "trucks_broken", "scenario_actions_executed", "scenario_id",
-    "started_at_utc", "finished_at_utc", "relay_errors"];
+    "commands_received", "commands_accepted", "commands_rejected", "command_invalidations", "bins_collected", "total_bins",
+    "successful_collections",     "collected_weight_kg", "roads_blocked", "trucks_broken", "scenario_actions_executed", "stop_reason", "scenario_id",
+    "plan", "started_at_utc", "finished_at_utc", "relay_errors"];
   const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [cols.join(",")].concat(runs.map((r) => cols.map((c) => cell(
-    c === "relay_errors" ? (r.relay_errors || []).join(" | ") : c === "scenario" ? runScenarioLabel(r) : r[c]
+    c === "relay_errors" ? (r.relay_errors || []).join(" | ") : c === "scenario" ? runScenarioLabel(r) : c === "plan" ? JSON.stringify(r.plan || "") : r[c]
   )).join(",")));
   const blob = new Blob([lines.join("\r\n")], { type: "text/csv" });
   const a = document.createElement("a");
@@ -1588,8 +1928,11 @@ $("runFinishBtn").addEventListener("click", () => withBusy($("runFinishBtn"), as
   setMsg("runMsg", "Finishing…");
   try {
     const res = await post("/runs/" + encodeURIComponent(active.run_id) + "/finish");
+    state.progress = null;
     await refresh();
-    setMsg("runMsg", `Finished ${res.run_id}: ${res.system_name} — ${fmtNum(res.wall_seconds, 1)} s, ${res.sim_ticks_advanced} steps, ${res.successful_collections} collections, ${fmtNum(res.collected_weight_kg, 0)} kg.`);
+    const saved = (state.runs || []).find((r) => r.run_id === res.run_id) || res;
+    showFinalResult(saved);
+    setMsg("runMsg", `Stopped ${saved.run_id}: ${saved.system_name} — trucks took ${saved.bins_collected ?? saved.successful_collections} of ${saved.total_bins ?? state.bins.length} trash cans, ${fmtNum(saved.collected_weight_kg, 0)} kg, ${fmtNum(saved.wall_seconds, 1)} s, ${saved.sim_ticks_advanced} steps.`);
   } catch (err) {
     await refresh().catch(() => {});
     setMsg("runMsg", "Could not finish test: " + err.message, true);
@@ -1597,6 +1940,22 @@ $("runFinishBtn").addEventListener("click", () => withBusy($("runFinishBtn"), as
 }));
 
 $("runsTable").addEventListener("click", (e) => {
+  const repeatId = e.target.dataset.repeat;
+  if (repeatId) {
+    const run = (state.runs || []).find((r) => r.run_id === repeatId);
+    if (!run || !run.plan) return;
+    state.planScenarios = (run.plan.scenarios || []).slice();
+    state.planEvents = (run.plan.events || []).map((ev) => ({ tick: ev.tick, action: ev.action, params: { ...(ev.params || {}) } }));
+    state.pickRoad = null;
+    state.pickBin = null;
+    state.lastResultId = null;
+    $("finalBox").hidden = true;
+    renderPlan();
+    renderMap();
+    showView("simple");
+    setMsg("testMsg", `Plan from ${run.run_id} is loaded in Simple view. Press Start timer to repeat it.`);
+    return;
+  }
   const id = e.target.dataset.del;
   if (!id) return;
   if (!confirm(`Delete ${id}? This only removes the saved result.`)) return;
@@ -1613,6 +1972,7 @@ $("runsTable").addEventListener("click", (e) => {
 
 refresh();
 setInterval(() => { if (!state.busy) refresh(); }, 5000);
+setInterval(() => { if (!state.busy) pollLive(); }, 1000);
 setInterval(() => {
   const el = $("activeTimer");
   if (el && state.activeRun) el.textContent = elapsed(state.activeRun);

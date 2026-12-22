@@ -39,6 +39,20 @@ Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and c
 
 No endpoint or module chooses a bin/truck/path, calculates a confidence/risk/priority score, predicts fill, or reroutes. The command engine remains the only executor and still accepts/rejects caller-supplied commands mechanically. Benchmark runs only time and record facts; they do not score, rank, or declare a winner. The auto-test relay forwards public facts and applies the returned simulator commands; it decides nothing itself and never exposes hidden ground truth.
 
+## Plan and timer update — 2026-12-22
+
+- `bin_waste_dump` raw event: adds hidden fill to one chosen bin (capped at capacity) and emits `BIN_WASTE_DUMPED` with `{bin_id, added_kg, reason}` only. Works in scenario/plan actions and `POST /controls/event`.
+- Multi-plan runs: `POST /runs/start`, `POST /runs/start-auto` and `POST /benchmark/auto-run` accept `scenario_names` (many library scenarios) and `events` (`{tick, action, params}` custom events with a road, bin, truck or weather location). All actions merge and run in step order. A single `scenario_name` still works as before.
+- Background auto test: `POST /runs/start-auto` resets the world, loads the plan, starts the timer and calls the decision URL in a background thread. `POST /runs/{run_id}/finish` is the Stop timer button: it stops the loop (no more rounds, commands or ticks) and returns the final result. `GET /runs/active/progress` returns live facts (elapsed seconds, step, bins taken, collections, kg).
+- Auto-stop when all 16 bins are taken: works for auto runs and manual runs (after an accepted `/collect`). The run ends with `stop_reason: "all_bins_collected"`. Other factual stop reasons: `manual_stop`, `decision_app_done`, `max_rounds`, `relay_error`.
+- Run records add `bins_collected` (distinct bins collected in the run), `total_bins`, `stop_reason`, `scenario_names`, `custom_events`.
+- Dashboard Simple view: Step 1 adds many scenarios, Step 2 adds many events on roads/bins (list or map click), Step 3 starts the timer (Auto URL or Manual API), shows live timer/trash cans taken and a Stop timer button, and shows the final result (trash cans taken out of 16, kg, time, steps, stop reason). Test & Compare shows the new columns and plan filter.
+- Tests: `tests/test_plan_timer.py` (7 tests) covers bin waste events, combined plans, validation, auto-stop on all bins (auto and manual), manual stop, and done:true.
+- Saved plan in the run record: every run stores `plan: {scenarios: [...], events: [{tick, action, params}, ...]}` (the chosen scenario names and the custom events). A finished run can be repeated by sending those fields back to `/runs/start` or `/runs/start-auto`; Test & Compare has a **Repeat plan** button that loads the saved plan into Simple view. CSV export includes `plan`.
+- Reset world blocked while a test is running: `POST /simulation/reset` returns 409 "A test is running. Stop the timer first." and the Reset world button is disabled during an active run.
+- Review fixes: background auto worker wraps the relay in try/except/finally so a run can never stay stuck in `running`; run starts are serialized with `run_lock`.
+- Tests: `tests/test_plan_timer.py` now has 9 tests (adds saved-plan/repeat and reset-blocked tests).
+
 ## Verification
 
-`python -m pytest -q --basetemp "$env:TEMP/sws-pytest-tmp"` (PowerShell) or `--basetemp "$TEMP/sws-pytest-tmp"` (Git Bash) completed with **117 passed** and two third-party deprecation warnings.
+`python -m pytest -q --basetemp "$env:TEMP/sws-pytest-tmp"` (PowerShell) or `--basetemp "$TEMP/sws-pytest-tmp"` (Git Bash) completed with **126 passed** and two third-party deprecation warnings.

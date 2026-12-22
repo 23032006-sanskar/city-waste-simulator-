@@ -20,7 +20,7 @@ decide what should happen to any bin, and does not decide when
 collection, dispatch, or any other action should occur.
 """
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 
 from api.schemas.simulation_schemas import SimulationTickResponse
 
@@ -41,6 +41,10 @@ def post_simulation_tick(request: Request) -> SimulationTickResponse:
 
 @router.post("/simulation/reset")
 def post_simulation_reset(request: Request) -> dict[str, str]:
-    """Reset the world to a clean start (same as a fresh server). Used to start a fair test."""
-    request.app.state.reset_world()
+    """Reset the world to a clean start (same as a fresh server). Blocked while a test is running."""
+    app = request.app
+    store = getattr(app.state, "run_store", None)
+    if store is not None and any(run.get("status") == "running" for run in store.list()):
+        raise HTTPException(status_code=409, detail="A test is running. Stop the timer first.")
+    app.state.reset_world()
     return {"status": "reset"}

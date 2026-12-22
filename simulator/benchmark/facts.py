@@ -83,6 +83,20 @@ def public_facts(app) -> dict[str, Any]:
     }
 
 
+def collected_bin_ids(app, since_index: int = 0) -> set[str]:
+    """Distinct bins with a COLLECT_COMPLETED event since the run started. Public facts only."""
+    events = app.state.event_store.list_all()[since_index:]
+    return {
+        str(event.raw_data.get("bin_id"))
+        for event in events
+        if event.event_type == EventType.COLLECT_COMPLETED and event.raw_data.get("bin_id")
+    }
+
+
+def all_bins_collected(app, since_index: int = 0) -> bool:
+    return {b.bin_id for b in app.state.bins} <= collected_bin_ids(app, since_index)
+
+
 def collected_weight_kg(app) -> float:
     total = 0.0
     for event in app.state.event_store.list_all():
@@ -109,6 +123,8 @@ def run_metrics(app, run: dict[str, Any]) -> dict[str, Any]:
         "commands_rejected": report["commands_rejected"],
         "command_invalidations": report["command_invalidations"],
         "successful_collections": report["successful_collections"],
+        "bins_collected": len(collected_bin_ids(app, run.get("start_event_index", 0))),
+        "total_bins": len(app.state.bins),
         "collected_weight_kg": collected_weight_kg(app),
         "roads_blocked": report["roads_blocked"],
         "trucks_broken": report["trucks_broken"],

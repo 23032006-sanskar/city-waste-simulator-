@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
+from api.routers import benchmark_router
 from api.schemas.command_schemas import (
     CollectRequest,
     CommandResponse,
@@ -50,9 +51,10 @@ def post_move(request: Request, body: MoveRequest) -> CommandResponse | JSONResp
 
 @router.post("/collect", response_model=CommandResponse)
 def post_collect(request: Request, body: CollectRequest) -> CommandResponse | JSONResponse:
-    return _http_response(
-        request.app.state.command_engine.collect(body.truck_id, body.bin_id)
-    )
+    result = request.app.state.command_engine.collect(body.truck_id, body.bin_id)
+    if result.accepted:
+        benchmark_router.maybe_finish_manual_run(request.app)
+    return _http_response(result)
 
 
 @router.post("/return-to-depot", response_model=CommandResponse)

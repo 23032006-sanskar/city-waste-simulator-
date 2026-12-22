@@ -1,7 +1,8 @@
 """Explicit world-state disturbances that emit raw events without making decisions."""
 
-from typing import Callable, Iterable, List
+from typing import Callable, Iterable, List, Optional
 
+from domain.bin import BinPublic
 from domain.city_graph import CityGraph
 from domain.enums import RoadStatus, TrafficState
 from domain.truck import TruckPublic, TruckStatus
@@ -18,10 +19,14 @@ class WorldEventEngine:
         city_graph: CityGraph,
         trucks: Iterable[TruckPublic],
         event_store: EventStore,
+        bins: Iterable[BinPublic] = (),
+        bin_waste_adder: Optional[Callable[[str, float, float], None]] = None,
     ) -> None:
         self._clock = clock
         self._city_graph = city_graph
         self._trucks = {truck.truck_id: truck for truck in trucks}
+        self._bins = {bin_public.bin_id: bin_public for bin_public in bins}
+        self._bin_waste_adder = bin_waste_adder
         self._event_store = event_store
         self._weather = "CLEAR"
         self._road_block_listeners: List[Callable[[str], None]] = []
@@ -79,6 +84,20 @@ class WorldEventEngine:
             EventType.TRUCK_BREAKDOWN,
             truck_id,
             {"truck_id": truck_id, "reason": reason},
+        )
+
+    def dump_waste_on_bin(self, bin_id: str, added_kg: float, reason: str = "SCENARIO") -> Event:
+        if bin_id not in self._bins:
+            raise KeyError(f"unknown bin_id: {bin_id}")
+        amount = float(added_kg)
+        if not amount > 0:
+            raise ValueError("added_kg must be greater than 0")
+        if self._bin_waste_adder is not None:
+            self._bin_waste_adder(bin_id, amount, self._bins[bin_id].capacity_kg)
+        return self._emit(
+            EventType.BIN_WASTE_DUMPED,
+            bin_id,
+            {"bin_id": bin_id, "added_kg": amount, "reason": reason},
         )
 
     def change_weather(self, weather: str) -> Event:

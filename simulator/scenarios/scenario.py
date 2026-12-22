@@ -11,6 +11,7 @@ class ScenarioActionType(str, Enum):
     ACCIDENT = "accident"
     TRUCK_BREAKDOWN = "truck_breakdown"
     WEATHER_CHANGE = "weather_change"
+    BIN_WASTE_DUMP = "bin_waste_dump"
 
 
 @dataclass(frozen=True)

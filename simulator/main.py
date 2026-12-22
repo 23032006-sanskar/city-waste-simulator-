@@ -48,6 +48,7 @@ route optimization, or re-routing logic. This service is an
 environment/problem generator only.
 """
 
+import threading
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
@@ -139,12 +140,17 @@ def _init_simulator_state(app: FastAPI) -> None:
         city_graph=app.state.city_graph,
         trucks=app.state.trucks,
         event_store=app.state.event_store,
+        bins=app.state.bins,
+        bin_waste_adder=lambda bin_id, kg, capacity_kg: app.state.ground_truth_store.add_waste(
+            bin_id, kg, capacity_kg
+        ),
     )
 
     # --- Phase 6 wiring (additive) ---
     scenario_loader = ScenarioLoader(
         city_graph=app.state.city_graph,
         trucks=app.state.trucks,
+        bins=app.state.bins,
     )
     app.state.scenario_engine = ScenarioEngine(
         loader=scenario_loader,
@@ -185,12 +191,14 @@ def create_app() -> FastAPI:
             "optimization, or prediction logic -- see design doc Sections "
             "A-H for the enforced boundary with the intelligence service."
         ),
-        version="0.8.0-testing-tools",
+        version="0.9.0-plan-timer",
     )
 
     _init_simulator_state(app)
     app.state.reset_world = lambda: _init_simulator_state(app)
     app.state.run_store = run_store.RunStore(run_store.RUNS_FILE)
+    app.state.run_lock = threading.RLock()
+    app.state.run_controls = {}
 
     app.include_router(health_router.router, tags=["health"])
     app.include_router(city_router.router, tags=["city"])
