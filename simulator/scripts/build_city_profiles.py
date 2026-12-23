@@ -30,8 +30,8 @@ def build_demo() -> CityProfile:
     bt = yaml.safe_load((ROOT / "config" / "bins_trucks_config.yaml").read_text(encoding="utf-8"))
     profile = CityProfile(
         profile_id="bhubaneswar_demo",
-        name="Bhubaneswar demo area (synthetic reference geography)",
-        version="1.0.0",
+        name="Bhubaneswar city-wide network (OpenStreetMap reference geography)",
+        version="2.0.0",
         crs="EPSG:4326",
         snap_threshold_km=0.35,
         tick_length_minutes=5,

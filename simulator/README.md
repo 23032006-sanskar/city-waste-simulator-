@@ -1,14 +1,14 @@
 # City Waste Simulator
 
-This is a deterministic FastAPI simulator for a small Bhubaneswar-inspired waste collection world. It was first named Smart Waste Collection Simulator; it is now called City Waste Simulator in the dashboard, the API docs and this README. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
+This is a deterministic FastAPI simulator for a city-wide Bhubaneswar waste collection world. It was first named Smart Waste Collection Simulator; it is now called City Waste Simulator in the dashboard, the API docs and this README. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
 
-Status: Phases 1–8 are complete, plus the v1 integration upgrade: a versioned contract under `/api/v1`, mechanical command checks (route versions, one-way roads, flooded roads, bin access, capacity, depot state), richer scenarios and sensor faults, city profile import, a deterministic run/replay/compare harness with export, relay security, and a Leaflet street map in the dashboard (with the SVG schematic map as fallback). All 212 tests pass (2 third-party deprecation warnings).
+Status: Phases 1–8 are complete, plus the v1 integration upgrade: a versioned contract under `/api/v1`, mechanical command checks (route versions, one-way roads, flooded roads, bin access, capacity, depot state), richer scenarios and sensor faults, city profile import, a deterministic run/replay/compare harness with export, relay security, and a Leaflet street map in the dashboard (with the SVG schematic map as fallback). All 213 tests pass (2 third-party deprecation warnings).
 
 The `/dashboard/` page is a guided simple view for normal users: 4 plain summary cards, a street map (OpenStreetMap tiles, layer toggles, bin clustering, popups, route lines) with one-click switch to the schematic SVG map, and a 5-step test flow:
 
 1. **Add scenarios** — add as many saved scenarios as you want to one test plan.
 2. **Add events on roads and trash cans** — choose a step, a place (pick a road or a trash can on the map or in the list) and add as many events as you want.
-3. **Start the timer and your decision app** — Auto (simulator calls your decision app URL each round) or Manual (your app calls the simulator API). During the test you see a live timer, step and trash cans taken. Press **■ Stop timer** to stop everything. The test stops by itself when all 16 trash cans are taken or your app answers `done: true`. The final result shows how many trash cans the trucks took (for example "trucks took 5 of 16 trash cans") and why the test stopped.
+3. **Start the timer and your decision app** — Auto (simulator calls your decision app URL each round) or Manual (your app calls the simulator API). During the test you see a live timer, step and trash cans taken. Press **■ Stop timer** to stop everything. The test stops by itself when all trash cans are taken or your app answers `done: true`. The final result shows how many trash cans the trucks took and why the test stopped.
 4. **Add a scenario or event while the test runs** — this step turns on when the timer is running. Add a saved scenario (it starts from the next step) or add an event (after N steps, place picked from the list or by clicking the map). Nothing is reset and the test keeps running. A list shows what you added during this test.
 5. **What is happening** — events in plain sentences.
 
@@ -42,7 +42,7 @@ Open `http://127.0.0.1:8000/dashboard/` and API documentation at `http://127.0.0
 .venv314/Scripts/python.exe examples/decision_app.py
 ```
 
-It listens on `http://127.0.0.1:9000/decide`. Then open the dashboard Simple view, build your plan (any number of scenarios and events), in Step 3 choose mode **Auto**, enter that URL and press **▶ Start timer**. The simulator sends public facts to the URL every round, applies the commands it returns, and saves a factual result (time, steps, commands, trash cans taken, collections). Press **■ Stop timer** at any time; the test also stops by itself when all 16 trash cans are taken. Replace `decide()` with your own logic. See **? Manual** → section 9 for the full contract.
+It listens on `http://127.0.0.1:9000/decide`. Then open the dashboard Simple view, build your plan (any number of scenarios and events), in Step 3 choose mode **Auto**, enter that URL and press **▶ Start timer**. The simulator sends public facts to the URL every round, applies the commands it returns, and saves a factual result (time, steps, commands, trash cans taken, collections). Press **■ Stop timer** at any time; the test also stops by itself when all trash cans are taken. Replace `decide()` with your own logic. See **? Manual** → section 9 for the full contract.
 
 ## Upgrade documentation (v1 contract)
 
@@ -79,7 +79,7 @@ Or in Git Bash:
 .venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"
 ```
 
-Expected result: 212 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
+Expected result: 213 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
 
 Clean source ZIP (no venvs, caches, secrets or run data):
 

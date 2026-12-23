@@ -509,7 +509,7 @@
   </div>
 
   <h2 id="m-start">1. Start here</h2>
-  <p>This app is a <b>simulator</b>. It builds a small city waste-collection world: 12 places (N1 to N12), 14 roads (R1 to R14), 16 bins (B1 to B16) and 3 trucks (T1 to T3). Bins fill, roads close, traffic jams happen, trucks break, and weather changes.</p>
+  <p>This app is a <b>simulator</b>. It builds a city-wide waste-collection world: 66 places (N1 to N66), 142 roads (R1 to R142), 98 bins (B1 to B98) and 16 trucks (T1 to T16). Bins fill, roads close, traffic jams happen, trucks break, and weather changes.</p>
   <p>Your own waste management app is the <b>decision maker</b>. It reads the facts from this simulator, decides what to do, and sends commands back. The simulator runs the commands exactly as given and records what happened.</p>
   <div class="callout"><b>Important:</b> this simulator never decides anything. It does not estimate fill, predict, score, rank, pick a truck or a bin, or choose a route. All of that belongs to your app.</div>
   <h3>Start the server</h3>
@@ -522,7 +522,7 @@
     <tr><td>Step (tick)</td><td>One call of <code>POST /simulation/tick</code> moves the simulator clock forward by 5 minutes. Bins fill a little, sensors take new readings, and scenario actions for that step fire. Nothing moves on its own between steps.</td></tr>
     <tr><td>Scenario</td><td>A saved list of raw disturbances at set steps, for example "close R14 at step 2". The library files are in <code>scenarios/library/</code>.</td></tr>
     <tr><td>Plan</td><td>Everything you add in Simple view Step 1 and 2: any number of scenarios plus your own events (each with a step and a place like a road or a trash can). Start timer merges all of it into one test.</td></tr>
-    <tr><td>Bin and truck IDs</td><td>Bins are B1 to B16. Trucks are T1, T2, T3. Each bin sits at a node (place) and each truck starts at N10 (Waste Collection Depot).</td></tr>
+    <tr><td>Bin and truck IDs</td><td>Bins are B1 to B98. Trucks are T1 to T16. Each bin sits at a node (place) and each truck starts at N10 (Waste Collection Depot).</td></tr>
     <tr><td>Observation</td><td>A raw sensor reading: <code>sensor_reading_pct</code> for one bin at one time. Only bins with a sensor send readings. Readings can be wrong.</td></tr>
     <tr><td>Hidden truth</td><td>The real fill and real sensor condition. It stays inside the simulator and is never shown by the public API.</td></tr>
     <tr><td>Event</td><td>A raw fact in the event log: ROAD_BLOCKED, TRAFFIC_CHANGED, ACCIDENT, TRUCK_BREAKDOWN, WEATHER_CHANGED, BIN_WASTE_DUMPED, COMMAND_EXECUTED, COMMAND_FAILED, COMMAND_INVALIDATED, COLLECT_COMPLETED.</td></tr>
@@ -541,8 +541,8 @@
   <h3>Map views and colours</h3>
   <p>The map opens in <b>street view</b> (OpenStreetMap tiles, loaded from the internet). Use the <b>🗺 Schematic map / Street map</b> button at the top right of the map to switch. The <b>🗂 Layers ▾</b> button turns roads, trash cans, trucks, active routes and places on or off. Trash cans group into numbered circles when the map is zoomed out. Click any road or trash can to pick it for an event. The map needs internet for the street tiles; offline, the schematic map still works and the street button shows "Street map offline". Map data © OpenStreetMap contributors (shown at the bottom right).</p>
   <ul>
-    <li>Roads: green = light traffic, amber = busy, orange = heavy, red solid = jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow. Each road has a small ID badge (R1 to R14).</li>
-    <li>Bins: a ring shows the latest sensor reading, and the number inside the ring is the reading in %. Green = 40% or less, amber = 41 to 70%, red = more than 70% (it pulses), grey dashed = no reading or no sensor. The small text next to the ring is the bin ID (B1 to B16).</li>
+    <li>Roads: green = light traffic, amber = busy, orange = heavy, red solid = jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow. Each road has a small ID badge (R1 to R142).</li>
+    <li>Bins: a ring shows the latest sensor reading, and the number inside the ring is the reading in %. Green = 40% or less, amber = 41 to 70%, red = more than 70% (it pulses), grey dashed = no reading or no sensor. The small text next to the ring is the bin ID (B1 to B98).</li>
     <li>Trucks: a small pill shows a truck icon, the truck ID and status in plain words (for example "T1 working", "T3 broken"). Hover on the map gives full details.</li>
     <li>Names of places and roads have a dark outline, so they stay easy to read over the roads.</li>
   </ul>
@@ -551,7 +551,7 @@
   <ol>
     <li><b>Step 1 – Add scenarios.</b> Pick a saved scenario and press <b>+ Add scenario</b>. Add as many as you want (for example Monsoon + Festival + Accident). Every scenario joins one test plan. Remove one with its ✕. <b>Clear plan</b> empties the whole plan. <b>Reset world</b> puts the world back to Step 0 (your plan stays).</li>
     <li><b>Step 2 – Add events on roads and trash cans.</b> Pick an event type. Set <b>Step when it happens</b> (1 = first step after the timer starts). For a road event pick a road from the list or click the road on the map. For <b>Waste at a bin</b> pick a trash can from the list or click it on the map. Fill the fields and press <b>+ Add to plan</b>. Add as many events as you want, at any step and any place. Remove one with its ✕.</li>
-    <li><b>Step 3 – Start the timer and your decision app.</b> Choose how your app talks to the simulator (Auto URL or Manual API). Type the system name. Press <b>▶ Start timer</b>. The simulator resets the world, loads the whole plan (all scenarios + all custom events) and starts the timer. In Auto mode it calls your decision app every round. During the test you see the live timer, trash cans taken (x of 16), step and kg. Press <b>■ Stop timer</b> to stop everything at once. The test also stops by itself when your app has taken all 16 trash cans, or when your app answers <code>done: true</code>. Then the <b>final result</b> box shows how many trash cans the trucks took (for example "trucks took 5 of 16 trash cans (820 kg)"), the time, the steps and why the test stopped.</li>
+    <li><b>Step 3 – Start the timer and your decision app.</b> Choose how your app talks to the simulator (Auto URL or Manual API). Type the system name. Press <b>▶ Start timer</b>. The simulator resets the world, loads the whole plan (all scenarios + all custom events) and starts the timer. In Auto mode it calls your decision app every round. During the test you see the live timer, trash cans taken (x of 98), step and kg. Press <b>■ Stop timer</b> to stop everything at once. The test also stops by itself when your app has taken all 98 trash cans, or when your app answers <code>done: true</code>. Then the <b>final result</b> box shows how many trash cans the trucks took (for example "trucks took 5 of 98 trash cans (820 kg)"), the time, the steps and why the test stopped.</li>
     <li><b>Step 4 – Add a scenario or event while the test runs.</b> This step turns on when the timer is running. Pick a saved scenario and press <b>+ Add scenario</b>. Or pick an event type, set <b>After how many steps</b> (1 = the next step), pick the place from the list or click it on the map, then press <b>+ Add event now</b>. The new scenario or event takes effect from the next step. The test keeps running and nothing is reset. The list under the form shows what you added during this test.</li>
     <li><b>Step 5 – What is happening.</b> Read the events in plain sentences, for example "8:10 AM Road R14 (Kalarahanga → Damana) is closed. Reason: Waterlogging." The newest event is at the top. The map and the 4 cards update too.</li>
   </ol>
@@ -643,7 +643,7 @@ scripted_events:
 5. repeat until your app is done
 6. read GET /evaluation/report if you want the factual summary</code></pre>
     </li>
-    <li>Press <b>■ Stop timer</b> in Simple view (or call <code>POST /runs/{run_id}/finish</code>). All things stop (no more ticks and no more commands). The result is saved and the final result shows how many trash cans the trucks took. If your app collects all 16 trash cans first, the test stops by itself and shows the final result.</li>
+    <li>Press <b>■ Stop timer</b> in Simple view (or call <code>POST /runs/{run_id}/finish</code>). All things stop (no more ticks and no more commands). The result is saved and the final result shows how many trash cans the trucks took. If your app collects all 98 trash cans first, the test stops by itself and shows the final result.</li>
   </ol>
   <h3>How commands work</h3>
   <ul>
@@ -669,7 +669,7 @@ curl -X POST http://127.0.0.1:8000/runs/RUN-000001/finish</code></pre>
   <ol>
     <li>In your app add an endpoint, for example <code>POST http://127.0.0.1:9000/decide</code>. It receives the same public facts as the API: <code>{"tick", "sim_datetime", "city", "bins", "trucks", "observations", "events", "report"}</code>. No hidden truth is sent.</li>
     <li>It returns <code>{"commands": [...], "done": false}</code>. Each command is <code>{"path":"/route","body":{...}}</code>. Allowed paths: <code>/dispatch</code>, <code>/route</code>, <code>/move</code>, <code>/collect</code>, <code>/return-to-depot</code>.</li>
-    <li>In <b>Simple view</b> Step 3 choose mode <b>Auto</b>, type your URL, max rounds and wait time, then press <b>▶ Start timer</b>. The simulator calls your URL, applies your commands, ticks, and repeats. Live boxes show the timer, the step and how many trash cans are taken. Press <b>■ Stop timer</b> at any time to stop everything. The test also stops by itself when your answer has <code>"done": true</code>, when all 16 trash cans are taken, or when max rounds is reached. Then the result is saved and the final result is shown. You can also add a scenario or an event during the test in Step 4.</li>
+    <li>In <b>Simple view</b> Step 3 choose mode <b>Auto</b>, type your URL, max rounds and wait time, then press <b>▶ Start timer</b>. The simulator calls your URL, applies your commands, ticks, and repeats. Live boxes show the timer, the step and how many trash cans are taken. Press <b>■ Stop timer</b> at any time to stop everything. The test also stops by itself when your answer has <code>"done": true</code>, when all 98 trash cans are taken, or when max rounds is reached. Then the result is saved and the final result is shown. You can also add a scenario or an event during the test in Step 4.</li>
   </ol>
   <p>Each round: facts sent → your commands applied → one tick → next round. Commands with a bad path or bad body are skipped and listed in the run's <code>relay_errors</code>. If your URL cannot be reached, the test ends with a relay error and the facts collected so far.</p>
   <p>The auto test runs in the background, so the page stays usable and the Stop timer button works at once. The run record stores a factual <code>stop_reason</code>: <code>manual_stop</code>, <code>all_bins_collected</code>, <code>decision_app_done</code>, <code>max_rounds</code> or <code>relay_error</code>.</p>
@@ -696,18 +696,18 @@ def decide(facts: dict):
   <p>It listens on <code>http://127.0.0.1:9000/decide</code>. In Simple view Step 3 choose mode <b>Auto</b>, type that URL and press <b>Start timer</b>. Because the simulator calls your URL from the server side, CORS is not needed.</p>
 
   <h2 id="m-bench">10. Saved results and the final result</h2>
-  <p>When a run finishes, the simulator saves a factual run record in <code>benchmark/runs.json</code> and shows the <b>final result</b> box in Simple view Step 3. The final result shows how many trash cans the trucks took (for example "trucks took 5 of 16 trash cans (820 kg)"), the real time, the steps, the commands, and why the test stopped. These facts mean:</p>
+  <p>When a run finishes, the simulator saves a factual run record in <code>benchmark/runs.json</code> and shows the <b>final result</b> box in Simple view Step 3. The final result shows how many trash cans the trucks took (for example "trucks took 5 of 98 trash cans (820 kg)"), the real time, the steps, the commands, and why the test stopped. These facts mean:</p>
   <table>
     <tr><th>Column</th><th>Meaning</th></tr>
     <tr><td>Time (s)</td><td>Real seconds from Start timer to Stop timer. A slow app or slow network adds to this.</td></tr>
     <tr><td>Steps</td><td>How many simulation steps the run took. Sim time (min) = Steps × 5.</td></tr>
     <tr><td>Commands ok / refused</td><td>Commands accepted and commands refused by the simulator.</td></tr>
-    <tr><td>Trash cans taken</td><td>How many different bins were collected at least once in this run, out of the 16 bins.</td></tr>
+    <tr><td>Trash cans taken</td><td>How many different bins were collected at least once in this run, out of the 98 bins.</td></tr>
     <tr><td>Collections</td><td>How many collections happened in total (COLLECT_COMPLETED events). A bin collected twice counts twice here.</td></tr>
     <tr><td>Collected kg</td><td>Total waste weight collected (sum of collected_weight_kg).</td></tr>
     <tr><td>Closed roads, Broken trucks</td><td>World state at the end of the run.</td></tr>
     <tr><td>Plan actions</td><td>How many scripted actions in the plan (scenarios + custom events) had fired by the end.</td></tr>
-    <tr><td>Stopped by</td><td>Why the test ended: you pressed Stop timer, all 16 trash cans were taken, the app answered done, max rounds, or a relay error.</td></tr>
+    <tr><td>Stopped by</td><td>Why the test ended: you pressed Stop timer, all 98 trash cans were taken, the app answered done, max rounds, or a relay error.</td></tr>
   </table>
   <p>Every run record also saves the <b>full plan</b> in its <code>plan</code> field: <code>{"scenarios": [...], "events": [...]}</code>. This includes the scenarios and events you added during the test. You can repeat a saved plan by API: send <code>scenario_names = plan.scenarios</code> and <code>events = plan.events</code> to <code>POST /runs/start</code> or <code>POST /runs/start-auto</code>. All saved runs are also listed by <code>GET /runs</code>, and you can delete a saved run with <code>DELETE /runs/{run_id}</code>.</p>
   <div class="callout"><b>Facts only:</b> the simulator records facts only. It does <b>not</b> calculate a score, a rank, or a winner.</div>
@@ -818,7 +818,7 @@ def decide(facts: dict):
     <li><b>One run at a time.</b> Stop timer or finish the active run before you start another.</li>
     <li><b>Reset world is blocked while a test is running.</b> Press Stop timer first. <code>POST /simulation/reset</code> returns 409 while a run is active.</li>
     <li><b>Many scenarios and events in one plan.</b> You can add up to 30 scenarios and as many custom events as you want. All actions are merged and run in step order.</li>
-    <li><b>The test stops by itself when all 16 trash cans are taken.</b> You can also press Stop timer at any time. The final result shows how many trash cans the trucks took.</li>
+    <li><b>The test stops by itself when all 98 trash cans are taken.</b> You can also press Stop timer at any time. The final result shows how many trash cans the trucks took.</li>
     <li><b>Waste at a bin is a raw disturbance.</b> It adds hidden fill to that bin, up to capacity. The event shows only the bin and the added kg. Your app still decides what to do.</li>
     <li><b>Reset clears the world, not the results.</b> Saved runs stay in <code>benchmark/runs.json</code> until you delete them.</li>
     <li><b>Auto-test calls the URL you type.</b> Use only URLs you trust. It is meant for local testing.</li>
@@ -883,6 +883,11 @@ const WEATHER_WORDS = { CLEAR: "Clear", RAIN: "Rain", LIGHT_RAIN: "Light rain", 
 const TRUCK_WORDS = { AVAILABLE: "working", MOVING: "moving", COLLECTING: "collecting", RETURNING: "returning",   BROKEN: "broken", BLOCKED_ON_ROUTE: "stuck (road closed)", UNAVAILABLE: "not available",
   DELAYED: "delayed", MAINTENANCE: "in maintenance"
 };
+function truckCell(index, count, maxCols) {
+  const cols = Math.min(Math.max(1, count), maxCols);
+  const rows = Math.ceil(count / cols);
+  return { col: index % cols, row: Math.floor(index / cols), cols, rows };
+}
 const TRAFFIC_WORDS = { LOW: "light", MEDIUM: "busy", HIGH: "heavy", JAM: "a traffic jam" };
 const SCENARIO_WORDS = {
   normal_monday: "Normal Monday (calm day)", monsoon: "Heavy rain — Monsoon", festival: "Festival traffic",
@@ -1200,13 +1205,19 @@ function mapSVG(pre) {
     const n = node[nid];
     if (!n) continue;
     const c = px(n.lat, n.lng);
+    const cols = Math.min(Math.max(1, list.length), list.length > 4 ? 3 : 2);
+    const rows = Math.ceil(list.length / cols);
+    const gridH = rows * 20.5;
+    const startY = c.y + 28 + (c.y + 28 + gridH > H - 106 ? -(gridH + 36) : 0);
     list.forEach((t, i) => {
       const col = TRUCK_COL[t.status] || "#94a3b8";
       const label = truckWord(t.status);
       const tip = `Truck ${t.truck_id} (${word(t.vehicle_type)}): ${label}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. At ${n.name}.`;
-      const y = c.y + 30 + i * 21;
       const w = 58 + label.length * 5.4;
-      const x0 = Math.min(c.x - 24, W - w - 6);
+      const gridCol = i % cols, gridRow = Math.floor(i / cols);
+      const cx = c.x + (gridCol - (cols - 1) / 2) * 122;
+      const x0 = Math.max(6, Math.min(cx - w / 2, W - w - 6));
+      const y = startY + gridRow * 20.5;
       s += `<g><title>${esc(tip)}</title>`;
       s += `<rect x="${f(x0)}" y="${f(y - 9.5)}" width="${f(w)}" height="19" rx="9.5" fill="${P.truckFill}" stroke="${col}" stroke-width="1.7"/>`;
       s += `<text x="${f(x0 + 15)}" y="${f(y + 3.6)}" text-anchor="middle" font-size="10.5">&#128667;</text>`;
@@ -1376,6 +1387,11 @@ function updateGeoMap(key) {
     group("roads").addLayer(line);
   }
 
+  const binsByNode = {};
+  for (const b of snap.bins) {
+    const k = b.location.node_id;
+    (binsByNode[k] = binsByNode[k] || []).push(b.bin_id);
+  }
   for (const b of snap.bins) {
     const ll = coords[b.location.node_id];
     if (!ll) continue;
@@ -1385,8 +1401,16 @@ function updateGeoMap(key) {
     const label = pct == null ? "–" : `${Math.round(pct)}`;
     const extra = `${selBin === b.bin_id ? "box-shadow:0 0 0 3px #5eead4;" : ""}${b.access_status && b.access_status !== "ACCESSIBLE" ? "border-style:dashed;" : ""}`;
     const html = `<div class="bingeo" style="border-color:${col};color:${pct == null ? "#8fa6b7" : col};${extra}">${esc(label)}</div>`;
+    const siblings = binsByNode[b.location.node_id] || [];
+    let ox = 0, oy = 0;
+    if (siblings.length > 1) {
+      const r = 12 / Math.sin(Math.PI / siblings.length);
+      const ang = (siblings.length === 2 ? 0 : -Math.PI / 2) + (2 * Math.PI * siblings.indexOf(b.bin_id)) / siblings.length;
+      ox = Math.cos(ang) * r;
+      oy = Math.sin(ang) * r;
+    }
     const marker = L.marker(ll, {
-      icon: L.divIcon({ html, className: "bin-icon", iconSize: [22, 22] }),
+      icon: L.divIcon({ html, className: "bin-icon", iconSize: [22, 22], iconAnchor: [11 - ox, 11 - oy] }),
       zIndexOffset: 500
     });
     marker._binId = b.bin_id;
@@ -1396,12 +1420,21 @@ function updateGeoMap(key) {
     group("bins").addLayer(marker);
   }
 
+  const trucksByNode = {};
+  for (const t of snap.trucks) {
+    const k = t.current_location.node_id;
+    (trucksByNode[k] = trucksByNode[k] || []).push(t.truck_id);
+  }
   for (const t of snap.trucks) {
     const ll = coords[t.current_location.node_id];
     if (!ll) continue;
     const col = TRUCK_COL[t.status] || "#94a3b8";
     const html = `<span class="truckpill" style="border-color:${col};color:${col}">🚛 ${esc(t.truck_id)} ${esc(truckWord(t.status))}</span>`;
-    const mk = L.marker(ll, { icon: L.divIcon({ html, className: "truck-icon", iconSize: [0, 0] }), zIndexOffset: 900 });
+    const siblings = trucksByNode[t.current_location.node_id] || [];
+    const cell = truckCell(siblings.indexOf(t.truck_id), siblings.length, 2);
+    const ox = (cell.col - (cell.cols - 1) / 2) * 108;
+    const oy = (cell.row - (cell.rows - 1) / 2) * 24 - 11;
+    const mk = L.marker(ll, { icon: L.divIcon({ html, className: "truck-icon", iconSize: [0, 0], iconAnchor: [-ox, -oy] }), zIndexOffset: 900 });
     mk.bindTooltip(`Truck ${t.truck_id} (${word(t.vehicle_type)}): ${truckWord(t.status)}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. Route v${t.route_version}.`, { direction: "bottom", offset: [0, 8] });
     group("trucks").addLayer(mk);
     const path = (t.remaining_route || []).map((nid) => coords[nid]).filter(Boolean);
@@ -1828,7 +1861,7 @@ function showFinalResult(run) {
   state.lastResultId = run.run_id;
   const box = $("finalBox");
   const bins = run.bins_collected ?? run.successful_collections ?? 0;
-  const total = run.total_bins ?? state.bins.length ?? 16;
+  const total = run.total_bins ?? state.bins.length;
   box.innerHTML = `<span class="big">Final result: trucks took ${esc(bins)} of ${esc(total)} trash cans (${esc(fmtNum(run.collected_weight_kg, 0))} kg).</span>
     Time: <b>${esc(fmtNum(run.wall_seconds, 1))} s</b> · Steps: <b>${esc(run.sim_ticks_advanced ?? 0)}</b> · Collections: <b>${esc(run.successful_collections ?? 0)}</b> · Commands ok / refused: <b>${esc(run.commands_accepted ?? 0)} / ${esc(run.commands_rejected ?? 0)}</b><br>
     ${esc(STOP_WORDS[run.stop_reason] || "Test finished.")}${(run.live_additions || []).length ? `<br>Added during the test: <b>${esc(run.live_additions.map(liveAdditionText).join("; "))}</b>` : ""}`;

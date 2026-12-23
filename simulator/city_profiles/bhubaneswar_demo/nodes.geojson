@@ -192,6 +192,870 @@
           20.3545
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "N13",
+      "properties": {
+        "node_id": "N13",
+        "name": "Patia Bus Depot",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83258,
+          20.35327
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N14",
+      "properties": {
+        "node_id": "N14",
+        "name": "Nandankanan Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82688,
+          20.39564
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N15",
+      "properties": {
+        "node_id": "N15",
+        "name": "Nandankanan Zoo Gate",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82543,
+          20.3946
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N16",
+      "properties": {
+        "node_id": "N16",
+        "name": "Chandaka",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.76724,
+          20.36694
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N17",
+      "properties": {
+        "node_id": "N17",
+        "name": "Kalyanpur",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.86389,
+          20.37329
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N18",
+      "properties": {
+        "node_id": "N18",
+        "name": "Bhubaneswar New Station",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83545,
+          20.38151
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N19",
+      "properties": {
+        "node_id": "N19",
+        "name": "Mancheswar Station",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8449,
+          20.32231
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N20",
+      "properties": {
+        "node_id": "N20",
+        "name": "Mancheswar Industrial Estate",
+        "location_type": "COMMERCIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8433,
+          20.3319
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N21",
+      "properties": {
+        "node_id": "N21",
+        "name": "Niladri Vihar",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81572,
+          20.3266
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N22",
+      "properties": {
+        "node_id": "N22",
+        "name": "Sailashree Vihar",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.80785,
+          20.33188
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N23",
+      "properties": {
+        "node_id": "N23",
+        "name": "Chandrasekharpur Institutional Area",
+        "location_type": "SCHOOL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8188,
+          20.3104
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N24",
+      "properties": {
+        "node_id": "N24",
+        "name": "Care Hospital",
+        "location_type": "HOSPITAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81286,
+          20.32143
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N25",
+      "properties": {
+        "node_id": "N25",
+        "name": "Apollo Hospital",
+        "location_type": "HOSPITAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83164,
+          20.30564
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N26",
+      "properties": {
+        "node_id": "N26",
+        "name": "Jayadev Vihar Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82484,
+          20.29532
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N27",
+      "properties": {
+        "node_id": "N27",
+        "name": "Acharya Vihar Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83326,
+          20.29697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N28",
+      "properties": {
+        "node_id": "N28",
+        "name": "Vani Vihar",
+        "location_type": "SCHOOL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.84517,
+          20.29724
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N29",
+      "properties": {
+        "node_id": "N29",
+        "name": "Saheed Nagar",
+        "location_type": "MARKET"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.84808,
+          20.28962
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N30",
+      "properties": {
+        "node_id": "N30",
+        "name": "Satya Nagar",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.85318,
+          20.27526
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N31",
+      "properties": {
+        "node_id": "N31",
+        "name": "Rasulgarh Chowk",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.85752,
+          20.29524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N32",
+      "properties": {
+        "node_id": "N32",
+        "name": "Jharpada",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.85647,
+          20.27392
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N33",
+      "properties": {
+        "node_id": "N33",
+        "name": "Master Canteen Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.84094,
+          20.26848
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N34",
+      "properties": {
+        "node_id": "N34",
+        "name": "Rajmahal Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83664,
+          20.26167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N35",
+      "properties": {
+        "node_id": "N35",
+        "name": "Kalpana Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.84005,
+          20.25603
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N36",
+      "properties": {
+        "node_id": "N36",
+        "name": "Bhubaneswar Railway Station",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.84356,
+          20.26678
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N37",
+      "properties": {
+        "node_id": "N37",
+        "name": "Lingaraj Temple",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83369,
+          20.23837
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N38",
+      "properties": {
+        "node_id": "N38",
+        "name": "Old Town",
+        "location_type": "COMMERCIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83168,
+          20.2383
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N39",
+      "properties": {
+        "node_id": "N39",
+        "name": "Kapileshwar",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82871,
+          20.23034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N40",
+      "properties": {
+        "node_id": "N40",
+        "name": "Sisupalgarh",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.85269,
+          20.22882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N41",
+      "properties": {
+        "node_id": "N41",
+        "name": "Sundarpada",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81569,
+          20.23198
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N42",
+      "properties": {
+        "node_id": "N42",
+        "name": "Airport Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82474,
+          20.25227
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N43",
+      "properties": {
+        "node_id": "N43",
+        "name": "Biju Patnaik Airport",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8178,
+          20.2444
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N44",
+      "properties": {
+        "node_id": "N44",
+        "name": "Unit-8",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81083,
+          20.27706
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N45",
+      "properties": {
+        "node_id": "N45",
+        "name": "Nayapalli",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81867,
+          20.28319
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N46",
+      "properties": {
+        "node_id": "N46",
+        "name": "Unit-4",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83029,
+          20.27882
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N47",
+      "properties": {
+        "node_id": "N47",
+        "name": "Baramunda ISBT",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.79228,
+          20.27335
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N48",
+      "properties": {
+        "node_id": "N48",
+        "name": "Fire Station Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.79919,
+          20.27977
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N49",
+      "properties": {
+        "node_id": "N49",
+        "name": "Gopabandhu Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.81313,
+          20.2698
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N50",
+      "properties": {
+        "node_id": "N50",
+        "name": "Raj Bhavan Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82208,
+          20.27012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N51",
+      "properties": {
+        "node_id": "N51",
+        "name": "Unit-9",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83831,
+          20.28911
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N52",
+      "properties": {
+        "node_id": "N52",
+        "name": "Unit-3",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83931,
+          20.27461
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N53",
+      "properties": {
+        "node_id": "N53",
+        "name": "Khandagiri",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.78322,
+          20.26612
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N54",
+      "properties": {
+        "node_id": "N54",
+        "name": "Kolathia Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.78577,
+          20.25405
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N55",
+      "properties": {
+        "node_id": "N55",
+        "name": "Dumuduma",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.78636,
+          20.24445
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N56",
+      "properties": {
+        "node_id": "N56",
+        "name": "Ghatikia",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.7686,
+          20.27149
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N57",
+      "properties": {
+        "node_id": "N57",
+        "name": "Kalinga Nagar",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.75978,
+          20.26725
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N58",
+      "properties": {
+        "node_id": "N58",
+        "name": "Patrapada",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.76614,
+          20.24341
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N59",
+      "properties": {
+        "node_id": "N59",
+        "name": "ITER",
+        "location_type": "SCHOOL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.80003,
+          20.2503
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N60",
+      "properties": {
+        "node_id": "N60",
+        "name": "Jagamara",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.80092,
+          20.26532
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N61",
+      "properties": {
+        "node_id": "N61",
+        "name": "Hi Tech Medical College",
+        "location_type": "HOSPITAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.87846,
+          20.30391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N62",
+      "properties": {
+        "node_id": "N62",
+        "name": "Balianta Bazaar",
+        "location_type": "MARKET"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.88356,
+          20.31237
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N63",
+      "properties": {
+        "node_id": "N63",
+        "name": "Symphony Mall Mancheswar",
+        "location_type": "COMMERCIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.88203,
+          20.32297
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N64",
+      "properties": {
+        "node_id": "N64",
+        "name": "Unit-6",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82339,
+          20.26483
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N65",
+      "properties": {
+        "node_id": "N65",
+        "name": "Unit-1",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82979,
+          20.26211
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N66",
+      "properties": {
+        "node_id": "N66",
+        "name": "Raghunathpur",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83051,
+          20.37406
+        ]
+      }
     }
   ]
 }

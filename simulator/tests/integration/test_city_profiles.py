@@ -55,9 +55,9 @@ def test_bundled_demo_profile_and_template_are_valid(tmp_path, monkeypatch):
     listed = client.get("/api/v1/city-profiles").json()
     demo = next(item for item in listed["profiles"] if item["name"] == "bhubaneswar_demo")
     assert demo["valid"] is True
-    assert demo["summary"]["nodes"] == 12
-    assert demo["summary"]["bins"] == 16
-    assert demo["summary"]["trucks"] == 3
+    assert demo["summary"]["nodes"] == len(settings.load_area_config()["nodes"])
+    assert demo["summary"]["bins"] == len(settings.load_bins_trucks_config()["bins"])
+    assert demo["summary"]["trucks"] == len(settings.load_bins_trucks_config()["trucks"])
     assert demo["summary"]["depots"] == 1
     demo_profile = load_profile_by_name("bhubaneswar_demo", settings.city_profiles_dir)
     report = client.post("/api/v1/city-profiles/validate", json=bundle_from_profile(demo_profile)).json()
@@ -252,8 +252,8 @@ def test_import_activate_and_run_decision_app_on_new_city(tmp_path, monkeypatch)
     back = client.post("/api/v1/city-profiles/default/activate")
     assert back.status_code == 200
     restored = snapshot(client)
-    assert len(restored["city"]["nodes"]) == 12
-    assert len(restored["bins"]) == 16
+    assert len(restored["city"]["nodes"]) == len(settings.load_area_config()["nodes"])
+    assert len(restored["bins"]) == len(settings.load_bins_trucks_config()["bins"])
 
 
 def test_activation_rules_and_invalid_profile_folder(tmp_path, monkeypatch):

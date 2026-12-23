@@ -2,7 +2,12 @@
 
 import json
 
+from config.settings import settings
 from tests.v1_helpers import forbidden_text_terms, make_app_client, snapshot, start_v1_run, tick
+
+_AREA = settings.load_area_config()
+_BT = settings.load_bins_trucks_config()
+EXPECTED_OBS_PER_TICK = sum(1 for b in _BT["bins"] if b["iot_available"])
 
 SNAPSHOT_KEYS = {
     "contract_version", "run_id", "scenario_id", "tick", "sim_time", "world_version",
@@ -23,10 +28,10 @@ def test_snapshot_shape_and_metadata(tmp_path, monkeypatch):
     assert body["sim_time"] == "2026-08-17T08:00:00+05:30"
     assert body["constraints"]["tick_length_minutes"] == 5
     assert "SET_ROUTE" in body["constraints"]["allowed_command_types"]
-    assert len(body["city"]["nodes"]) == 12
-    assert len(body["city"]["roads"]) == 14
-    assert len(body["bins"]) == 16
-    assert len(body["trucks"]) == 3
+    assert len(body["city"]["nodes"]) == len(_AREA["nodes"])
+    assert len(body["city"]["roads"]) == len(_AREA["roads"])
+    assert len(body["bins"]) == len(_BT["bins"])
+    assert len(body["trucks"]) == len(_BT["trucks"])
     assert [depot["node_id"] for depot in body["depots"]] == ["N10"]
     assert body["depots"][0]["status"] == "OPEN"
     for truck in body["trucks"]:
@@ -95,17 +100,18 @@ def test_incremental_sequence_reads(tmp_path, monkeypatch):
     full_events = client.get("/api/v1/events").json()
     full_obs = client.get("/api/v1/observations").json()
     assert len(full_events) == 1
-    assert len(full_obs) == 14
-    cursor = full_obs[9]["sequence"]
+    assert len(full_obs) == EXPECTED_OBS_PER_TICK * 2
+    split = len(full_obs) // 2
+    cursor = full_obs[split]["sequence"]
     newer = client.get("/api/v1/observations", params={"since_sequence": cursor}).json()
     assert all(item["sequence"] > cursor for item in newer)
-    assert len(newer) == len(full_obs) - 10
+    assert len(newer) == len(full_obs) - split - 1
 
     changes = client.get("/api/v1/world/changes", params={"since_sequence": 0}).json()
     assert changes["since_sequence"] == 0
     assert len(changes["events"]) == 1
-    assert len(changes["observations"]) == 14
-    assert len(changes["bins"]) == 16
+    assert len(changes["observations"]) == EXPECTED_OBS_PER_TICK * 2
+    assert len(changes["bins"]) == len(_BT["bins"])
     later = client.get("/api/v1/world/changes", params={"since_sequence": 1}).json()
     assert later["events"] == []
 

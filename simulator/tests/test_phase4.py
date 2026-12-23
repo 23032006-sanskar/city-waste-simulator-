@@ -27,10 +27,12 @@ from ground_truth.ground_truth_store import GroundTruthStore  # noqa: E402
 from main import create_app  # noqa: E402
 from observations.observation_store import ObservationStore  # noqa: E402
 
-IOT_BIN_IDS = {"B1", "B2", "B7", "B10", "B11", "B12", "B14"}
+_BT = settings.load_bins_trucks_config()
+_AREA = settings.load_area_config()
+IOT_BIN_IDS = {b["bin_id"] for b in _BT["bins"] if b["iot_available"]}
 FAULTY_BIN_IDS = {"B7", "B14"}
 HEALTHY_IOT_BIN_IDS = IOT_BIN_IDS - FAULTY_BIN_IDS
-NON_IOT_BIN_COUNT = 16 - len(IOT_BIN_IDS)
+NON_IOT_BIN_COUNT = len(_BT["bins"]) - len(IOT_BIN_IDS)
 
 
 def _build_full_stack():
@@ -337,8 +339,8 @@ def test_bins_trucks_city_state_unaffected_by_observation_generation():
 
     assert bins_before == bins_after
     assert trucks_before == trucks_after
-    assert len(city_state["nodes"]) == 12
-    assert len(city_state["roads"]) == 14
+    assert len(city_state["nodes"]) == len(_AREA["nodes"])
+    assert len(city_state["roads"]) == len(_AREA["roads"])
 
     bins_text = client.get("/bins").text.lower()
     for term in ["actual_fill", "actual_sensor_condition", "sensor_reading"]:
@@ -421,11 +423,11 @@ def test_phase1_2_3_endpoints_unaffected_by_phase4_wiring():
     assert client.get("/health").status_code == 200
 
     city_state = client.get("/city/state").json()
-    assert len(city_state["nodes"]) == 12
-    assert len(city_state["roads"]) == 14
+    assert len(city_state["nodes"]) == len(_AREA["nodes"])
+    assert len(city_state["roads"]) == len(_AREA["roads"])
 
-    assert len(client.get("/bins").json()) == 16
-    assert len(client.get("/trucks").json()) == 3
+    assert len(client.get("/bins").json()) == len(_BT["bins"])
+    assert len(client.get("/trucks").json()) == len(_BT["trucks"])
 
     tick_resp = client.post("/simulation/tick").json()
     assert tick_resp["tick_number"] == 1

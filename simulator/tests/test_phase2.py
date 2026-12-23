@@ -21,8 +21,12 @@ from main import app  # noqa: E402
 
 client = TestClient(app)
 
-EXPECTED_BIN_COUNT = 16
-EXPECTED_TRUCK_COUNT = 3
+_AREA = settings.load_area_config()
+_BT = settings.load_bins_trucks_config()
+EXPECTED_BIN_COUNT = len(_BT["bins"])
+EXPECTED_TRUCK_COUNT = len(_BT["trucks"])
+EXPECTED_IOT_BIN_COUNT = sum(1 for b in _BT["bins"] if b["iot_available"])
+EXPECTED_NON_IOT_BIN_COUNT = EXPECTED_BIN_COUNT - EXPECTED_IOT_BIN_COUNT
 
 EXPECTED_BIN_FIELDS = {
     "bin_id",
@@ -106,8 +110,8 @@ def test_bins_iot_split_is_meaningful():
     body = client.get("/bins").json()
     iot_count = sum(1 for b in body if b["iot_available"] is True)
     non_iot_count = sum(1 for b in body if b["iot_available"] is False)
-    assert iot_count == 7
-    assert non_iot_count == 9
+    assert iot_count == EXPECTED_IOT_BIN_COUNT
+    assert non_iot_count == EXPECTED_NON_IOT_BIN_COUNT
 
 
 def test_non_iot_bins_have_no_sensor_id():
@@ -258,7 +262,7 @@ def test_phase1_endpoints_unaffected_by_phase2_wiring():
     city_state = client.get("/city/state")
     assert city_state.status_code == 200
     body = city_state.json()
-    assert len(body["nodes"]) == 12
-    assert len(body["roads"]) == 14
+    assert len(body["nodes"]) == len(_AREA["nodes"])
+    assert len(body["roads"]) == len(_AREA["roads"])
     assert body["clock"]["day_of_week"] == "MONDAY"
     assert body["clock"]["season"] == "MONSOON"

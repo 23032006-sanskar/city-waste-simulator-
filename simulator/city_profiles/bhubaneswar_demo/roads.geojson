@@ -392,6 +392,3590 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "id": "R15",
+      "properties": {
+        "road_id": "R15",
+        "start_node": "N1",
+        "end_node": "N13",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.64,
+        "distance_km": 1.76,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8158,
+            20.355
+          ],
+          [
+            85.83258,
+            20.35327
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R16",
+      "properties": {
+        "road_id": "R16",
+        "start_node": "N12",
+        "end_node": "N13",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.81,
+        "distance_km": 1.21,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.821,
+            20.3545
+          ],
+          [
+            85.83258,
+            20.35327
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R17",
+      "properties": {
+        "road_id": "R17",
+        "start_node": "N13",
+        "end_node": "N6",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.25,
+        "distance_km": 1.5,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83258,
+            20.35327
+          ],
+          [
+            85.8201,
+            20.3465
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R18",
+      "properties": {
+        "road_id": "R18",
+        "start_node": "N13",
+        "end_node": "N18",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.78,
+        "distance_km": 3.15,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83258,
+            20.35327
+          ],
+          [
+            85.83545,
+            20.38151
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R19",
+      "properties": {
+        "road_id": "R19",
+        "start_node": "N13",
+        "end_node": "N66",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.48,
+        "distance_km": 2.32,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83258,
+            20.35327
+          ],
+          [
+            85.83051,
+            20.37406
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R20",
+      "properties": {
+        "road_id": "R20",
+        "start_node": "N66",
+        "end_node": "N18",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.96,
+        "distance_km": 0.98,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83051,
+            20.37406
+          ],
+          [
+            85.83545,
+            20.38151
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R21",
+      "properties": {
+        "road_id": "R21",
+        "start_node": "N18",
+        "end_node": "N14",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.71,
+        "distance_km": 1.81,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83545,
+            20.38151
+          ],
+          [
+            85.82688,
+            20.39564
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R22",
+      "properties": {
+        "road_id": "R22",
+        "start_node": "N14",
+        "end_node": "N15",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.5,
+        "distance_km": 0.19,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82688,
+            20.39564
+          ],
+          [
+            85.82543,
+            20.3946
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R23",
+      "properties": {
+        "road_id": "R23",
+        "start_node": "N14",
+        "end_node": "N17",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 5.51,
+        "distance_km": 4.59,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82688,
+            20.39564
+          ],
+          [
+            85.86389,
+            20.37329
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R24",
+      "properties": {
+        "road_id": "R24",
+        "start_node": "N16",
+        "end_node": "N5",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.57,
+        "distance_km": 3.81,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.76724,
+            20.36694
+          ],
+          [
+            85.8033,
+            20.3612
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R25",
+      "properties": {
+        "road_id": "R25",
+        "start_node": "N16",
+        "end_node": "N14",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 8.39,
+        "distance_km": 6.99,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.76724,
+            20.36694
+          ],
+          [
+            85.82688,
+            20.39564
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R26",
+      "properties": {
+        "road_id": "R26",
+        "start_node": "N17",
+        "end_node": "N20",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 6.1,
+        "distance_km": 5.08,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.86389,
+            20.37329
+          ],
+          [
+            85.8433,
+            20.3319
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R27",
+      "properties": {
+        "road_id": "R27",
+        "start_node": "N5",
+        "end_node": "N22",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.95,
+        "distance_km": 3.29,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8033,
+            20.3612
+          ],
+          [
+            85.80785,
+            20.33188
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R28",
+      "properties": {
+        "road_id": "R28",
+        "start_node": "N22",
+        "end_node": "N21",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.52,
+        "distance_km": 1.01,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.80785,
+            20.33188
+          ],
+          [
+            85.81572,
+            20.3266
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R29",
+      "properties": {
+        "road_id": "R29",
+        "start_node": "N22",
+        "end_node": "N9",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.46,
+        "distance_km": 1.64,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.80785,
+            20.33188
+          ],
+          [
+            85.8167,
+            20.3441
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R30",
+      "properties": {
+        "road_id": "R30",
+        "start_node": "N22",
+        "end_node": "N24",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.91,
+        "distance_km": 1.27,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.80785,
+            20.33188
+          ],
+          [
+            85.81286,
+            20.32143
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R31",
+      "properties": {
+        "road_id": "R31",
+        "start_node": "N9",
+        "end_node": "N13",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.91,
+        "distance_km": 1.94,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8167,
+            20.3441
+          ],
+          [
+            85.83258,
+            20.35327
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R32",
+      "properties": {
+        "road_id": "R32",
+        "start_node": "N21",
+        "end_node": "N24",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.3,
+        "distance_km": 0.65,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81572,
+            20.3266
+          ],
+          [
+            85.81286,
+            20.32143
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R33",
+      "properties": {
+        "road_id": "R33",
+        "start_node": "N21",
+        "end_node": "N25",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.43,
+        "distance_km": 2.86,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81572,
+            20.3266
+          ],
+          [
+            85.83164,
+            20.30564
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R34",
+      "properties": {
+        "road_id": "R34",
+        "start_node": "N21",
+        "end_node": "N20",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.53,
+        "distance_km": 2.94,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81572,
+            20.3266
+          ],
+          [
+            85.8433,
+            20.3319
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R35",
+      "properties": {
+        "road_id": "R35",
+        "start_node": "N20",
+        "end_node": "N19",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.62,
+        "distance_km": 1.08,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8433,
+            20.3319
+          ],
+          [
+            85.8449,
+            20.32231
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R36",
+      "properties": {
+        "road_id": "R36",
+        "start_node": "N20",
+        "end_node": "N25",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.79,
+        "distance_km": 3.16,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8433,
+            20.3319
+          ],
+          [
+            85.83164,
+            20.30564
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R37",
+      "properties": {
+        "road_id": "R37",
+        "start_node": "N20",
+        "end_node": "N63",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.99,
+        "distance_km": 4.16,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8433,
+            20.3319
+          ],
+          [
+            85.88203,
+            20.32297
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R38",
+      "properties": {
+        "road_id": "R38",
+        "start_node": "N63",
+        "end_node": "N62",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.78,
+        "distance_km": 1.19,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.88203,
+            20.32297
+          ],
+          [
+            85.88356,
+            20.31237
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R39",
+      "properties": {
+        "road_id": "R39",
+        "start_node": "N63",
+        "end_node": "N19",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.64,
+        "distance_km": 3.87,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.88203,
+            20.32297
+          ],
+          [
+            85.8449,
+            20.32231
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R40",
+      "properties": {
+        "road_id": "R40",
+        "start_node": "N24",
+        "end_node": "N23",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.06,
+        "distance_km": 1.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81286,
+            20.32143
+          ],
+          [
+            85.8188,
+            20.3104
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R41",
+      "properties": {
+        "road_id": "R41",
+        "start_node": "N23",
+        "end_node": "N25",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.16,
+        "distance_km": 1.44,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8188,
+            20.3104
+          ],
+          [
+            85.83164,
+            20.30564
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R42",
+      "properties": {
+        "road_id": "R42",
+        "start_node": "N23",
+        "end_node": "N26",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.69,
+        "distance_km": 1.79,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8188,
+            20.3104
+          ],
+          [
+            85.82484,
+            20.29532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R43",
+      "properties": {
+        "road_id": "R43",
+        "start_node": "N25",
+        "end_node": "N26",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.03,
+        "distance_km": 1.35,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83164,
+            20.30564
+          ],
+          [
+            85.82484,
+            20.29532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R44",
+      "properties": {
+        "road_id": "R44",
+        "start_node": "N25",
+        "end_node": "N27",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.96,
+        "distance_km": 0.98,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83164,
+            20.30564
+          ],
+          [
+            85.83326,
+            20.29697
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R45",
+      "properties": {
+        "road_id": "R45",
+        "start_node": "N26",
+        "end_node": "N27",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.8,
+        "distance_km": 0.9,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82484,
+            20.29532
+          ],
+          [
+            85.83326,
+            20.29697
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R46",
+      "properties": {
+        "road_id": "R46",
+        "start_node": "N26",
+        "end_node": "N50",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.38,
+        "distance_km": 2.82,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82484,
+            20.29532
+          ],
+          [
+            85.82208,
+            20.27012
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R47",
+      "properties": {
+        "road_id": "R47",
+        "start_node": "N26",
+        "end_node": "N44",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.0,
+        "distance_km": 2.5,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82484,
+            20.29532
+          ],
+          [
+            85.81083,
+            20.27706
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R48",
+      "properties": {
+        "road_id": "R48",
+        "start_node": "N26",
+        "end_node": "N45",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.23,
+        "distance_km": 1.49,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82484,
+            20.29532
+          ],
+          [
+            85.81867,
+            20.28319
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R49",
+      "properties": {
+        "road_id": "R49",
+        "start_node": "N27",
+        "end_node": "N28",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.86,
+        "distance_km": 1.24,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83326,
+            20.29697
+          ],
+          [
+            85.84517,
+            20.29724
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R50",
+      "properties": {
+        "road_id": "R50",
+        "start_node": "N27",
+        "end_node": "N31",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.05,
+        "distance_km": 2.54,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83326,
+            20.29697
+          ],
+          [
+            85.85752,
+            20.29524
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R51",
+      "properties": {
+        "road_id": "R51",
+        "start_node": "N27",
+        "end_node": "N29",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.62,
+        "distance_km": 1.75,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83326,
+            20.29697
+          ],
+          [
+            85.84808,
+            20.28962
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R52",
+      "properties": {
+        "road_id": "R52",
+        "start_node": "N27",
+        "end_node": "N51",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.53,
+        "distance_km": 1.02,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83326,
+            20.29697
+          ],
+          [
+            85.83831,
+            20.28911
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R53",
+      "properties": {
+        "road_id": "R53",
+        "start_node": "N27",
+        "end_node": "N33",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.92,
+        "distance_km": 3.27,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83326,
+            20.29697
+          ],
+          [
+            85.84094,
+            20.26848
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R54",
+      "properties": {
+        "road_id": "R54",
+        "start_node": "N28",
+        "end_node": "N29",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.8,
+        "distance_km": 0.9,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84517,
+            20.29724
+          ],
+          [
+            85.84808,
+            20.28962
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R55",
+      "properties": {
+        "road_id": "R55",
+        "start_node": "N28",
+        "end_node": "N31",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.97,
+        "distance_km": 1.31,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84517,
+            20.29724
+          ],
+          [
+            85.85752,
+            20.29524
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R56",
+      "properties": {
+        "road_id": "R56",
+        "start_node": "N28",
+        "end_node": "N51",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.72,
+        "distance_km": 1.15,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84517,
+            20.29724
+          ],
+          [
+            85.83831,
+            20.28911
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R57",
+      "properties": {
+        "road_id": "R57",
+        "start_node": "N28",
+        "end_node": "N36",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.07,
+        "distance_km": 3.39,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84517,
+            20.29724
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R58",
+      "properties": {
+        "road_id": "R58",
+        "start_node": "N29",
+        "end_node": "N31",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.75,
+        "distance_km": 1.17,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84808,
+            20.28962
+          ],
+          [
+            85.85752,
+            20.29524
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R59",
+      "properties": {
+        "road_id": "R59",
+        "start_node": "N29",
+        "end_node": "N30",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.52,
+        "distance_km": 1.68,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84808,
+            20.28962
+          ],
+          [
+            85.85318,
+            20.27526
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R60",
+      "properties": {
+        "road_id": "R60",
+        "start_node": "N29",
+        "end_node": "N32",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.93,
+        "distance_km": 1.95,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84808,
+            20.28962
+          ],
+          [
+            85.85647,
+            20.27392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R61",
+      "properties": {
+        "road_id": "R61",
+        "start_node": "N29",
+        "end_node": "N51",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.53,
+        "distance_km": 1.02,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84808,
+            20.28962
+          ],
+          [
+            85.83831,
+            20.28911
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R62",
+      "properties": {
+        "road_id": "R62",
+        "start_node": "N29",
+        "end_node": "N36",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.1,
+        "distance_km": 2.58,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84808,
+            20.28962
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R63",
+      "properties": {
+        "road_id": "R63",
+        "start_node": "N31",
+        "end_node": "N32",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.56,
+        "distance_km": 2.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85752,
+            20.29524
+          ],
+          [
+            85.85647,
+            20.27392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R64",
+      "properties": {
+        "road_id": "R64",
+        "start_node": "N31",
+        "end_node": "N30",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.41,
+        "distance_km": 2.27,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85752,
+            20.29524
+          ],
+          [
+            85.85318,
+            20.27526
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R65",
+      "properties": {
+        "road_id": "R65",
+        "start_node": "N31",
+        "end_node": "N61",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.59,
+        "distance_km": 2.39,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85752,
+            20.29524
+          ],
+          [
+            85.87846,
+            20.30391
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R66",
+      "properties": {
+        "road_id": "R66",
+        "start_node": "N30",
+        "end_node": "N32",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.74,
+        "distance_km": 0.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85318,
+            20.27526
+          ],
+          [
+            85.85647,
+            20.27392
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R67",
+      "properties": {
+        "road_id": "R67",
+        "start_node": "N30",
+        "end_node": "N36",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.07,
+        "distance_km": 1.38,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85318,
+            20.27526
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R68",
+      "properties": {
+        "road_id": "R68",
+        "start_node": "N30",
+        "end_node": "N33",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.22,
+        "distance_km": 1.48,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85318,
+            20.27526
+          ],
+          [
+            85.84094,
+            20.26848
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R69",
+      "properties": {
+        "road_id": "R69",
+        "start_node": "N32",
+        "end_node": "N33",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.59,
+        "distance_km": 1.73,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85647,
+            20.27392
+          ],
+          [
+            85.84094,
+            20.26848
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R70",
+      "properties": {
+        "road_id": "R70",
+        "start_node": "N32",
+        "end_node": "N36",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.34,
+        "distance_km": 1.56,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85647,
+            20.27392
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R71",
+      "properties": {
+        "road_id": "R71",
+        "start_node": "N33",
+        "end_node": "N34",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.76,
+        "distance_km": 0.88,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84094,
+            20.26848
+          ],
+          [
+            85.83664,
+            20.26167
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R72",
+      "properties": {
+        "road_id": "R72",
+        "start_node": "N33",
+        "end_node": "N36",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.66,
+        "distance_km": 0.33,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84094,
+            20.26848
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R73",
+      "properties": {
+        "road_id": "R73",
+        "start_node": "N33",
+        "end_node": "N51",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.47,
+        "distance_km": 2.31,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84094,
+            20.26848
+          ],
+          [
+            85.83831,
+            20.28911
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R74",
+      "properties": {
+        "road_id": "R74",
+        "start_node": "N33",
+        "end_node": "N52",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.4,
+        "distance_km": 0.7,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84094,
+            20.26848
+          ],
+          [
+            85.83931,
+            20.27461
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R75",
+      "properties": {
+        "road_id": "R75",
+        "start_node": "N34",
+        "end_node": "N35",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.44,
+        "distance_km": 0.72,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.84005,
+            20.25603
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R76",
+      "properties": {
+        "road_id": "R76",
+        "start_node": "N34",
+        "end_node": "N36",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.84,
+        "distance_km": 0.92,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R77",
+      "properties": {
+        "road_id": "R77",
+        "start_node": "N34",
+        "end_node": "N38",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.18,
+        "distance_km": 2.65,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.83168,
+            20.2383
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R78",
+      "properties": {
+        "road_id": "R78",
+        "start_node": "N34",
+        "end_node": "N52",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.21,
+        "distance_km": 1.47,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.83931,
+            20.27461
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R79",
+      "properties": {
+        "road_id": "R79",
+        "start_node": "N34",
+        "end_node": "N64",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.15,
+        "distance_km": 1.43,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.82339,
+            20.26483
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R80",
+      "properties": {
+        "road_id": "R80",
+        "start_node": "N34",
+        "end_node": "N65",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.44,
+        "distance_km": 0.72,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83664,
+            20.26167
+          ],
+          [
+            85.82979,
+            20.26211
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R81",
+      "properties": {
+        "road_id": "R81",
+        "start_node": "N35",
+        "end_node": "N36",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.88,
+        "distance_km": 1.25,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84005,
+            20.25603
+          ],
+          [
+            85.84356,
+            20.26678
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R82",
+      "properties": {
+        "road_id": "R82",
+        "start_node": "N35",
+        "end_node": "N42",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.47,
+        "distance_km": 1.65,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84005,
+            20.25603
+          ],
+          [
+            85.82474,
+            20.25227
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R83",
+      "properties": {
+        "road_id": "R83",
+        "start_node": "N35",
+        "end_node": "N37",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.1,
+        "distance_km": 2.07,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84005,
+            20.25603
+          ],
+          [
+            85.83369,
+            20.23837
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R84",
+      "properties": {
+        "road_id": "R84",
+        "start_node": "N35",
+        "end_node": "N40",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.96,
+        "distance_km": 3.3,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84005,
+            20.25603
+          ],
+          [
+            85.85269,
+            20.22882
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R85",
+      "properties": {
+        "road_id": "R85",
+        "start_node": "N36",
+        "end_node": "N42",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.05,
+        "distance_km": 2.54,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84356,
+            20.26678
+          ],
+          [
+            85.82474,
+            20.25227
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R86",
+      "properties": {
+        "road_id": "R86",
+        "start_node": "N36",
+        "end_node": "N52",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.96,
+        "distance_km": 0.98,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.84356,
+            20.26678
+          ],
+          [
+            85.83931,
+            20.27461
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R87",
+      "properties": {
+        "road_id": "R87",
+        "start_node": "N37",
+        "end_node": "N38",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.5,
+        "distance_km": 0.21,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83369,
+            20.23837
+          ],
+          [
+            85.83168,
+            20.2383
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R88",
+      "properties": {
+        "road_id": "R88",
+        "start_node": "N37",
+        "end_node": "N39",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.55,
+        "distance_km": 1.03,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83369,
+            20.23837
+          ],
+          [
+            85.82871,
+            20.23034
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R89",
+      "properties": {
+        "road_id": "R89",
+        "start_node": "N37",
+        "end_node": "N40",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.38,
+        "distance_km": 2.25,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83369,
+            20.23837
+          ],
+          [
+            85.85269,
+            20.22882
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R90",
+      "properties": {
+        "road_id": "R90",
+        "start_node": "N37",
+        "end_node": "N41",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.01,
+        "distance_km": 2.01,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83369,
+            20.23837
+          ],
+          [
+            85.81569,
+            20.23198
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R91",
+      "properties": {
+        "road_id": "R91",
+        "start_node": "N37",
+        "end_node": "N42",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.71,
+        "distance_km": 1.81,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83369,
+            20.23837
+          ],
+          [
+            85.82474,
+            20.25227
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R92",
+      "properties": {
+        "road_id": "R92",
+        "start_node": "N38",
+        "end_node": "N39",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.88,
+        "distance_km": 0.94,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83168,
+            20.2383
+          ],
+          [
+            85.82871,
+            20.23034
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R93",
+      "properties": {
+        "road_id": "R93",
+        "start_node": "N39",
+        "end_node": "N41",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.06,
+        "distance_km": 1.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82871,
+            20.23034
+          ],
+          [
+            85.81569,
+            20.23198
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R94",
+      "properties": {
+        "road_id": "R94",
+        "start_node": "N40",
+        "end_node": "N41",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.66,
+        "distance_km": 3.88,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.85269,
+            20.22882
+          ],
+          [
+            85.81569,
+            20.23198
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R95",
+      "properties": {
+        "road_id": "R95",
+        "start_node": "N41",
+        "end_node": "N42",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.68,
+        "distance_km": 2.45,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81569,
+            20.23198
+          ],
+          [
+            85.82474,
+            20.25227
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R96",
+      "properties": {
+        "road_id": "R96",
+        "start_node": "N41",
+        "end_node": "N43",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.1,
+        "distance_km": 1.4,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81569,
+            20.23198
+          ],
+          [
+            85.8178,
+            20.2444
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R97",
+      "properties": {
+        "road_id": "R97",
+        "start_node": "N41",
+        "end_node": "N55",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.03,
+        "distance_km": 3.36,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81569,
+            20.23198
+          ],
+          [
+            85.78636,
+            20.24445
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R98",
+      "properties": {
+        "road_id": "R98",
+        "start_node": "N41",
+        "end_node": "N59",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.13,
+        "distance_km": 2.61,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81569,
+            20.23198
+          ],
+          [
+            85.80003,
+            20.2503
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R99",
+      "properties": {
+        "road_id": "R99",
+        "start_node": "N42",
+        "end_node": "N43",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.71,
+        "distance_km": 1.14,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82474,
+            20.25227
+          ],
+          [
+            85.8178,
+            20.2444
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R100",
+      "properties": {
+        "road_id": "R100",
+        "start_node": "N42",
+        "end_node": "N50",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.0,
+        "distance_km": 2.0,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82474,
+            20.25227
+          ],
+          [
+            85.82208,
+            20.27012
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R101",
+      "properties": {
+        "road_id": "R101",
+        "start_node": "N42",
+        "end_node": "N49",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.44,
+        "distance_km": 2.29,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82474,
+            20.25227
+          ],
+          [
+            85.81313,
+            20.2698
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R102",
+      "properties": {
+        "road_id": "R102",
+        "start_node": "N42",
+        "end_node": "N64",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.1,
+        "distance_km": 1.4,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82474,
+            20.25227
+          ],
+          [
+            85.82339,
+            20.26483
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R103",
+      "properties": {
+        "road_id": "R103",
+        "start_node": "N42",
+        "end_node": "N65",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.81,
+        "distance_km": 1.21,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82474,
+            20.25227
+          ],
+          [
+            85.82979,
+            20.26211
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R104",
+      "properties": {
+        "road_id": "R104",
+        "start_node": "N43",
+        "end_node": "N55",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.94,
+        "distance_km": 3.28,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8178,
+            20.2444
+          ],
+          [
+            85.78636,
+            20.24445
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R105",
+      "properties": {
+        "road_id": "R105",
+        "start_node": "N44",
+        "end_node": "N49",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.68,
+        "distance_km": 0.84,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81083,
+            20.27706
+          ],
+          [
+            85.81313,
+            20.2698
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R106",
+      "properties": {
+        "road_id": "R106",
+        "start_node": "N44",
+        "end_node": "N45",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.59,
+        "distance_km": 1.06,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81083,
+            20.27706
+          ],
+          [
+            85.81867,
+            20.28319
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R107",
+      "properties": {
+        "road_id": "R107",
+        "start_node": "N44",
+        "end_node": "N47",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.97,
+        "distance_km": 1.98,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81083,
+            20.27706
+          ],
+          [
+            85.79228,
+            20.27335
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R108",
+      "properties": {
+        "road_id": "R108",
+        "start_node": "N44",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.5,
+        "distance_km": 1.67,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81083,
+            20.27706
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R109",
+      "properties": {
+        "road_id": "R109",
+        "start_node": "N45",
+        "end_node": "N50",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.25,
+        "distance_km": 1.5,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81867,
+            20.28319
+          ],
+          [
+            85.82208,
+            20.27012
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R110",
+      "properties": {
+        "road_id": "R110",
+        "start_node": "N45",
+        "end_node": "N46",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.97,
+        "distance_km": 1.31,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81867,
+            20.28319
+          ],
+          [
+            85.83029,
+            20.27882
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R111",
+      "properties": {
+        "road_id": "R111",
+        "start_node": "N45",
+        "end_node": "N48",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.1,
+        "distance_km": 2.07,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81867,
+            20.28319
+          ],
+          [
+            85.79919,
+            20.27977
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R112",
+      "properties": {
+        "road_id": "R112",
+        "start_node": "N45",
+        "end_node": "N49",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.4,
+        "distance_km": 1.6,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81867,
+            20.28319
+          ],
+          [
+            85.81313,
+            20.2698
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R113",
+      "properties": {
+        "road_id": "R113",
+        "start_node": "N46",
+        "end_node": "N51",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.13,
+        "distance_km": 1.42,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83029,
+            20.27882
+          ],
+          [
+            85.83831,
+            20.28911
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R114",
+      "properties": {
+        "road_id": "R114",
+        "start_node": "N46",
+        "end_node": "N52",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.58,
+        "distance_km": 1.05,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83029,
+            20.27882
+          ],
+          [
+            85.83931,
+            20.27461
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R115",
+      "properties": {
+        "road_id": "R115",
+        "start_node": "N46",
+        "end_node": "N65",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.79,
+        "distance_km": 1.86,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.83029,
+            20.27882
+          ],
+          [
+            85.82979,
+            20.26211
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R116",
+      "properties": {
+        "road_id": "R116",
+        "start_node": "N47",
+        "end_node": "N48",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.52,
+        "distance_km": 1.01,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79228,
+            20.27335
+          ],
+          [
+            85.79919,
+            20.27977
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R117",
+      "properties": {
+        "road_id": "R117",
+        "start_node": "N47",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.91,
+        "distance_km": 1.27,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79228,
+            20.27335
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R118",
+      "properties": {
+        "road_id": "R118",
+        "start_node": "N47",
+        "end_node": "N53",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.86,
+        "distance_km": 1.24,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79228,
+            20.27335
+          ],
+          [
+            85.78322,
+            20.26612
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R119",
+      "properties": {
+        "road_id": "R119",
+        "start_node": "N47",
+        "end_node": "N54",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.38,
+        "distance_km": 2.25,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79228,
+            20.27335
+          ],
+          [
+            85.78577,
+            20.25405
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R120",
+      "properties": {
+        "road_id": "R120",
+        "start_node": "N48",
+        "end_node": "N49",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.75,
+        "distance_km": 1.83,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79919,
+            20.27977
+          ],
+          [
+            85.81313,
+            20.2698
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R121",
+      "properties": {
+        "road_id": "R121",
+        "start_node": "N48",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.43,
+        "distance_km": 1.62,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.79919,
+            20.27977
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R122",
+      "properties": {
+        "road_id": "R122",
+        "start_node": "N49",
+        "end_node": "N50",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.86,
+        "distance_km": 0.93,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81313,
+            20.2698
+          ],
+          [
+            85.82208,
+            20.27012
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R123",
+      "properties": {
+        "road_id": "R123",
+        "start_node": "N49",
+        "end_node": "N64",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.8,
+        "distance_km": 1.2,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.81313,
+            20.2698
+          ],
+          [
+            85.82339,
+            20.26483
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R124",
+      "properties": {
+        "road_id": "R124",
+        "start_node": "N50",
+        "end_node": "N64",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 1.2,
+        "distance_km": 0.6,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82208,
+            20.27012
+          ],
+          [
+            85.82339,
+            20.26483
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R125",
+      "properties": {
+        "road_id": "R125",
+        "start_node": "N50",
+        "end_node": "N65",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.8,
+        "distance_km": 1.2,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82208,
+            20.27012
+          ],
+          [
+            85.82979,
+            20.26211
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R126",
+      "properties": {
+        "road_id": "R126",
+        "start_node": "N50",
+        "end_node": "N52",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.81,
+        "distance_km": 1.87,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.82208,
+            20.27012
+          ],
+          [
+            85.83931,
+            20.27461
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R127",
+      "properties": {
+        "road_id": "R127",
+        "start_node": "N53",
+        "end_node": "N54",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.06,
+        "distance_km": 1.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78322,
+            20.26612
+          ],
+          [
+            85.78577,
+            20.25405
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R128",
+      "properties": {
+        "road_id": "R128",
+        "start_node": "N53",
+        "end_node": "N56",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.46,
+        "distance_km": 1.64,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78322,
+            20.26612
+          ],
+          [
+            85.7686,
+            20.27149
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R129",
+      "properties": {
+        "road_id": "R129",
+        "start_node": "N53",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.77,
+        "distance_km": 1.85,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78322,
+            20.26612
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R130",
+      "properties": {
+        "road_id": "R130",
+        "start_node": "N54",
+        "end_node": "N55",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.61,
+        "distance_km": 1.07,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78577,
+            20.25405
+          ],
+          [
+            85.78636,
+            20.24445
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R131",
+      "properties": {
+        "road_id": "R131",
+        "start_node": "N54",
+        "end_node": "N58",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.56,
+        "distance_km": 2.37,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78577,
+            20.25405
+          ],
+          [
+            85.76614,
+            20.24341
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R132",
+      "properties": {
+        "road_id": "R132",
+        "start_node": "N54",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.03,
+        "distance_km": 2.02,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78577,
+            20.25405
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R133",
+      "properties": {
+        "road_id": "R133",
+        "start_node": "N55",
+        "end_node": "N58",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.17,
+        "distance_km": 2.11,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78636,
+            20.24445
+          ],
+          [
+            85.76614,
+            20.24341
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R134",
+      "properties": {
+        "road_id": "R134",
+        "start_node": "N55",
+        "end_node": "N59",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.35,
+        "distance_km": 1.57,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.78636,
+            20.24445
+          ],
+          [
+            85.80003,
+            20.2503
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R135",
+      "properties": {
+        "road_id": "R135",
+        "start_node": "N56",
+        "end_node": "N57",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.55,
+        "distance_km": 1.03,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.7686,
+            20.27149
+          ],
+          [
+            85.75978,
+            20.26725
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R136",
+      "properties": {
+        "road_id": "R136",
+        "start_node": "N56",
+        "end_node": "N58",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.76,
+        "distance_km": 3.13,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.7686,
+            20.27149
+          ],
+          [
+            85.76614,
+            20.24341
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R137",
+      "properties": {
+        "road_id": "R137",
+        "start_node": "N56",
+        "end_node": "N60",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.13,
+        "distance_km": 3.44,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.7686,
+            20.27149
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R138",
+      "properties": {
+        "road_id": "R138",
+        "start_node": "N57",
+        "end_node": "N58",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 3.28,
+        "distance_km": 2.73,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.75978,
+            20.26725
+          ],
+          [
+            85.76614,
+            20.24341
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R139",
+      "properties": {
+        "road_id": "R139",
+        "start_node": "N58",
+        "end_node": "N59",
+        "road_type": "ARTERIAL",
+        "lane_count": 4,
+        "speed_limit_kmph": 50,
+        "normal_travel_time_min": 4.34,
+        "distance_km": 3.62,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.76614,
+            20.24341
+          ],
+          [
+            85.80003,
+            20.2503
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R140",
+      "properties": {
+        "road_id": "R140",
+        "start_node": "N59",
+        "end_node": "N60",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 2.5,
+        "distance_km": 1.67,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.80003,
+            20.2503
+          ],
+          [
+            85.80092,
+            20.26532
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R141",
+      "properties": {
+        "road_id": "R141",
+        "start_node": "N61",
+        "end_node": "N62",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 1.62,
+        "distance_km": 1.08,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.87846,
+            20.30391
+          ],
+          [
+            85.88356,
+            20.31237
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R142",
+      "properties": {
+        "road_id": "R142",
+        "start_node": "N61",
+        "end_node": "N63",
+        "road_type": "COLLECTOR",
+        "lane_count": 2,
+        "speed_limit_kmph": 40,
+        "normal_travel_time_min": 3.23,
+        "distance_km": 2.15,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.87846,
+            20.30391
+          ],
+          [
+            85.88203,
+            20.32297
+          ]
+        ]
+      }
     }
   ]
 }

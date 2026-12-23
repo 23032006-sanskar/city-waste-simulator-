@@ -1,6 +1,9 @@
 """Read-only evaluation, scenario API, controls, and dashboard coverage."""
 from fastapi.testclient import TestClient
+from config.settings import settings
 from main import create_app
+
+IOT_BIN_COUNT = sum(1 for b in settings.load_bins_trucks_config()["bins"] if b["iot_available"])
 
 
 def test_evaluation_report_is_factual_and_read_only():
@@ -12,7 +15,7 @@ def test_evaluation_report_is_factual_and_read_only():
     after = client.get("/city/state").json()
     assert report.status_code == 200
     assert report.json()["tick_number"] == 1
-    assert report.json()["observations"] == 7
+    assert report.json()["observations"] == IOT_BIN_COUNT
     assert report.json()["commands_received"] == 0
     assert before == after
 

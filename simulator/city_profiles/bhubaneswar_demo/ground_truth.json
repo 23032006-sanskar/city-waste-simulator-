@@ -127,6 +127,662 @@
       "actual_fill_rate_pct_per_min": 0.02,
       "actual_sensor_condition": "NORMAL",
       "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B17",
+      "actual_fill_pct": 13.2,
+      "actual_fill_kg": 39.6,
+      "actual_fill_rate_pct_per_min": 0.0275,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B18",
+      "actual_fill_pct": 12.0,
+      "actual_fill_kg": 36.0,
+      "actual_fill_rate_pct_per_min": 0.0246,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B19",
+      "actual_fill_pct": 14.7,
+      "actual_fill_kg": 17.64,
+      "actual_fill_rate_pct_per_min": 0.0193,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B20",
+      "actual_fill_pct": 11.2,
+      "actual_fill_kg": 26.88,
+      "actual_fill_rate_pct_per_min": 0.0532,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B21",
+      "actual_fill_pct": 11.5,
+      "actual_fill_kg": 27.6,
+      "actual_fill_rate_pct_per_min": 0.0579,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B22",
+      "actual_fill_pct": 12.0,
+      "actual_fill_kg": 28.8,
+      "actual_fill_rate_pct_per_min": 0.0417,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B23",
+      "actual_fill_pct": 6.3,
+      "actual_fill_kg": 15.12,
+      "actual_fill_rate_pct_per_min": 0.0587,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B24",
+      "actual_fill_pct": 11.5,
+      "actual_fill_kg": 34.5,
+      "actual_fill_rate_pct_per_min": 0.0286,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B25",
+      "actual_fill_pct": 6.6,
+      "actual_fill_kg": 19.8,
+      "actual_fill_rate_pct_per_min": 0.0312,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B26",
+      "actual_fill_pct": 13.4,
+      "actual_fill_kg": 53.6,
+      "actual_fill_rate_pct_per_min": 0.0906,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B27",
+      "actual_fill_pct": 9.9,
+      "actual_fill_kg": 39.6,
+      "actual_fill_rate_pct_per_min": 0.0956,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B28",
+      "actual_fill_pct": 11.7,
+      "actual_fill_kg": 28.08,
+      "actual_fill_rate_pct_per_min": 0.0538,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B29",
+      "actual_fill_pct": 14.0,
+      "actual_fill_kg": 33.6,
+      "actual_fill_rate_pct_per_min": 0.046,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B30",
+      "actual_fill_pct": 14.9,
+      "actual_fill_kg": 35.76,
+      "actual_fill_rate_pct_per_min": 0.0484,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B31",
+      "actual_fill_pct": 8.2,
+      "actual_fill_kg": 19.68,
+      "actual_fill_rate_pct_per_min": 0.0597,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B32",
+      "actual_fill_pct": 12.9,
+      "actual_fill_kg": 38.7,
+      "actual_fill_rate_pct_per_min": 0.0327,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B33",
+      "actual_fill_pct": 5.2,
+      "actual_fill_kg": 26.0,
+      "actual_fill_rate_pct_per_min": 0.0908,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B34",
+      "actual_fill_pct": 8.0,
+      "actual_fill_kg": 40.0,
+      "actual_fill_rate_pct_per_min": 0.0641,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B35",
+      "actual_fill_pct": 14.3,
+      "actual_fill_kg": 71.5,
+      "actual_fill_rate_pct_per_min": 0.0809,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B36",
+      "actual_fill_pct": 5.3,
+      "actual_fill_kg": 26.5,
+      "actual_fill_rate_pct_per_min": 0.0886,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B37",
+      "actual_fill_pct": 6.5,
+      "actual_fill_kg": 19.5,
+      "actual_fill_rate_pct_per_min": 0.0329,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B38",
+      "actual_fill_pct": 13.8,
+      "actual_fill_kg": 41.4,
+      "actual_fill_rate_pct_per_min": 0.0273,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B39",
+      "actual_fill_pct": 9.5,
+      "actual_fill_kg": 28.5,
+      "actual_fill_rate_pct_per_min": 0.0354,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B40",
+      "actual_fill_pct": 10.8,
+      "actual_fill_kg": 71.28,
+      "actual_fill_rate_pct_per_min": 0.1536,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B41",
+      "actual_fill_pct": 5.0,
+      "actual_fill_kg": 33.0,
+      "actual_fill_rate_pct_per_min": 0.1139,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B42",
+      "actual_fill_pct": 5.9,
+      "actual_fill_kg": 14.16,
+      "actual_fill_rate_pct_per_min": 0.0524,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B43",
+      "actual_fill_pct": 8.7,
+      "actual_fill_kg": 20.88,
+      "actual_fill_rate_pct_per_min": 0.0459,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B44",
+      "actual_fill_pct": 12.8,
+      "actual_fill_kg": 38.4,
+      "actual_fill_rate_pct_per_min": 0.0349,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B45",
+      "actual_fill_pct": 7.9,
+      "actual_fill_kg": 18.96,
+      "actual_fill_rate_pct_per_min": 0.0594,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B46",
+      "actual_fill_pct": 13.5,
+      "actual_fill_kg": 32.4,
+      "actual_fill_rate_pct_per_min": 0.058,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B47",
+      "actual_fill_pct": 13.2,
+      "actual_fill_kg": 39.6,
+      "actual_fill_rate_pct_per_min": 0.0323,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B48",
+      "actual_fill_pct": 7.8,
+      "actual_fill_kg": 23.4,
+      "actual_fill_rate_pct_per_min": 0.0266,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B49",
+      "actual_fill_pct": 10.9,
+      "actual_fill_kg": 32.7,
+      "actual_fill_rate_pct_per_min": 0.0318,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B50",
+      "actual_fill_pct": 14.3,
+      "actual_fill_kg": 42.9,
+      "actual_fill_rate_pct_per_min": 0.0279,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B51",
+      "actual_fill_pct": 6.8,
+      "actual_fill_kg": 8.16,
+      "actual_fill_rate_pct_per_min": 0.0208,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B52",
+      "actual_fill_pct": 10.5,
+      "actual_fill_kg": 42.0,
+      "actual_fill_rate_pct_per_min": 0.0887,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B53",
+      "actual_fill_pct": 12.8,
+      "actual_fill_kg": 51.2,
+      "actual_fill_rate_pct_per_min": 0.0979,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B54",
+      "actual_fill_pct": 5.4,
+      "actual_fill_kg": 12.96,
+      "actual_fill_rate_pct_per_min": 0.0409,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B55",
+      "actual_fill_pct": 9.7,
+      "actual_fill_kg": 23.28,
+      "actual_fill_rate_pct_per_min": 0.0447,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B56",
+      "actual_fill_pct": 12.3,
+      "actual_fill_kg": 14.76,
+      "actual_fill_rate_pct_per_min": 0.0192,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B57",
+      "actual_fill_pct": 12.9,
+      "actual_fill_kg": 30.96,
+      "actual_fill_rate_pct_per_min": 0.0573,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B58",
+      "actual_fill_pct": 7.8,
+      "actual_fill_kg": 18.72,
+      "actual_fill_rate_pct_per_min": 0.0451,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B59",
+      "actual_fill_pct": 11.5,
+      "actual_fill_kg": 34.5,
+      "actual_fill_rate_pct_per_min": 0.032,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B60",
+      "actual_fill_pct": 5.8,
+      "actual_fill_kg": 6.96,
+      "actual_fill_rate_pct_per_min": 0.0225,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B61",
+      "actual_fill_pct": 13.4,
+      "actual_fill_kg": 32.16,
+      "actual_fill_rate_pct_per_min": 0.0514,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B62",
+      "actual_fill_pct": 7.6,
+      "actual_fill_kg": 18.24,
+      "actual_fill_rate_pct_per_min": 0.0535,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B63",
+      "actual_fill_pct": 11.9,
+      "actual_fill_kg": 28.56,
+      "actual_fill_rate_pct_per_min": 0.0475,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B64",
+      "actual_fill_pct": 12.7,
+      "actual_fill_kg": 30.48,
+      "actual_fill_rate_pct_per_min": 0.0467,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B65",
+      "actual_fill_pct": 14.7,
+      "actual_fill_kg": 35.28,
+      "actual_fill_rate_pct_per_min": 0.0508,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B66",
+      "actual_fill_pct": 13.1,
+      "actual_fill_kg": 31.44,
+      "actual_fill_rate_pct_per_min": 0.0519,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B67",
+      "actual_fill_pct": 6.0,
+      "actual_fill_kg": 18.0,
+      "actual_fill_rate_pct_per_min": 0.0311,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B68",
+      "actual_fill_pct": 11.5,
+      "actual_fill_kg": 34.5,
+      "actual_fill_rate_pct_per_min": 0.0303,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B69",
+      "actual_fill_pct": 11.6,
+      "actual_fill_kg": 34.8,
+      "actual_fill_rate_pct_per_min": 0.0322,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B70",
+      "actual_fill_pct": 6.2,
+      "actual_fill_kg": 18.6,
+      "actual_fill_rate_pct_per_min": 0.0291,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B71",
+      "actual_fill_pct": 9.1,
+      "actual_fill_kg": 21.84,
+      "actual_fill_rate_pct_per_min": 0.0458,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B72",
+      "actual_fill_pct": 9.0,
+      "actual_fill_kg": 21.6,
+      "actual_fill_rate_pct_per_min": 0.049,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B73",
+      "actual_fill_pct": 6.1,
+      "actual_fill_kg": 14.64,
+      "actual_fill_rate_pct_per_min": 0.0459,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B74",
+      "actual_fill_pct": 13.6,
+      "actual_fill_kg": 32.64,
+      "actual_fill_rate_pct_per_min": 0.0429,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B75",
+      "actual_fill_pct": 11.5,
+      "actual_fill_kg": 13.8,
+      "actual_fill_rate_pct_per_min": 0.0217,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B76",
+      "actual_fill_pct": 13.5,
+      "actual_fill_kg": 40.5,
+      "actual_fill_rate_pct_per_min": 0.0281,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B77",
+      "actual_fill_pct": 9.3,
+      "actual_fill_kg": 22.32,
+      "actual_fill_rate_pct_per_min": 0.0588,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B78",
+      "actual_fill_pct": 5.8,
+      "actual_fill_kg": 13.92,
+      "actual_fill_rate_pct_per_min": 0.041,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B79",
+      "actual_fill_pct": 6.2,
+      "actual_fill_kg": 14.88,
+      "actual_fill_rate_pct_per_min": 0.0552,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B80",
+      "actual_fill_pct": 6.1,
+      "actual_fill_kg": 14.64,
+      "actual_fill_rate_pct_per_min": 0.0515,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B81",
+      "actual_fill_pct": 7.5,
+      "actual_fill_kg": 18.0,
+      "actual_fill_rate_pct_per_min": 0.0409,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B82",
+      "actual_fill_pct": 14.7,
+      "actual_fill_kg": 35.28,
+      "actual_fill_rate_pct_per_min": 0.0552,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B83",
+      "actual_fill_pct": 8.4,
+      "actual_fill_kg": 25.2,
+      "actual_fill_rate_pct_per_min": 0.0346,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B84",
+      "actual_fill_pct": 5.7,
+      "actual_fill_kg": 17.1,
+      "actual_fill_rate_pct_per_min": 0.0267,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B85",
+      "actual_fill_pct": 13.7,
+      "actual_fill_kg": 32.88,
+      "actual_fill_rate_pct_per_min": 0.0506,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B86",
+      "actual_fill_pct": 12.3,
+      "actual_fill_kg": 29.52,
+      "actual_fill_rate_pct_per_min": 0.0546,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B87",
+      "actual_fill_pct": 8.9,
+      "actual_fill_kg": 44.5,
+      "actual_fill_rate_pct_per_min": 0.0771,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B88",
+      "actual_fill_pct": 11.9,
+      "actual_fill_kg": 59.5,
+      "actual_fill_rate_pct_per_min": 0.0852,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B89",
+      "actual_fill_pct": 13.2,
+      "actual_fill_kg": 87.12,
+      "actual_fill_rate_pct_per_min": 0.1357,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B90",
+      "actual_fill_pct": 10.3,
+      "actual_fill_kg": 67.98,
+      "actual_fill_rate_pct_per_min": 0.149,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B91",
+      "actual_fill_pct": 14.1,
+      "actual_fill_kg": 56.4,
+      "actual_fill_rate_pct_per_min": 0.0979,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B92",
+      "actual_fill_pct": 14.4,
+      "actual_fill_kg": 57.6,
+      "actual_fill_rate_pct_per_min": 0.0982,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B93",
+      "actual_fill_pct": 6.7,
+      "actual_fill_kg": 16.08,
+      "actual_fill_rate_pct_per_min": 0.0572,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B94",
+      "actual_fill_pct": 13.3,
+      "actual_fill_kg": 31.92,
+      "actual_fill_rate_pct_per_min": 0.0501,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B95",
+      "actual_fill_pct": 12.0,
+      "actual_fill_kg": 28.8,
+      "actual_fill_rate_pct_per_min": 0.0447,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B96",
+      "actual_fill_pct": 12.0,
+      "actual_fill_kg": 28.8,
+      "actual_fill_rate_pct_per_min": 0.0566,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B97",
+      "actual_fill_pct": 8.6,
+      "actual_fill_kg": 20.64,
+      "actual_fill_rate_pct_per_min": 0.0479,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    },
+    {
+      "bin_id": "B98",
+      "actual_fill_pct": 8.5,
+      "actual_fill_kg": 20.4,
+      "actual_fill_rate_pct_per_min": 0.0599,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
     }
   ]
 }

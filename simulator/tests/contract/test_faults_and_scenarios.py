@@ -2,7 +2,10 @@
 
 import json
 
+from config.settings import settings
 from tests.v1_helpers import make_app_client, snapshot, tick
+
+IOT_BINS = [b["bin_id"] for b in settings.load_bins_trucks_config()["bins"] if b["iot_available"]]
 
 
 def _load(client, scenario_id, actions):
@@ -87,7 +90,7 @@ def test_sensor_fault_behaviours(tmp_path, monkeypatch):
     _load(client2, "offline", [{"tick": 1, "action": "sensor_condition", "params": {"bin_id": "B1", "condition": "OFFLINE"}}])
     tick(client2, 2)
     assert _observations(client2, "B1") == []
-    assert len(_observations(client2)) == 12  # 7 IoT bins - B1, two ticks
+    assert len(_observations(client2)) == (len(IOT_BINS) - 1) * 2  # all IoT bins except B1, two ticks
 
     # DRIFT: reading falls farther from hidden truth over ticks.
     app3, client3 = make_app_client(tmp_path / "drift", monkeypatch)

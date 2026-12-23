@@ -5,9 +5,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from config.settings import settings  # noqa: E402
 from main import app  # noqa: E402
 
 client = TestClient(app)
+AREA_CONFIG = settings.load_area_config()
 
 
 def test_health_ok():
@@ -26,8 +28,8 @@ def test_city_state_status_ok():
 
 def test_city_state_has_nodes_and_roads():
     body = client.get("/city/state").json()
-    assert len(body["nodes"]) == 12
-    assert len(body["roads"]) == 14
+    assert len(body["nodes"]) == len(AREA_CONFIG["nodes"])
+    assert len(body["roads"]) == len(AREA_CONFIG["roads"])
 
 
 def test_city_state_node_shape():

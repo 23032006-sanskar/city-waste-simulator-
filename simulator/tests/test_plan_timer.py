@@ -9,9 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from benchmark import run_store
+from config.settings import settings
 from main import create_app
 
 FORBIDDEN_KEYS = {"score", "rank", "ranking", "winner", "best", "priority", "confidence", "quality", "optimal"}
+TOTAL_BINS = len(settings.load_bins_trucks_config()["bins"])
 
 
 @pytest.fixture
@@ -118,41 +120,67 @@ def _shortest_path(roads, start, goal):
     return list(reversed(path))
 
 
+def _assign_bins_to_trucks(trucks, bins):
+    """Static worst-case packing: each bin's full capacity fits in its truck."""
+    ordered_trucks = sorted(trucks, key=lambda t: (-float(t["capacity_kg"]), t["truck_id"]))
+    remaining = {t["truck_id"]: float(t["capacity_kg"]) for t in trucks}
+    assignment = {t["truck_id"]: [] for t in trucks}
+    for bin_ in sorted(bins, key=lambda b: (-float(b["capacity_kg"]), b["bin_id"])):
+        needed = float(bin_["capacity_kg"])
+        chosen = next((t for t in ordered_trucks if remaining[t["truck_id"]] >= needed), None)
+        if chosen is None:
+            raise RuntimeError("fleet capacity cannot cover all bins")
+        assignment[chosen["truck_id"]].append(bin_)
+        remaining[chosen["truck_id"]] -= needed
+    return assignment
+
+
 def _decide_collect_all(facts):
-    """A test decision app: send T1 to each remaining bin node and collect every bin there."""
-    truck = next(t for t in facts["trucks"] if t["truck_id"] == "T1")
+    """A test decision app: use the fleet to collect every bin in the city."""
+    trucks = facts["trucks"]
+    bins = facts["bins"]
     collected = {
         e["raw_data"].get("bin_id")
         for e in facts["events"]
         if e["event_type"] == "COLLECT_COMPLETED"
     }
-    remaining = [b for b in facts["bins"] if b["bin_id"] not in collected]
+    remaining = {b["bin_id"] for b in bins if b["bin_id"] not in collected}
     if not remaining:
         return {"commands": [], "done": True}
-    here = truck["current_location"]["node_id"]
-    at_node = [b for b in remaining if b["location"]["node_id"] == here]
-    if at_node:
-        return {"commands": [
-            {"path": "/collect", "body": {"truck_id": "T1", "bin_id": b["bin_id"]}}
-            for b in at_node
-        ]}
-    if truck["status"] == "MOVING":
-        return {"commands": [{"path": "/move", "body": {"truck_id": "T1"}}]}
-    if truck["status"] != "AVAILABLE":
-        return {"commands": [], "done": True}
+    assignment = _assign_bins_to_trucks(trucks, bins)
     roads = _roads_from_facts(facts)
-    target_nodes = sorted({b["location"]["node_id"] for b in remaining})
-    best = None
-    for node in target_nodes:
-        path = _shortest_path(roads, here, node)
-        if path is not None and (best is None or len(path) < len(best)):
-            best = path
-    if best is None:
+    commands = []
+    for truck in trucks:
+        tid = truck["truck_id"]
+        assigned = [b for b in assignment[tid] if b["bin_id"] in remaining]
+        if not assigned:
+            continue
+        here = truck["current_location"]["node_id"]
+        at_node = [b for b in assigned if b["location"]["node_id"] == here]
+        if at_node:
+            commands.extend(
+                {"path": "/collect", "body": {"truck_id": tid, "bin_id": b["bin_id"]}}
+                for b in at_node
+            )
+            continue
+        if truck["status"] == "MOVING":
+            commands.append({"path": "/move", "body": {"truck_id": tid}})
+            continue
+        if truck["status"] != "AVAILABLE":
+            continue
+        target_nodes = sorted({b["location"]["node_id"] for b in assigned})
+        best = None
+        for node in target_nodes:
+            path = _shortest_path(roads, here, node)
+            if path is not None and (best is None or len(path) < len(best)):
+                best = path
+        if best is None:
+            continue
+        commands.append({"path": "/dispatch", "body": {"truck_id": tid, "target_node_id": best[-1]}})
+        commands.append({"path": "/route", "body": {"truck_id": tid, "path": best}})
+    if not commands:
         return {"commands": [], "done": True}
-    return {"commands": [
-        {"path": "/dispatch", "body": {"truck_id": "T1", "target_node_id": best[-1]}},
-        {"path": "/route", "body": {"truck_id": "T1", "path": best}},
-    ]}
+    return {"commands": commands}
 
 
 def test_bin_waste_event_changes_world_and_emits_raw_event(client):
@@ -212,7 +240,7 @@ def test_plan_combines_many_scenarios_and_custom_events(client):
     finished = client.post(f"/runs/{run['run_id']}/finish").json()
     assert finished["scenario_actions_executed"] == 7
     assert finished["bins_collected"] == 0
-    assert finished["total_bins"] == 16
+    assert finished["total_bins"] == TOTAL_BINS
     assert finished["stop_reason"] == "manual_stop"
     assert set(finished).isdisjoint(FORBIDDEN_KEYS)
 
@@ -325,7 +353,7 @@ def test_background_auto_run_stops_when_all_bins_are_taken(client, serve):
         "system_name": "Collector",
         "decision_url": server.url,
         "scenario_names": ["normal_monday"],
-        "max_rounds": 300,
+        "max_rounds": 800,
         "round_delay_ms": 0,
     })
     assert start.status_code == 200
@@ -336,9 +364,9 @@ def test_background_auto_run_stops_when_all_bins_are_taken(client, serve):
     done = _wait_finished(client, run["run_id"])
     assert done["status"] == "finished"
     assert done["stop_reason"] == "all_bins_collected"
-    assert done["bins_collected"] == 16
-    assert done["total_bins"] == 16
-    assert done["successful_collections"] >= 16
+    assert done["bins_collected"] == TOTAL_BINS
+    assert done["total_bins"] == TOTAL_BINS
+    assert done["successful_collections"] >= TOTAL_BINS
     assert done["commands_accepted"] > 0
     assert done["wall_seconds"] >= 0
     assert set(done).isdisjoint(FORBIDDEN_KEYS)
@@ -354,7 +382,7 @@ def test_background_auto_run_stops_on_done_and_on_manual_stop(client, serve):
     finished = _wait_finished(client, run["run_id"])
     assert finished["stop_reason"] == "decision_app_done"
     assert finished["bins_collected"] == 0
-    assert finished["total_bins"] == 16
+    assert finished["total_bins"] == TOTAL_BINS
 
     def slow_moves(facts):
         time.sleep(0.05)
@@ -389,31 +417,54 @@ def test_background_auto_run_stops_on_done_and_on_manual_stop(client, serve):
     assert client.post(f"/runs/{run['run_id']}/finish").status_code == 409
 
 
-def _walk_t1_and_collect_all(client):
-    cities_roads = client.get("/city/state").json()["roads"]
+def _collect_all_with_fleet(client):
+    """Collect every bin with the fleet using ordinary public API calls."""
     while True:
         bins = client.get("/bins").json()
         collected = {
             e["raw_data"].get("bin_id") for e in client.get("/events").json()
             if e["event_type"] == "COLLECT_COMPLETED"
         }
-        remaining = [b for b in bins if b["bin_id"] not in collected]
+        remaining = {b["bin_id"] for b in bins if b["bin_id"] not in collected}
         if not remaining:
             return
-        truck = next(t for t in client.get("/trucks").json() if t["truck_id"] == "T1")
-        here = truck["current_location"]["node_id"]
-        at_node = [b for b in remaining if b["location"]["node_id"] == here]
-        if not at_node:
-            target_nodes = sorted({b["location"]["node_id"] for b in remaining})
-            paths = [(p, n) for n in target_nodes if (p := _shortest_path(cities_roads, here, n)) is not None]
+        trucks = client.get("/trucks").json()
+        roads = client.get("/city/state").json()["roads"]
+        assignment = _assign_bins_to_trucks(trucks, bins)
+        progressed = False
+        for truck in trucks:
+            tid = truck["truck_id"]
+            assigned = [b for b in assignment[tid] if b["bin_id"] in remaining]
+            if not assigned:
+                continue
+            truck = next(t for t in client.get("/trucks").json() if t["truck_id"] == tid)
+            here = truck["current_location"]["node_id"]
+            at_node = [b for b in assigned if b["location"]["node_id"] == here]
+            if at_node:
+                for bin_ in at_node:
+                    resp = client.post("/collect", json={"truck_id": tid, "bin_id": bin_["bin_id"]})
+                    assert resp.status_code == 200, resp.text
+                    remaining.discard(bin_["bin_id"])
+                progressed = True
+                continue
+            if truck["status"] != "AVAILABLE":
+                continue
+            target_nodes = sorted({b["location"]["node_id"] for b in assigned})
+            paths = [(p, n) for n in target_nodes if (p := _shortest_path(roads, here, n)) is not None]
+            if not paths:
+                continue
             path = min(paths, key=lambda item: len(item[0]))[0]
-            assert client.post("/dispatch", json={"truck_id": "T1", "target_node_id": path[-1]}).status_code == 200
-            assert client.post("/route", json={"truck_id": "T1", "path": path}).status_code == 200
+            assert client.post("/dispatch", json={"truck_id": tid, "target_node_id": path[-1]}).status_code == 200
+            assert client.post("/route", json={"truck_id": tid, "path": path}).status_code == 200
             for _ in path[1:]:
-                assert client.post("/move", json={"truck_id": "T1"}).status_code == 200
-            continue
-        for bin_ in at_node:
-            assert client.post("/collect", json={"truck_id": "T1", "bin_id": bin_["bin_id"]}).status_code == 200
+                assert client.post("/move", json={"truck_id": tid}).status_code == 200
+            for bin_ in [b for b in assigned if b["location"]["node_id"] == path[-1]]:
+                resp = client.post("/collect", json={"truck_id": tid, "bin_id": bin_["bin_id"]})
+                assert resp.status_code == 200, resp.text
+                remaining.discard(bin_["bin_id"])
+            progressed = True
+        if not progressed:
+            raise AssertionError("no progress while collecting all bins")
 
 
 def test_add_scenario_and_event_while_a_test_runs(client):
@@ -476,14 +527,14 @@ def test_manual_run_auto_stops_when_all_bins_are_taken(client):
     run = client.post("/runs/start", json={"system_name": "Manual Team"}).json()
     assert run["status"] == "running"
 
-    _walk_t1_and_collect_all(client)
+    _collect_all_with_fleet(client)
 
     done = client.get(f"/runs/{run['run_id']}").json()
     assert done["status"] == "finished"
     assert done["stop_reason"] == "all_bins_collected"
-    assert done["bins_collected"] == 16
-    assert done["total_bins"] == 16
-    assert done["successful_collections"] == 16
+    assert done["bins_collected"] == TOTAL_BINS
+    assert done["total_bins"] == TOTAL_BINS
+    assert done["successful_collections"] == TOTAL_BINS
     assert done["collected_weight_kg"] > 0
     assert set(done).isdisjoint(FORBIDDEN_KEYS)
     assert client.get("/runs").json()["active_run"] is None

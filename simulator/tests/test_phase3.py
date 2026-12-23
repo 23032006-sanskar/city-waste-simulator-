@@ -337,12 +337,14 @@ def test_phase1_and_phase2_endpoints_unaffected_by_phase3_wiring():
     health = client.get("/health")
     assert health.status_code == 200
 
+    area = settings.load_area_config()
+    bt = settings.load_bins_trucks_config()
     city_state = client.get("/city/state").json()
-    assert len(city_state["nodes"]) == 12
-    assert len(city_state["roads"]) == 14
+    assert len(city_state["nodes"]) == len(area["nodes"])
+    assert len(city_state["roads"]) == len(area["roads"])
 
     bins = client.get("/bins").json()
-    assert len(bins) == 16
+    assert len(bins) == len(bt["bins"])
 
     trucks = client.get("/trucks").json()
-    assert len(trucks) == 3
+    assert len(trucks) == len(bt["trucks"])

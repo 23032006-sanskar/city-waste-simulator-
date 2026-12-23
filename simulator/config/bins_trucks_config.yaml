@@ -1,296 +1,1395 @@
-# Phase 2 seed data: bins and trucks.
-#
-# This is a SIBLING config file to area_config.yaml -- area_config.yaml is
-# frozen (Phase 1) and is not modified by Phase 2.
-#
-# All bin/truck node references below must correspond to node_ids that
-# already exist in the Phase 1 CityGraph (N1-N12). Validation of this is
-# performed in code (CityGraph is the single source of truth for which
-# nodes exist), not just assumed here.
-#
-# This file contains PUBLIC/WORLD-STATE seed data only (bin/truck metadata
-# as it would realistically be known without any sensor/observation
-# engine). Hidden ground-truth values (actual_fill_pct, etc.) are NOT
-# stored here -- see ground_truth_seed.yaml-equivalent section below,
-# which is loaded only by the isolated ground_truth package, never by any
-# API router.
+# City-wide Bhubaneswar bins, trucks and hidden ground truth.
+# Regenerate with scripts/build_bhubaneswar_world.py.
+# Public sections (bins/trucks) and the hidden ground_truth section are
+# read by separate loaders; no API router reads ground_truth.
 
 bins:
-  - bin_id: B1
-    node_id: N2
-    capacity_kg: 300
-    location_type: SCHOOL
-    iot_available: true
-    sensor_id: SNS-B1
-    last_observation_time: null
-
-  - bin_id: B2
-    node_id: N3
-    capacity_kg: 660
-    location_type: MARKET
-    iot_available: true
-    sensor_id: SNS-B2
-    last_observation_time: null
-
-  - bin_id: B3
-    node_id: N3
-    capacity_kg: 660
-    location_type: MARKET
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B4
-    node_id: N4
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B5
-    node_id: N4
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B6
-    node_id: N5
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B7
-    node_id: N5
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: true
-    sensor_id: SNS-B7
-    last_observation_time: null
-
-  - bin_id: B8
-    node_id: N6
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B9
-    node_id: N6
-    capacity_kg: 240
-    location_type: RESIDENTIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B10
-    node_id: N7
-    capacity_kg: 500
-    location_type: HOSPITAL
-    iot_available: true
-    sensor_id: SNS-B10
-    last_observation_time: null
-
-  - bin_id: B11
-    node_id: N7
-    capacity_kg: 500
-    location_type: HOSPITAL
-    iot_available: true
-    sensor_id: SNS-B11
-    last_observation_time: null
-
-  - bin_id: B12
-    node_id: N8
-    capacity_kg: 400
-    location_type: COMMERCIAL
-    iot_available: true
-    sensor_id: SNS-B12
-    last_observation_time: null
-
-  - bin_id: B13
-    node_id: N8
-    capacity_kg: 400
-    location_type: COMMERCIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B14
-    node_id: N9
-    capacity_kg: 400
-    location_type: COMMERCIAL
-    iot_available: true
-    sensor_id: SNS-B14
-    last_observation_time: null
-
-  - bin_id: B15
-    node_id: N9
-    capacity_kg: 400
-    location_type: COMMERCIAL
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
-  - bin_id: B16
-    node_id: N12
-    capacity_kg: 120
-    location_type: PUBLIC_AREA
-    iot_available: false
-    sensor_id: null
-    last_observation_time: null
-
+- bin_id: B1
+  node_id: N2
+  capacity_kg: 300
+  location_type: SCHOOL
+  iot_available: true
+  sensor_id: SNS-B1
+  last_observation_time: null
+- bin_id: B2
+  node_id: N3
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: true
+  sensor_id: SNS-B2
+  last_observation_time: null
+- bin_id: B3
+  node_id: N3
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B4
+  node_id: N4
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B5
+  node_id: N4
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B6
+  node_id: N5
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B7
+  node_id: N5
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B7
+  last_observation_time: null
+- bin_id: B8
+  node_id: N6
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B9
+  node_id: N6
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B10
+  node_id: N7
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: true
+  sensor_id: SNS-B10
+  last_observation_time: null
+- bin_id: B11
+  node_id: N7
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: true
+  sensor_id: SNS-B11
+  last_observation_time: null
+- bin_id: B12
+  node_id: N8
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: true
+  sensor_id: SNS-B12
+  last_observation_time: null
+- bin_id: B13
+  node_id: N8
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B14
+  node_id: N9
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: true
+  sensor_id: SNS-B14
+  last_observation_time: null
+- bin_id: B15
+  node_id: N9
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B16
+  node_id: N12
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B17
+  node_id: N13
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B17
+  last_observation_time: null
+- bin_id: B18
+  node_id: N14
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B19
+  node_id: N15
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B20
+  node_id: N16
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B20
+  last_observation_time: null
+- bin_id: B21
+  node_id: N16
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B22
+  node_id: N17
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B23
+  node_id: N17
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B23
+  last_observation_time: null
+- bin_id: B24
+  node_id: N18
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B25
+  node_id: N19
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B26
+  node_id: N20
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: true
+  sensor_id: SNS-B26
+  last_observation_time: null
+- bin_id: B27
+  node_id: N20
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B28
+  node_id: N21
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B29
+  node_id: N21
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B29
+  last_observation_time: null
+- bin_id: B30
+  node_id: N22
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B31
+  node_id: N22
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B32
+  node_id: N23
+  capacity_kg: 300
+  location_type: SCHOOL
+  iot_available: true
+  sensor_id: SNS-B32
+  last_observation_time: null
+- bin_id: B33
+  node_id: N24
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B34
+  node_id: N24
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B35
+  node_id: N25
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: true
+  sensor_id: SNS-B35
+  last_observation_time: null
+- bin_id: B36
+  node_id: N25
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B37
+  node_id: N26
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B38
+  node_id: N27
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B38
+  last_observation_time: null
+- bin_id: B39
+  node_id: N28
+  capacity_kg: 300
+  location_type: SCHOOL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B40
+  node_id: N29
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B41
+  node_id: N29
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: true
+  sensor_id: SNS-B41
+  last_observation_time: null
+- bin_id: B42
+  node_id: N30
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B43
+  node_id: N30
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B44
+  node_id: N31
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B44
+  last_observation_time: null
+- bin_id: B45
+  node_id: N32
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B46
+  node_id: N32
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B47
+  node_id: N33
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B47
+  last_observation_time: null
+- bin_id: B48
+  node_id: N34
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B49
+  node_id: N35
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B50
+  node_id: N36
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B50
+  last_observation_time: null
+- bin_id: B51
+  node_id: N37
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B52
+  node_id: N38
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B53
+  node_id: N38
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: true
+  sensor_id: SNS-B53
+  last_observation_time: null
+- bin_id: B54
+  node_id: N39
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B55
+  node_id: N39
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B56
+  node_id: N40
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: true
+  sensor_id: SNS-B56
+  last_observation_time: null
+- bin_id: B57
+  node_id: N41
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B58
+  node_id: N41
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B59
+  node_id: N42
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B59
+  last_observation_time: null
+- bin_id: B60
+  node_id: N43
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B61
+  node_id: N44
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B62
+  node_id: N44
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B62
+  last_observation_time: null
+- bin_id: B63
+  node_id: N45
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B64
+  node_id: N45
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B65
+  node_id: N46
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B65
+  last_observation_time: null
+- bin_id: B66
+  node_id: N46
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B67
+  node_id: N47
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B68
+  node_id: N48
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B68
+  last_observation_time: null
+- bin_id: B69
+  node_id: N49
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B70
+  node_id: N50
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B71
+  node_id: N51
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B71
+  last_observation_time: null
+- bin_id: B72
+  node_id: N51
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B73
+  node_id: N52
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B74
+  node_id: N52
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B74
+  last_observation_time: null
+- bin_id: B75
+  node_id: N53
+  capacity_kg: 120
+  location_type: PUBLIC_AREA
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B76
+  node_id: N54
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B77
+  node_id: N55
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B77
+  last_observation_time: null
+- bin_id: B78
+  node_id: N55
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B79
+  node_id: N56
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B80
+  node_id: N56
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B80
+  last_observation_time: null
+- bin_id: B81
+  node_id: N57
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B82
+  node_id: N57
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B83
+  node_id: N58
+  capacity_kg: 300
+  location_type: INTERSECTION
+  iot_available: true
+  sensor_id: SNS-B83
+  last_observation_time: null
+- bin_id: B84
+  node_id: N59
+  capacity_kg: 300
+  location_type: SCHOOL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B85
+  node_id: N60
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B86
+  node_id: N60
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B86
+  last_observation_time: null
+- bin_id: B87
+  node_id: N61
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B88
+  node_id: N61
+  capacity_kg: 500
+  location_type: HOSPITAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B89
+  node_id: N62
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: true
+  sensor_id: SNS-B89
+  last_observation_time: null
+- bin_id: B90
+  node_id: N62
+  capacity_kg: 660
+  location_type: MARKET
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B91
+  node_id: N63
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B92
+  node_id: N63
+  capacity_kg: 400
+  location_type: COMMERCIAL
+  iot_available: true
+  sensor_id: SNS-B92
+  last_observation_time: null
+- bin_id: B93
+  node_id: N64
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B94
+  node_id: N64
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B95
+  node_id: N65
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B95
+  last_observation_time: null
+- bin_id: B96
+  node_id: N65
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B97
+  node_id: N66
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: false
+  sensor_id: null
+  last_observation_time: null
+- bin_id: B98
+  node_id: N66
+  capacity_kg: 240
+  location_type: RESIDENTIAL
+  iot_available: true
+  sensor_id: SNS-B98
+  last_observation_time: null
 trucks:
-  - truck_id: T1
-    capacity_kg: 5000
-    current_load_kg: 0
-    current_node_id: N10
-    vehicle_type: COMPACTOR
-    status: AVAILABLE
-    speed_kmph: 25
-
-  - truck_id: T2
-    capacity_kg: 1500
-    current_load_kg: 0
-    current_node_id: N10
-    vehicle_type: MINI_TRUCK
-    status: AVAILABLE
-    speed_kmph: 35
-
-  - truck_id: T3
-    capacity_kg: 3000
-    current_load_kg: 0
-    current_node_id: N10
-    vehicle_type: TIPPER
-    status: AVAILABLE
-    speed_kmph: 30
-
-# ---------------------------------------------------------------------------
-# GROUND TRUTH SEED SECTION
-# ---------------------------------------------------------------------------
-# HIDDEN. This section is loaded ONLY by ground_truth/ground_truth_store.py.
-# No API router, schema, or app.state attribute exposed to HTTP responses
-# may read this section. It exists in the same physical file as the public
-# bin/truck data purely for seed-authoring convenience (one file to keep in
-# sync per bin), NOT because the two are treated the same by the code --
-# the loader functions that read "bins"/"trucks" above and the loader
-# function that reads "ground_truth" below are entirely separate code
-# paths (see config/settings.py: load_bins_trucks_config() vs. the
-# ground_truth package's own reader).
+- truck_id: T1
+  capacity_kg: 5000
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 25
+- truck_id: T2
+  capacity_kg: 1500
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: MINI_TRUCK
+  status: AVAILABLE
+  speed_kmph: 35
+- truck_id: T3
+  capacity_kg: 3000
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: TIPPER
+  status: AVAILABLE
+  speed_kmph: 30
+- truck_id: T4
+  capacity_kg: 4000
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 25
+- truck_id: T5
+  capacity_kg: 4500
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 25
+- truck_id: T6
+  capacity_kg: 1600
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: MINI_TRUCK
+  status: AVAILABLE
+  speed_kmph: 35
+- truck_id: T7
+  capacity_kg: 1400
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: MINI_TRUCK
+  status: AVAILABLE
+  speed_kmph: 36
+- truck_id: T8
+  capacity_kg: 3200
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: TIPPER
+  status: AVAILABLE
+  speed_kmph: 30
+- truck_id: T9
+  capacity_kg: 2800
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: TIPPER
+  status: AVAILABLE
+  speed_kmph: 32
+- truck_id: T10
+  capacity_kg: 5000
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 24
+- truck_id: T11
+  capacity_kg: 1800
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: MINI_TRUCK
+  status: AVAILABLE
+  speed_kmph: 35
+- truck_id: T12
+  capacity_kg: 4200
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 26
+- truck_id: T13
+  capacity_kg: 3000
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: TIPPER
+  status: AVAILABLE
+  speed_kmph: 30
+- truck_id: T14
+  capacity_kg: 1500
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: MINI_TRUCK
+  status: AVAILABLE
+  speed_kmph: 36
+- truck_id: T15
+  capacity_kg: 4800
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: COMPACTOR
+  status: AVAILABLE
+  speed_kmph: 25
+- truck_id: T16
+  capacity_kg: 2600
+  current_load_kg: 0
+  current_node_id: N10
+  vehicle_type: TIPPER
+  status: AVAILABLE
+  speed_kmph: 30
 ground_truth:
   bins:
-    - bin_id: B1
-      actual_fill_pct: 22
-      actual_fill_kg: 66
-      actual_fill_rate_pct_per_min: 0.03
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B2
-      actual_fill_pct: 48
-      actual_fill_kg: 317
-      actual_fill_rate_pct_per_min: 0.14
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B3
-      actual_fill_pct: 41
-      actual_fill_kg: 271
-      actual_fill_rate_pct_per_min: 0.13
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B4
-      actual_fill_pct: 30
-      actual_fill_kg: 72
-      actual_fill_rate_pct_per_min: 0.06
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B5
-      actual_fill_pct: 25
-      actual_fill_kg: 60
-      actual_fill_rate_pct_per_min: 0.05
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B6
-      actual_fill_pct: 35
-      actual_fill_kg: 84
-      actual_fill_rate_pct_per_min: 0.06
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B7
-      actual_fill_pct: 28
-      actual_fill_kg: 67
-      actual_fill_rate_pct_per_min: 0.05
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B8
-      actual_fill_pct: 33
-      actual_fill_kg: 79
-      actual_fill_rate_pct_per_min: 0.06
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B9
-      actual_fill_pct: 20
-      actual_fill_kg: 48
-      actual_fill_rate_pct_per_min: 0.05
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B10
-      actual_fill_pct: 44
-      actual_fill_kg: 220
-      actual_fill_rate_pct_per_min: 0.09
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B11
-      actual_fill_pct: 37
-      actual_fill_kg: 185
-      actual_fill_rate_pct_per_min: 0.08
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B12
-      actual_fill_pct: 52
-      actual_fill_kg: 208
-      actual_fill_rate_pct_per_min: 0.12
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B13
-      actual_fill_pct: 46
-      actual_fill_kg: 184
-      actual_fill_rate_pct_per_min: 0.11
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B14
-      actual_fill_pct: 39
-      actual_fill_kg: 156
-      actual_fill_rate_pct_per_min: 0.10
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B15
-      actual_fill_pct: 44
-      actual_fill_kg: 176
-      actual_fill_rate_pct_per_min: 0.11
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
-
-    - bin_id: B16
-      actual_fill_pct: 18
-      actual_fill_kg: 22
-      actual_fill_rate_pct_per_min: 0.02
-      actual_sensor_condition: NORMAL
-      actual_last_collected_time: "2026-08-16T18:30:00"
+  - bin_id: B1
+    actual_fill_pct: 22
+    actual_fill_kg: 66
+    actual_fill_rate_pct_per_min: 0.03
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B2
+    actual_fill_pct: 48
+    actual_fill_kg: 317
+    actual_fill_rate_pct_per_min: 0.14
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B3
+    actual_fill_pct: 41
+    actual_fill_kg: 271
+    actual_fill_rate_pct_per_min: 0.13
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B4
+    actual_fill_pct: 30
+    actual_fill_kg: 72
+    actual_fill_rate_pct_per_min: 0.06
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B5
+    actual_fill_pct: 25
+    actual_fill_kg: 60
+    actual_fill_rate_pct_per_min: 0.05
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B6
+    actual_fill_pct: 35
+    actual_fill_kg: 84
+    actual_fill_rate_pct_per_min: 0.06
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B7
+    actual_fill_pct: 28
+    actual_fill_kg: 67
+    actual_fill_rate_pct_per_min: 0.05
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B8
+    actual_fill_pct: 33
+    actual_fill_kg: 79
+    actual_fill_rate_pct_per_min: 0.06
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B9
+    actual_fill_pct: 20
+    actual_fill_kg: 48
+    actual_fill_rate_pct_per_min: 0.05
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B10
+    actual_fill_pct: 44
+    actual_fill_kg: 220
+    actual_fill_rate_pct_per_min: 0.09
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B11
+    actual_fill_pct: 37
+    actual_fill_kg: 185
+    actual_fill_rate_pct_per_min: 0.08
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B12
+    actual_fill_pct: 52
+    actual_fill_kg: 208
+    actual_fill_rate_pct_per_min: 0.12
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B13
+    actual_fill_pct: 46
+    actual_fill_kg: 184
+    actual_fill_rate_pct_per_min: 0.11
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B14
+    actual_fill_pct: 39
+    actual_fill_kg: 156
+    actual_fill_rate_pct_per_min: 0.1
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B15
+    actual_fill_pct: 44
+    actual_fill_kg: 176
+    actual_fill_rate_pct_per_min: 0.11
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B16
+    actual_fill_pct: 18
+    actual_fill_kg: 22
+    actual_fill_rate_pct_per_min: 0.02
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B17
+    actual_fill_pct: 13.2
+    actual_fill_kg: 39.6
+    actual_fill_rate_pct_per_min: 0.0275
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B18
+    actual_fill_pct: 12.0
+    actual_fill_kg: 36.0
+    actual_fill_rate_pct_per_min: 0.0246
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B19
+    actual_fill_pct: 14.7
+    actual_fill_kg: 17.64
+    actual_fill_rate_pct_per_min: 0.0193
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B20
+    actual_fill_pct: 11.2
+    actual_fill_kg: 26.88
+    actual_fill_rate_pct_per_min: 0.0532
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B21
+    actual_fill_pct: 11.5
+    actual_fill_kg: 27.6
+    actual_fill_rate_pct_per_min: 0.0579
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B22
+    actual_fill_pct: 12.0
+    actual_fill_kg: 28.8
+    actual_fill_rate_pct_per_min: 0.0417
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B23
+    actual_fill_pct: 6.3
+    actual_fill_kg: 15.12
+    actual_fill_rate_pct_per_min: 0.0587
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B24
+    actual_fill_pct: 11.5
+    actual_fill_kg: 34.5
+    actual_fill_rate_pct_per_min: 0.0286
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B25
+    actual_fill_pct: 6.6
+    actual_fill_kg: 19.8
+    actual_fill_rate_pct_per_min: 0.0312
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B26
+    actual_fill_pct: 13.4
+    actual_fill_kg: 53.6
+    actual_fill_rate_pct_per_min: 0.0906
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B27
+    actual_fill_pct: 9.9
+    actual_fill_kg: 39.6
+    actual_fill_rate_pct_per_min: 0.0956
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B28
+    actual_fill_pct: 11.7
+    actual_fill_kg: 28.08
+    actual_fill_rate_pct_per_min: 0.0538
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B29
+    actual_fill_pct: 14.0
+    actual_fill_kg: 33.6
+    actual_fill_rate_pct_per_min: 0.046
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B30
+    actual_fill_pct: 14.9
+    actual_fill_kg: 35.76
+    actual_fill_rate_pct_per_min: 0.0484
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B31
+    actual_fill_pct: 8.2
+    actual_fill_kg: 19.68
+    actual_fill_rate_pct_per_min: 0.0597
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B32
+    actual_fill_pct: 12.9
+    actual_fill_kg: 38.7
+    actual_fill_rate_pct_per_min: 0.0327
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B33
+    actual_fill_pct: 5.2
+    actual_fill_kg: 26.0
+    actual_fill_rate_pct_per_min: 0.0908
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B34
+    actual_fill_pct: 8.0
+    actual_fill_kg: 40.0
+    actual_fill_rate_pct_per_min: 0.0641
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B35
+    actual_fill_pct: 14.3
+    actual_fill_kg: 71.5
+    actual_fill_rate_pct_per_min: 0.0809
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B36
+    actual_fill_pct: 5.3
+    actual_fill_kg: 26.5
+    actual_fill_rate_pct_per_min: 0.0886
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B37
+    actual_fill_pct: 6.5
+    actual_fill_kg: 19.5
+    actual_fill_rate_pct_per_min: 0.0329
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B38
+    actual_fill_pct: 13.8
+    actual_fill_kg: 41.4
+    actual_fill_rate_pct_per_min: 0.0273
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B39
+    actual_fill_pct: 9.5
+    actual_fill_kg: 28.5
+    actual_fill_rate_pct_per_min: 0.0354
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B40
+    actual_fill_pct: 10.8
+    actual_fill_kg: 71.28
+    actual_fill_rate_pct_per_min: 0.1536
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B41
+    actual_fill_pct: 5.0
+    actual_fill_kg: 33.0
+    actual_fill_rate_pct_per_min: 0.1139
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B42
+    actual_fill_pct: 5.9
+    actual_fill_kg: 14.16
+    actual_fill_rate_pct_per_min: 0.0524
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B43
+    actual_fill_pct: 8.7
+    actual_fill_kg: 20.88
+    actual_fill_rate_pct_per_min: 0.0459
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B44
+    actual_fill_pct: 12.8
+    actual_fill_kg: 38.4
+    actual_fill_rate_pct_per_min: 0.0349
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B45
+    actual_fill_pct: 7.9
+    actual_fill_kg: 18.96
+    actual_fill_rate_pct_per_min: 0.0594
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B46
+    actual_fill_pct: 13.5
+    actual_fill_kg: 32.4
+    actual_fill_rate_pct_per_min: 0.058
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B47
+    actual_fill_pct: 13.2
+    actual_fill_kg: 39.6
+    actual_fill_rate_pct_per_min: 0.0323
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B48
+    actual_fill_pct: 7.8
+    actual_fill_kg: 23.4
+    actual_fill_rate_pct_per_min: 0.0266
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B49
+    actual_fill_pct: 10.9
+    actual_fill_kg: 32.7
+    actual_fill_rate_pct_per_min: 0.0318
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B50
+    actual_fill_pct: 14.3
+    actual_fill_kg: 42.9
+    actual_fill_rate_pct_per_min: 0.0279
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B51
+    actual_fill_pct: 6.8
+    actual_fill_kg: 8.16
+    actual_fill_rate_pct_per_min: 0.0208
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B52
+    actual_fill_pct: 10.5
+    actual_fill_kg: 42.0
+    actual_fill_rate_pct_per_min: 0.0887
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B53
+    actual_fill_pct: 12.8
+    actual_fill_kg: 51.2
+    actual_fill_rate_pct_per_min: 0.0979
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B54
+    actual_fill_pct: 5.4
+    actual_fill_kg: 12.96
+    actual_fill_rate_pct_per_min: 0.0409
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B55
+    actual_fill_pct: 9.7
+    actual_fill_kg: 23.28
+    actual_fill_rate_pct_per_min: 0.0447
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B56
+    actual_fill_pct: 12.3
+    actual_fill_kg: 14.76
+    actual_fill_rate_pct_per_min: 0.0192
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B57
+    actual_fill_pct: 12.9
+    actual_fill_kg: 30.96
+    actual_fill_rate_pct_per_min: 0.0573
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B58
+    actual_fill_pct: 7.8
+    actual_fill_kg: 18.72
+    actual_fill_rate_pct_per_min: 0.0451
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B59
+    actual_fill_pct: 11.5
+    actual_fill_kg: 34.5
+    actual_fill_rate_pct_per_min: 0.032
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B60
+    actual_fill_pct: 5.8
+    actual_fill_kg: 6.96
+    actual_fill_rate_pct_per_min: 0.0225
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B61
+    actual_fill_pct: 13.4
+    actual_fill_kg: 32.16
+    actual_fill_rate_pct_per_min: 0.0514
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B62
+    actual_fill_pct: 7.6
+    actual_fill_kg: 18.24
+    actual_fill_rate_pct_per_min: 0.0535
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B63
+    actual_fill_pct: 11.9
+    actual_fill_kg: 28.56
+    actual_fill_rate_pct_per_min: 0.0475
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B64
+    actual_fill_pct: 12.7
+    actual_fill_kg: 30.48
+    actual_fill_rate_pct_per_min: 0.0467
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B65
+    actual_fill_pct: 14.7
+    actual_fill_kg: 35.28
+    actual_fill_rate_pct_per_min: 0.0508
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B66
+    actual_fill_pct: 13.1
+    actual_fill_kg: 31.44
+    actual_fill_rate_pct_per_min: 0.0519
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B67
+    actual_fill_pct: 6.0
+    actual_fill_kg: 18.0
+    actual_fill_rate_pct_per_min: 0.0311
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B68
+    actual_fill_pct: 11.5
+    actual_fill_kg: 34.5
+    actual_fill_rate_pct_per_min: 0.0303
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B69
+    actual_fill_pct: 11.6
+    actual_fill_kg: 34.8
+    actual_fill_rate_pct_per_min: 0.0322
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B70
+    actual_fill_pct: 6.2
+    actual_fill_kg: 18.6
+    actual_fill_rate_pct_per_min: 0.0291
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B71
+    actual_fill_pct: 9.1
+    actual_fill_kg: 21.84
+    actual_fill_rate_pct_per_min: 0.0458
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B72
+    actual_fill_pct: 9.0
+    actual_fill_kg: 21.6
+    actual_fill_rate_pct_per_min: 0.049
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B73
+    actual_fill_pct: 6.1
+    actual_fill_kg: 14.64
+    actual_fill_rate_pct_per_min: 0.0459
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B74
+    actual_fill_pct: 13.6
+    actual_fill_kg: 32.64
+    actual_fill_rate_pct_per_min: 0.0429
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B75
+    actual_fill_pct: 11.5
+    actual_fill_kg: 13.8
+    actual_fill_rate_pct_per_min: 0.0217
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B76
+    actual_fill_pct: 13.5
+    actual_fill_kg: 40.5
+    actual_fill_rate_pct_per_min: 0.0281
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B77
+    actual_fill_pct: 9.3
+    actual_fill_kg: 22.32
+    actual_fill_rate_pct_per_min: 0.0588
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B78
+    actual_fill_pct: 5.8
+    actual_fill_kg: 13.92
+    actual_fill_rate_pct_per_min: 0.041
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B79
+    actual_fill_pct: 6.2
+    actual_fill_kg: 14.88
+    actual_fill_rate_pct_per_min: 0.0552
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B80
+    actual_fill_pct: 6.1
+    actual_fill_kg: 14.64
+    actual_fill_rate_pct_per_min: 0.0515
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B81
+    actual_fill_pct: 7.5
+    actual_fill_kg: 18.0
+    actual_fill_rate_pct_per_min: 0.0409
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B82
+    actual_fill_pct: 14.7
+    actual_fill_kg: 35.28
+    actual_fill_rate_pct_per_min: 0.0552
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B83
+    actual_fill_pct: 8.4
+    actual_fill_kg: 25.2
+    actual_fill_rate_pct_per_min: 0.0346
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B84
+    actual_fill_pct: 5.7
+    actual_fill_kg: 17.1
+    actual_fill_rate_pct_per_min: 0.0267
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B85
+    actual_fill_pct: 13.7
+    actual_fill_kg: 32.88
+    actual_fill_rate_pct_per_min: 0.0506
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B86
+    actual_fill_pct: 12.3
+    actual_fill_kg: 29.52
+    actual_fill_rate_pct_per_min: 0.0546
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B87
+    actual_fill_pct: 8.9
+    actual_fill_kg: 44.5
+    actual_fill_rate_pct_per_min: 0.0771
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B88
+    actual_fill_pct: 11.9
+    actual_fill_kg: 59.5
+    actual_fill_rate_pct_per_min: 0.0852
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B89
+    actual_fill_pct: 13.2
+    actual_fill_kg: 87.12
+    actual_fill_rate_pct_per_min: 0.1357
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B90
+    actual_fill_pct: 10.3
+    actual_fill_kg: 67.98
+    actual_fill_rate_pct_per_min: 0.149
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B91
+    actual_fill_pct: 14.1
+    actual_fill_kg: 56.4
+    actual_fill_rate_pct_per_min: 0.0979
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B92
+    actual_fill_pct: 14.4
+    actual_fill_kg: 57.6
+    actual_fill_rate_pct_per_min: 0.0982
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B93
+    actual_fill_pct: 6.7
+    actual_fill_kg: 16.08
+    actual_fill_rate_pct_per_min: 0.0572
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B94
+    actual_fill_pct: 13.3
+    actual_fill_kg: 31.92
+    actual_fill_rate_pct_per_min: 0.0501
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B95
+    actual_fill_pct: 12.0
+    actual_fill_kg: 28.8
+    actual_fill_rate_pct_per_min: 0.0447
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B96
+    actual_fill_pct: 12.0
+    actual_fill_kg: 28.8
+    actual_fill_rate_pct_per_min: 0.0566
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B97
+    actual_fill_pct: 8.6
+    actual_fill_kg: 20.64
+    actual_fill_rate_pct_per_min: 0.0479
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
+  - bin_id: B98
+    actual_fill_pct: 8.5
+    actual_fill_kg: 20.4
+    actual_fill_rate_pct_per_min: 0.0599
+    actual_sensor_condition: NORMAL
+    actual_last_collected_time: '2026-08-16T18:30:00'
