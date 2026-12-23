@@ -539,11 +539,11 @@
     <li><b>⚙ Advanced for testers</b>: raw event list, evaluation report, scenario builder, manual disturbance controls.</li>
   </ul>
   <h3>Map views and colours</h3>
-  <p>The map opens in <b>street view</b> (OpenStreetMap tiles, loaded from the internet). Use the <b>🗺 Schematic map / Street map</b> button at the top right of the map to switch. The <b>🗂 Layers ▾</b> button turns roads, trash cans, trucks, active routes and places on or off. Trash cans group into numbered circles when the map is zoomed out. Click any road or trash can to pick it for an event. The map needs internet for the street tiles; offline, the schematic map still works and the street button shows "Street map offline". Map data © OpenStreetMap contributors (shown at the bottom right).</p>
+  <p>The map opens in <b>street view</b> (OpenStreetMap tiles, loaded from the internet). Use the <b>🗺 Schematic map / Street map</b> button at the top right of the map to switch. The <b>🗂 Layers ▾</b> button turns roads, trash cans, trucks, active routes and places on or off. Trash cans group into numbered circles when the map is zoomed out. Click any road or trash can to pick it for an event. In the schematic map of the whole city, overlapping labels are hidden to keep it clear: hover a place, road or bin to see its details. The map needs internet for the street tiles; offline, the schematic map still works and the street button shows "Street map offline". Map data © OpenStreetMap contributors (shown at the bottom right).</p>
   <ul>
-    <li>Roads: green = light traffic, amber = busy, orange = heavy, red solid = jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow. Each road has a small ID badge (R1 to R142).</li>
-    <li>Bins: a ring shows the latest sensor reading, and the number inside the ring is the reading in %. Green = 40% or less, amber = 41 to 70%, red = more than 70% (it pulses), grey dashed = no reading or no sensor. The small text next to the ring is the bin ID (B1 to B98).</li>
-    <li>Trucks: a small pill shows a truck icon, the truck ID and status in plain words (for example "T1 working", "T3 broken"). Hover on the map gives full details.</li>
+    <li>Roads: green = light traffic, amber = busy, orange = heavy, red solid = jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow. Hover a road to see its ID (R1 to R142). The selected road shows its ID badge on the schematic map.</li>
+    <li>Bins: a ring shows the latest sensor reading, and the number inside the ring is the reading in %. Green = 40% or less, amber = 41 to 70%, red = more than 70% (it pulses), grey dashed = no reading or no sensor. The small text next to the ring is the bin ID (B1 to B98). Some bin IDs are hidden when labels would overlap; hover a ring to see its bin ID.</li>
+    <li>Trucks: a small pill shows a truck icon, the truck ID and status in plain words (for example "T1 working", "T3 broken"). On the schematic map, several trucks at one place share one badge with the count (for example "16 trucks working"); hover it to see each truck. Hover on the map gives full details.</li>
     <li>Names of places and roads have a dark outline, so they stay easy to read over the roads.</li>
   </ul>
 
@@ -1097,6 +1097,106 @@ function mapSVG(pre) {
     ? { bg0: "#f7fbff", bg1: "#e6eff8", bg2: "#d5e3f0", dot: "#7fa3c4", case: "#b9cbdc", hi: "#ffffff", sel: "#0d9488", badgeFill: "#ffffff", badgeStroke: "#b9cbdc", nodeFill: "#ffffff", nodeStroke: "#4f7698", nodeDot: "#1f6fa8", halo: "#0d9488", binFill: "#ffffff", binStroke: "#c3d3e2", truckFill: "#ffffff", green: "#16a34a", amber: "#d97706", red: "#dc2626", grey: "#7b8ea1", outline: "#ffffff" }
     : { bg0: "#1c3752", bg1: "#122a41", bg2: "#0c1624", dot: "#9cc4e4", case: "#07101b", hi: "#ffffff", sel: "#5eead4", badgeFill: "#0c1a29", badgeStroke: "#2b4761", nodeFill: "#1a3350", nodeStroke: "#86acd0", nodeDot: "#d8ecfc", halo: "#5eead4", binFill: "#091421", binStroke: "#22394f", truckFill: "#0d1b2b", green: "#22c55e", amber: "#f59e0b", red: "#ef4444", grey: "#64748b", outline: "#0c1624" };
   const id = (name) => `${pre}-${name}`;
+  const compact = city.nodes.length > 20 || city.roads.length > 20;
+  const placed = [];
+  const overlaps = (x0, y0, x1, y1) => placed.some((b) => x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0);
+  const reserve = (x0, y0, x1, y1) => placed.push({ x0, y0, x1, y1 });
+  const fitsMap = (x0, y0, x1, y1) => x0 >= 3 && x1 <= W - 3 && y0 >= 3 && y1 <= H - BOTTOM + 6;
+  const pos = {};
+  for (const n of city.nodes) pos[n.node_id] = px(n.lat, n.lng);
+  const readings = latestReadings();
+  const BIN_OFF = 28;
+  const binItems = [];
+  for (const [nid, list] of Object.entries(groupBy(bins, (b) => b.location.node_id))) {
+    const c = pos[nid];
+    if (!c) continue;
+    list.forEach((b, i) => {
+      const ang = (-90 + (360 / list.length) * i) * Math.PI / 180;
+      const x = c.x + Math.cos(ang) * BIN_OFF, y = c.y + Math.sin(ang) * BIN_OFF;
+      const obs = readings[b.bin_id];
+      const col = !obs ? P.grey
+        : obs.sensor_reading_pct <= 40 ? P.green
+        : obs.sensor_reading_pct <= 70 ? P.amber : P.red;
+      const pctText = obs ? `${obs.sensor_reading_pct}%` : "–";
+      const ix = c.x + Math.cos(ang) * (BIN_OFF + 16);
+      const iy = c.y + Math.sin(ang) * (BIN_OFF + 16) + 2.8;
+      binItems.push({ b, c, ang, x, y, obs, col, pctText, ix, iy });
+    });
+  }
+  const truckBadges = [];
+  const nodeLabels = [];
+  if (compact) {
+    // Fixed markers own their space first.
+    for (const n of city.nodes) {
+      const p = pos[n.node_id];
+      if (!p) continue;
+      reserve(p.x - 8, p.y - 8, p.x + 8, p.y + 8);
+    }
+    const nodeBoxCount = placed.length;
+    for (const item of binItems) reserve(item.x - 12, item.y - 12, item.x + 12, item.y + 12);
+    const ringBoxCount = placed.length;
+    // Several trucks at one place share one compact badge.
+    for (const [nid, list] of Object.entries(groupBy(trucks, (t) => t.current_location.node_id))) {
+      const n = node[nid], c = pos[nid];
+      if (!n || !c) continue;
+      const statuses = [...new Set(list.map((t) => t.status))];
+      const one = list.length === 1;
+      const label = one
+        ? truckWord(list[0].status)
+        : `${list.length} trucks${statuses.length === 1 ? " " + truckWord(statuses[0]) : ""}`;
+      const col = statuses.length === 1 ? (TRUCK_COL[statuses[0]] || "#94a3b8") : "#94a3b8";
+      const tip = one
+        ? `Truck ${list[0].truck_id} (${word(list[0].vehicle_type)}): ${label}. Load ${list[0].current_load_kg} of ${list[0].capacity_kg} kg. At ${n.name}.`
+        : `${list.length} trucks at ${n.name}: ${list.map((t) => `${t.truck_id} ${truckWord(t.status)}`).join("; ")}.`;
+      const w = 58 + label.length * 5.4;
+      const candidates = [
+        { x0: c.x - w / 2, y0: c.y + 12 },
+        { x0: c.x - w / 2, y0: c.y - 12 - 19 },
+        { x0: c.x + 12, y0: c.y - 9.5 },
+        { x0: c.x - 12 - w, y0: c.y - 9.5 },
+      ];
+      let x0 = null, y0 = null;
+      for (const cand of candidates) {
+        if (!fitsMap(cand.x0, cand.y0, cand.x0 + w, cand.y0 + 19)) continue;
+        if (overlaps(cand.x0 - 1, cand.y0 - 1, cand.x0 + w + 1, cand.y0 + 20)) continue;
+        x0 = cand.x0; y0 = cand.y0;
+        break;
+      }
+      if (x0 == null) {
+        x0 = Math.max(4, Math.min(c.x - w / 2, W - w - 4));
+        y0 = Math.max(4, Math.min(c.y + 12, H - BOTTOM - 19));
+      }
+      reserve(x0, y0, x0 + w, y0 + 19);
+      truckBadges.push({ nid, list, n, one, label, col, w, x0, y0, tip });
+    }
+    // Keep truck badges as obstacles for place labels; bin rings are not obstacles.
+    const badgeBoxes = placed.slice(ringBoxCount);
+    placed.length = nodeBoxCount;
+    placed.push(...badgeBoxes);
+    // Place names get the best free spot near their place; skip if none fits.
+    for (const n of city.nodes) {
+      const p = pos[n.node_id];
+      if (!p) continue;
+      const w = Math.max(22, n.name.length * 5.8 + 6), h = 13;
+      const candidates = [
+        { x0: p.x + 10, y0: p.y - h / 2, anchor: "start" },
+        { x0: p.x - 10 - w, y0: p.y - h / 2, anchor: "end" },
+        { x0: p.x - w / 2, y0: p.y - h - 11, anchor: "middle" },
+        { x0: p.x - w / 2, y0: p.y + 11, anchor: "middle" },
+      ];
+      for (const cand of candidates) {
+        const x1 = cand.x0 + w, y1 = cand.y0 + h;
+        if (!fitsMap(cand.x0, cand.y0, x1, y1)) continue;
+        if (overlaps(cand.x0 - 1.5, cand.y0 - 1.5, x1 + 1.5, y1 + 1.5)) continue;
+        reserve(cand.x0, cand.y0, x1, y1);
+        const tx = cand.anchor === "start" ? cand.x0 : cand.anchor === "end" ? x1 : p.x;
+        nodeLabels.push({ n, tx, ty: cand.y0 + 9.7, anchor: cand.anchor });
+        break;
+      }
+    }
+    // Bin ID labels are placed last and must avoid rings and visible text.
+    for (const item of binItems) reserve(item.x - 12, item.y - 12, item.x + 12, item.y + 12);
+  }
   let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="City map with roads, trash cans and trucks">`;
 
   s += `<defs>
@@ -1142,7 +1242,9 @@ function mapSVG(pre) {
         s += `<line ${line(a, b)} stroke="${wcol}" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>`;
       }
     }
-    s += `<g><rect x="${f(lx - 15)}" y="${f(ly - 8)}" width="30" height="16" rx="5" fill="${P.badgeFill}" stroke="${P.badgeStroke}" stroke-width="1"/><text class="roadid" x="${f(lx)}" y="${f(ly + 3.4)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${P.grey}">${esc(r.road_id)}</text></g>`;
+    if (!compact || selRoad === r.road_id) {
+      s += `<g><rect x="${f(lx - 15)}" y="${f(ly - 8)}" width="30" height="16" rx="5" fill="${P.badgeFill}" stroke="${P.badgeStroke}" stroke-width="1"/><text class="roadid" x="${f(lx)}" y="${f(ly + 3.4)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${P.grey}">${esc(r.road_id)}</text></g>`;
+    }
     if (r.road_status === "BLOCKED") {
       s += `<g transform="translate(${f(mx)},${f(my)})"><rect x="-10" y="-10" width="20" height="20" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">&#10005;</text></g>`;
     }
@@ -1150,45 +1252,34 @@ function mapSVG(pre) {
   }
 
   // bins: ring = latest raw sensor reading (never hidden truth)
-  const readings = latestReadings();
-  const BIN_OFF = 28;
-  for (const [nid, list] of Object.entries(groupBy(bins, (b) => b.location.node_id))) {
-    const n = node[nid];
-    if (!n) continue;
-    const c = px(n.lat, n.lng);
-    list.forEach((b, i) => {
-      const ang = (-90 + (360 / list.length) * i) * Math.PI / 180;
-      const x = c.x + Math.cos(ang) * BIN_OFF, y = c.y + Math.sin(ang) * BIN_OFF;
-      const obs = readings[b.bin_id];
-      const tip = obs
-        ? `Bin ${b.bin_id}: sensor reading ${obs.sensor_reading_pct}% (at ${time12(obs.timestamp)}).`
-        : b.iot_available ? `Bin ${b.bin_id}: no sensor reading yet.` : `Bin ${b.bin_id}: no sensor.`;
-      const col = !obs ? P.grey
-        : obs.sensor_reading_pct <= 40 ? P.green
-        : obs.sensor_reading_pct <= 70 ? P.amber : P.red;
-      s += `<g data-bin="${esc(b.bin_id)}"><title>${esc(tip)} Click to pick this bin for a plan event.</title>`;
-      s += `<circle cx="${f(x)}" cy="${f(y)}" r="15" fill="transparent"/>`;
-      if (selBin === b.bin_id) s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R + 6}" fill="none" stroke="${P.sel}" stroke-width="2.6"/>`;
-      if (obs && obs.sensor_reading_pct > 70) s += `<circle class="pulse" cx="${f(x)}" cy="${f(y)}" r="${BIN_R + 3}" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.7"/>`;
-      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="${P.binFill}" stroke="${P.binStroke}" stroke-width="1.2"/>`;
-      const pctText = obs ? `${obs.sensor_reading_pct}%` : "–";
-      if (obs) {
-        const pct = Math.min(Math.max(obs.sensor_reading_pct, 0), 100);
-        const dash = (BIN_CIRC * pct / 100).toFixed(1);
-        s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="3.2" stroke-dasharray="${dash} ${BIN_CIRC.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${f(x)} ${f(y)})"/>`;
-      } else {
-        s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="2 3"/>`;
-      }
-      s += `<text x="${f(x)}" y="${f(y + 2.6)}" text-anchor="middle" font-size="${pctText.length > 3 ? 6.4 : 7.8}" font-weight="800" fill="${obs ? col : "#8fa6b7"}">${esc(pctText)}</text>`;
-      const ix = c.x + Math.cos(ang) * (BIN_OFF + 16), iy = c.y + Math.sin(ang) * (BIN_OFF + 16) + 2.8;
+  for (const item of binItems) {
+    const { b, x, y, obs, col, pctText, ix, iy } = item;
+    const tip = obs
+      ? `Bin ${b.bin_id}: sensor reading ${obs.sensor_reading_pct}% (at ${time12(obs.timestamp)}).`
+      : b.iot_available ? `Bin ${b.bin_id}: no sensor reading yet.` : `Bin ${b.bin_id}: no sensor.`;
+    s += `<g data-bin="${esc(b.bin_id)}"><title>${esc(tip)} Click to pick this bin for a plan event.</title>`;
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="15" fill="transparent"/>`;
+    if (selBin === b.bin_id) s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R + 6}" fill="none" stroke="${P.sel}" stroke-width="2.6"/>`;
+    if (obs && obs.sensor_reading_pct > 70) s += `<circle class="pulse" cx="${f(x)}" cy="${f(y)}" r="${BIN_R + 3}" fill="none" stroke="#ef4444" stroke-width="1.6" opacity="0.7"/>`;
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="${P.binFill}" stroke="${P.binStroke}" stroke-width="1.2"/>`;
+    if (obs) {
+      const pct = Math.min(Math.max(obs.sensor_reading_pct, 0), 100);
+      const dash = (BIN_CIRC * pct / 100).toFixed(1);
+      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="3.2" stroke-dasharray="${dash} ${BIN_CIRC.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${f(x)} ${f(y)})"/>`;
+    } else {
+      s += `<circle cx="${f(x)}" cy="${f(y)}" r="${BIN_R}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="2 3"/>`;
+    }
+    s += `<text x="${f(x)}" y="${f(y + 2.6)}" text-anchor="middle" font-size="${pctText.length > 3 ? 6.4 : 7.8}" font-weight="800" fill="${obs ? col : "#8fa6b7"}">${esc(pctText)}</text>`;
+    if (!compact) {
       s += `<text class="binid" x="${f(ix)}" y="${f(iy)}" text-anchor="middle" font-size="8" font-weight="700" fill="${obs ? col : P.grey}" paint-order="stroke" stroke="${P.outline}" stroke-width="2.6">${esc(b.bin_id)}</text>`;
-      s += `</g>`;
-    });
+    }
+    s += `</g>`;
   }
 
   // nodes
   for (const n of city.nodes) {
-    const p = px(n.lat, n.lng);
+    const p = pos[n.node_id];
+    if (!p) continue;
     const onRight = p.x > W * 0.62;
     const lx = onRight ? p.x - 13 : p.x + 13;
     const anchor = onRight ? "end" : "start";
@@ -1196,34 +1287,68 @@ function mapSVG(pre) {
     s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="13" fill="${P.halo}" opacity="0.12"/>`;
     s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="7.5" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="2.2" filter="url(#${id("shadow")})"/>`;
     s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="2.6" fill="${P.nodeDot}"/></g>`;
-    s += `<text class="nname" x="${f(lx)}" y="${f(p.y + 4)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#d6e6f3" paint-order="stroke" stroke="${P.outline}" stroke-width="3.4" stroke-linejoin="round">${esc(n.name)}</text>`;
-    s += `<text class="nid" x="${f(lx)}" y="${f(p.y + 15.5)}" text-anchor="${anchor}" font-size="8.5" font-weight="600" fill="#8aa6bd" paint-order="stroke" stroke="${P.outline}" stroke-width="2.6">${esc(n.node_id)}</text>`;
+    if (!compact) {
+      s += `<text class="nname" x="${f(lx)}" y="${f(p.y + 4)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#d6e6f3" paint-order="stroke" stroke="${P.outline}" stroke-width="3.4" stroke-linejoin="round">${esc(n.name)}</text>`;
+      s += `<text class="nid" x="${f(lx)}" y="${f(p.y + 15.5)}" text-anchor="${anchor}" font-size="8.5" font-weight="600" fill="#8aa6bd" paint-order="stroke" stroke="${P.outline}" stroke-width="2.6">${esc(n.node_id)}</text>`;
+    }
+  }
+  if (compact) {
+    // Only the place names and bin IDs that fit keep their labels; tooltips keep the rest.
+    for (const lab of nodeLabels) {
+      s += `<text class="nname" x="${f(lab.tx)}" y="${f(lab.ty)}" text-anchor="${lab.anchor}" font-size="10.5" font-weight="700" fill="#d6e6f3" paint-order="stroke" stroke="${P.outline}" stroke-width="3.4" stroke-linejoin="round">${esc(lab.n.name)}</text>`;
+    }
+    for (const item of binItems) {
+      const w = item.b.bin_id.length * 5 + 3, h = 9;
+      const lx = item.c.x + Math.cos(item.ang) * (BIN_OFF + 22);
+      const ly = item.c.y + Math.sin(item.ang) * (BIN_OFF + 22) + 2.8;
+      const x0 = lx - w / 2, y0 = ly - 7;
+      const selected = selBin === item.b.bin_id;
+      if (selected || (fitsMap(x0, y0, x0 + w, y0 + h) && !overlaps(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1))) {
+        reserve(x0, y0, x0 + w, y0 + h);
+        s += `<text class="binid" x="${f(lx)}" y="${f(ly)}" text-anchor="middle" font-size="8" font-weight="700" fill="${item.obs ? item.col : P.grey}" paint-order="stroke" stroke="${P.outline}" stroke-width="2.6">${esc(item.b.bin_id)}</text>`;
+      }
+    }
   }
 
-  // trucks: pill shows truck icon, id and status in plain words
-  for (const [nid, list] of Object.entries(groupBy(trucks, (t) => t.current_location.node_id))) {
-    const n = node[nid];
-    if (!n) continue;
-    const c = px(n.lat, n.lng);
-    const cols = Math.min(Math.max(1, list.length), list.length > 4 ? 3 : 2);
-    const rows = Math.ceil(list.length / cols);
-    const gridH = rows * 20.5;
-    const startY = c.y + 28 + (c.y + 28 + gridH > H - 106 ? -(gridH + 36) : 0);
-    list.forEach((t, i) => {
-      const col = TRUCK_COL[t.status] || "#94a3b8";
-      const label = truckWord(t.status);
-      const tip = `Truck ${t.truck_id} (${word(t.vehicle_type)}): ${label}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. At ${n.name}.`;
-      const w = 58 + label.length * 5.4;
-      const gridCol = i % cols, gridRow = Math.floor(i / cols);
-      const cx = c.x + (gridCol - (cols - 1) / 2) * 122;
-      const x0 = Math.max(6, Math.min(cx - w / 2, W - w - 6));
-      const y = startY + gridRow * 20.5;
-      s += `<g><title>${esc(tip)}</title>`;
-      s += `<rect x="${f(x0)}" y="${f(y - 9.5)}" width="${f(w)}" height="19" rx="9.5" fill="${P.truckFill}" stroke="${col}" stroke-width="1.7"/>`;
-      s += `<text x="${f(x0 + 15)}" y="${f(y + 3.6)}" text-anchor="middle" font-size="10.5">&#128667;</text>`;
-      s += `<text x="${f(x0 + 26)}" y="${f(y + 3.4)}" font-size="9.5" font-weight="800" fill="${col}">${esc(t.truck_id)}</text>`;
-      s += `<text x="${f(x0 + 26 + t.truck_id.length * 6 + 4)}" y="${f(y + 3.4)}" font-size="9" fill="${col}">${esc(label)}</text></g>`;
-    });
+  // trucks: compact map shows one badge per place with trucks
+  if (compact) {
+    for (const badge of truckBadges) {
+      s += `<g><title>${esc(badge.tip)}</title>`;
+      s += `<rect x="${f(badge.x0)}" y="${f(badge.y0)}" width="${f(badge.w)}" height="19" rx="9.5" fill="${P.truckFill}" stroke="${badge.col}" stroke-width="1.7"/>`;
+      s += `<text x="${f(badge.x0 + 15)}" y="${f(badge.y0 + 13)}" text-anchor="middle" font-size="10.5">&#128667;</text>`;
+      if (badge.one) {
+        const t = badge.list[0];
+        s += `<text x="${f(badge.x0 + 26)}" y="${f(badge.y0 + 12.9)}" font-size="9.5" font-weight="800" fill="${badge.col}">${esc(t.truck_id)}</text>`;
+        s += `<text x="${f(badge.x0 + 26 + t.truck_id.length * 6 + 4)}" y="${f(badge.y0 + 12.9)}" font-size="9" fill="${badge.col}">${esc(badge.label)}</text></g>`;
+      } else {
+        s += `<text x="${f(badge.x0 + 26)}" y="${f(badge.y0 + 12.9)}" font-size="9.5" font-weight="800" fill="${badge.col}">${esc(badge.label)}</text></g>`;
+      }
+    }
+  } else {
+    for (const [nid, list] of Object.entries(groupBy(trucks, (t) => t.current_location.node_id))) {
+      const n = node[nid];
+      if (!n) continue;
+      const c = px(n.lat, n.lng);
+      const cols = Math.min(Math.max(1, list.length), list.length > 4 ? 3 : 2);
+      const rows = Math.ceil(list.length / cols);
+      const gridH = rows * 20.5;
+      const startY = c.y + 28 + (c.y + 28 + gridH > H - 106 ? -(gridH + 36) : 0);
+      list.forEach((t, i) => {
+        const col = TRUCK_COL[t.status] || "#94a3b8";
+        const label = truckWord(t.status);
+        const tip = `Truck ${t.truck_id} (${word(t.vehicle_type)}): ${label}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. At ${n.name}.`;
+        const w = 58 + label.length * 5.4;
+        const gridCol = i % cols, gridRow = Math.floor(i / cols);
+        const cx = c.x + (gridCol - (cols - 1) / 2) * 122;
+        const x0 = Math.max(6, Math.min(cx - w / 2, W - w - 6));
+        const y = startY + gridRow * 20.5;
+        s += `<g><title>${esc(tip)}</title>`;
+        s += `<rect x="${f(x0)}" y="${f(y - 9.5)}" width="${f(w)}" height="19" rx="9.5" fill="${P.truckFill}" stroke="${col}" stroke-width="1.7"/>`;
+        s += `<text x="${f(x0 + 15)}" y="${f(y + 3.6)}" text-anchor="middle" font-size="10.5">&#128667;</text>`;
+        s += `<text x="${f(x0 + 26)}" y="${f(y + 3.4)}" font-size="9.5" font-weight="800" fill="${col}">${esc(t.truck_id)}</text>`;
+        s += `<text x="${f(x0 + 26 + t.truck_id.length * 6 + 4)}" y="${f(y + 3.4)}" font-size="9" fill="${col}">${esc(label)}</text></g>`;
+      });
+    }
   }
 
   return s + `</svg>`;
@@ -1244,10 +1369,10 @@ const LEGEND = `<div class="legend">
     <span><span class="ring" style="border-color:#f59e0b"></span>41–70%</span>
     <span><span class="ring" style="border-color:#ef4444"></span>&gt;70%</span>
     <span><span class="ring" style="border-color:#64748b;border-style:dashed"></span>No sensor</span>
-    <span>B1 = bin ID</span>
+    <span>B1 = bin ID (hover for hidden labels)</span>
   </div>
   <div class="legrow"><span class="legtitle">Trucks</span>
-    <span>🚛 T1 = truck, colour = status</span>
+    <span>🚛 T1 = truck · colour = status · count = trucks together</span>
   </div>
 </div>`;
 
