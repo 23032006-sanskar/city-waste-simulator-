@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "N1",
+      "properties": {
+        "node_id": "N1",
+        "name": "Depot",
+        "location_type": "DEPOT"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8,
+          20.3
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N2",
+      "properties": {
+        "node_id": "N2",
+        "name": "Main road junction",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.803,
+          20.303
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N3",
+      "properties": {
+        "node_id": "N3",
+        "name": "Sample residential area",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.806,
+          20.306
+        ]
+      }
+    }
+  ]
+}

@@ -34,6 +34,27 @@ class Settings:
             os.getenv("SIM_START_DATETIME", "2026-08-17T08:00:00")
         )
 
+        # --- Contract / v1 upgrade settings (additive) ---
+        self.simulator_version: str = "1.0.0-upgrade"
+        self.contract_version: str = "1.0"
+        # Offset added to simulation timestamps in v1 responses (ISO-8601 timezone).
+        self.timezone_offset: str = os.getenv("SIM_TIMEZONE_OFFSET", "+05:30")
+        # "local" = developer mode (HTTP to loopback allowed). "shared" = stricter remote rules.
+        self.deployment_mode: str = os.getenv("SIM_DEPLOYMENT_MODE", "local").strip().lower()
+        self.allowed_decision_hosts: tuple = tuple(
+            host.strip().lower()
+            for host in os.getenv("SIM_ALLOWED_DECISION_HOSTS", "").split(",")
+            if host.strip()
+        )
+        self.relay_timeout_seconds: float = float(os.getenv("SIM_RELAY_TIMEOUT_SECONDS", "10"))
+        self.relay_max_response_bytes: int = int(os.getenv("SIM_RELAY_MAX_RESPONSE_BYTES", "1000000"))
+        self.relay_rate_limit_per_minute: int = int(os.getenv("SIM_RELAY_RATE_LIMIT_PER_MINUTE", "120"))
+        self.run_rate_limit_per_minute: int = int(os.getenv("SIM_RUN_RATE_LIMIT_PER_MINUTE", "30"))
+        self.api_token: str = os.getenv("SIM_API_TOKEN", "").strip()
+        self.city_profiles_dir: Path = Path(
+            os.getenv("SIM_CITY_PROFILES_DIR", str(BASE_DIR / "city_profiles"))
+        )
+
         self.area_config_path: Path = BASE_DIR / "config" / "area_config.yaml"
 
         # Phase 2: sibling config, never merged into area_config.yaml.

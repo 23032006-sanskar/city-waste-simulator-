@@ -1,0 +1,6 @@
+scenario: {id: depot_closure_and_delay}
+scripted_events:
+  - {tick: 1, action: truck_status, params: {truck_id: T2, status: DELAYED, reason: SHIFT_START}}
+  - {tick: 2, action: truck_status, params: {truck_id: T3, status: MAINTENANCE, reason: SERVICE}}
+  - {tick: 3, action: depot_status, params: {status: CLOSED, reason: CLEANING}}
+  - {tick: 6, action: depot_status, params: {status: OPEN, reason: REOPEN}}

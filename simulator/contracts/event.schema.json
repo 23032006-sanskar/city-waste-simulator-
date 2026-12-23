@@ -1,0 +1,39 @@
+{
+  "properties": {
+    "sequence": {
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "event_type": {
+      "title": "Event Type",
+      "type": "string"
+    },
+    "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "raw_data": {
+      "additionalProperties": true,
+      "title": "Raw Data",
+      "type": "object"
+    }
+  },
+  "required": [
+    "sequence",
+    "event_id",
+    "timestamp",
+    "event_type",
+    "entity_id",
+    "raw_data"
+  ],
+  "title": "SnapshotEvent",
+  "type": "object"
+}

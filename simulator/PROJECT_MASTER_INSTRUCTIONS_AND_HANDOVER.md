@@ -474,3 +474,13 @@ Later user instructions in this conversation supplied the Phase 7 Command Execut
 - **Backup retained:** `C:\Users\sansk\project-backups\simulator-pre-recovery-backup-20260821`.
 - **Definition of done for the simulator’s currently approved plan:** met — Phase 8 passes alongside all previous tests, evaluation is separate/read-only, ground truth stays hidden from normal APIs, and no routing/optimization/decision logic exists in the simulator.
 
+
+## 11. Simulator v1 platform upgrade — 2026-12-23
+
+- **Status:** implemented and tested; uncommitted in the working tree.
+- **Contract:** additive `/api/v1` layer (contract version `1.0`), schemas in `contracts/`, docs in `docs/`. Legacy routes and dashboard flows kept; 128 legacy tests still pass.
+- **Last verified suite:** `212 passed, 2 warnings` (`.venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"`).
+- **New docs:** `docs/ARCHITECTURE.md`, `docs/API_CONTRACT.md`, `docs/CITY_IMPORT.md`, `docs/SCENARIO_AUTHORING.md`, `docs/BENCHMARK_METHODOLOGY.md`, `.env.example`.
+- **New examples:** `examples/contract_decision_app.py` (system-agnostic v1 decision app), `scenarios/library/{flood_and_one_way,sensor_fault_and_worker,depot_closure_and_delay}.yaml`, `scripts/make_source_zip.py`.
+- **Dashboard:** Leaflet street map with OSM tiles, layer toggles, clustering, popups, routes and SVG fallback; manual updated. Browser check: map loaded with tiles, attribution and all layers, no console errors. Toggles, popups, clustering and schematic switch were not clicked through.
+- **Known limitations:** replay loads the saved plan only; dashboard has no city-profile upload form; new event types are not accepted by the legacy `/events?type=` filter; relay does not retry failed decision calls.

@@ -1,0 +1,12 @@
+{
+  "bins": [
+    {
+      "bin_id": "B1",
+      "actual_fill_pct": 36.1,
+      "actual_fill_kg": 86.64,
+      "actual_fill_rate_pct_per_min": 0.0548,
+      "actual_sensor_condition": "NORMAL",
+      "actual_last_collected_time": "2026-08-16T18:30:00"
+    }
+  ]
+}

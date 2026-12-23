@@ -1,57 +1,20 @@
 """
-Simulator service entrypoint.
+City Waste Simulator -- environment / problem generator API.
 
-PHASE 1 SCOPE (unchanged):
-  - basic FastAPI app
-  - static city graph (nodes + roads) loaded from config
-  - simulation clock (readable, not auto-advancing)
-  - GET /health
-  - GET /city/state
-
-PHASE 2 SCOPE (unchanged):
-  - static bin/truck public data loaded from a sibling config file
-  - isolated ground-truth store, seeded at startup, attached to
-    app.state.ground_truth_store -- no router reads this attribute
-  - GET /bins
-  - GET /trucks
-
-PHASE 4 SCOPE (additive):
-  - SensorEngine, generating deterministic imperfect observations from
-    hidden ground truth for IoT-enabled bins only
-  - ObservationStore, holding generated observations (public-facing data,
-    unlike ground truth)
-  - GET /observations?bin_id=&since= -- exposes only observation_id,
-    timestamp, bin_id, sensor_reading_pct. Never exposes hidden ground
-    truth (actual_fill_pct, actual_fill_kg, actual_sensor_condition).
-
-PHASE 5 SCOPE (additive):
-  - raw append-only events and explicit world-state disturbances
-  - GET /events?since=&type=, without ranking, deduplication, or decisions
-
-PHASE 6 SCOPE (additive):
-  - declarative, deterministic scenarios executed as raw world disturbances
-
-PHASE 7 SCOPE (additive):
-  - mechanical validation and execution of caller-supplied commands
-
-TESTING TOOLS (additive):
-  - benchmark runs (facts only, no scores) to time and compare external
-    decision apps, and a mechanical relay that forwards public facts to an
-    external decision URL and applies the commands it returns
-
-EXPLICITLY NOT IN PHASE 1-7 (per design doc Sections A-H and
-approved corrections): control panel,
-evaluation, and -- per the core architectural rule -- absolutely no
-sensor-fault detection, confidence scoring, fill estimation/prediction,
-risk/priority scoring, candidate selection, truck assignment, VRP, A*,
-route optimization, or re-routing logic. This service is an
-environment/problem generator only.
+Phases 1-8 plus the v1 integration-contract upgrade are implemented:
+  - static city graph, simulation clock, public bins/trucks/observations/events
+  - isolated hidden ground-truth store (never exposed by any router)
+  - deterministic scenarios and raw world disturbances
+  - mechanical command execution (no route selection, scoring, estimation or
+    optimisation). See ``/api/v1/world/snapshot`` and ``contracts/``.
 """
 
+import hmac
 import threading
 from pathlib import Path
+
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from api.routers import (
@@ -68,8 +31,19 @@ from api.routers import (
     simulation_router,
     trucks_router,
 )
+from api.routers.v1 import (
+    admin_router as v1_admin_router,
+    commands_router as v1_commands_router,
+    events_router as v1_events_router,
+    observations_router as v1_observations_router,
+    runs_router as v1_runs_router,
+    scenarios_router as v1_scenarios_router,
+    world_router as v1_world_router,
+)
 from benchmark import run_store
+from benchmark.run_manager import recover_interrupted_runs
 from commands.command_engine import CommandEngine
+from commands.contract_service import ContractCommandService
 from config.settings import settings
 from domain.bin import BinPublic
 from domain.city_graph import CityGraph
@@ -77,108 +51,138 @@ from domain.truck import TruckPublic
 from engines.clock import SimClock
 from engines.sensor_engine import SensorEngine
 from engines.simulation_engine import SimulationEngine
+from engines.world_version import WorldVersion
 from events.event_store import EventStore
 from events.world_event_engine import WorldEventEngine
-from scenarios.scenario_engine import ScenarioEngine
-from scenarios.scenario_loader import ScenarioLoader
 from ground_truth.ground_truth_store import GroundTruthStore
 from observations.observation_store import ObservationStore
+from scenarios.scenario_engine import ScenarioEngine
+from scenarios.scenario_loader import ScenarioLoader
+from security.ratelimit import RateLimiter
 
 
 def _init_simulator_state(app: FastAPI) -> None:
-    """Build a clean world and attach it to app.state. Also used by POST /simulation/reset."""
-    # --- Phase 1 wiring (unchanged) ---
-    area_config = settings.load_area_config()
+    """Build a clean world and attach it to app.state. Also used by reset and profile activation."""
+    world = getattr(app.state, "profile_world", None)
+    if world is not None:
+        area_config = world["area"]
+        bins_trucks_config = world["bins_trucks"]
+        tick_length = int(world.get("tick_length_minutes", settings.tick_length_minutes))
+        profile_info = dict(world.get("profile_info") or {})
+        faulty_bin_ids = set()
+    else:
+        area_config = settings.load_area_config()
+        bins_trucks_config = settings.load_bins_trucks_config()
+        tick_length = settings.tick_length_minutes
+        profile_info = {
+            "profile_id": "bhubaneswar-demo",
+            "name": "Bhubaneswar demo (built-in config)",
+            "version": "1.0.0",
+            "crs": "EPSG:4326",
+            "source_format": "yaml",
+            "ground_truth_source": "config_seed",
+        }
+        faulty_bin_ids = {"B7", "B14"}
 
-    app.state.city_graph = CityGraph.from_config(area_config)
-    app.state.clock = SimClock(
+    city_graph = CityGraph.from_config(area_config)
+    bins = [BinPublic.from_config_entry(entry) for entry in bins_trucks_config.get("bins", [])]
+    trucks = [TruckPublic.from_config_entry(entry) for entry in bins_trucks_config.get("trucks", [])]
+
+    for b in bins:
+        if b.node_id not in city_graph.nodes:
+            raise ValueError(f"Bin {b.bin_id} references unknown node_id {b.node_id}")
+    for t in trucks:
+        if t.current_node_id not in city_graph.nodes:
+            raise ValueError(f"Truck {t.truck_id} references unknown node_id {t.current_node_id}")
+
+    clock = SimClock(
         start_datetime=settings.sim_start_datetime,
-        tick_length_minutes=settings.tick_length_minutes,
+        tick_length_minutes=tick_length,
+    )
+    world_version = WorldVersion()
+    ground_truth_store = GroundTruthStore.from_config(bins_trucks_config)
+    observation_store = ObservationStore()
+    event_store = EventStore(world_version=world_version)
+    sensor_engine = SensorEngine(
+        ground_truth_store=ground_truth_store,
+        faulty_bin_ids=faulty_bin_ids,
     )
 
-    # --- Phase 2 wiring (unchanged) ---
-    bins_trucks_config = settings.load_bins_trucks_config()
-
-    app.state.bins = [
-        BinPublic.from_config_entry(entry)
-        for entry in bins_trucks_config.get("bins", [])
-    ]
-    app.state.trucks = [
-        TruckPublic.from_config_entry(entry)
-        for entry in bins_trucks_config.get("trucks", [])
-    ]
-
-    for b in app.state.bins:
-        if b.node_id not in app.state.city_graph.nodes:
-            raise ValueError(
-                f"Bin {b.bin_id} references unknown node_id {b.node_id}"
-            )
-    for t in app.state.trucks:
-        if t.current_node_id not in app.state.city_graph.nodes:
-            raise ValueError(
-                f"Truck {t.truck_id} references unknown node_id {t.current_node_id}"
-            )
-
-    # Ground truth is seeded and attached to app.state for architectural
-    # symmetry with the other stores, but no router reads
-    # app.state.ground_truth_store -- see bins_router.py / trucks_router.py
-    # / simulation_router.py / observations_router.py, none of which
-    # imports the ground_truth package at all. Only
-    # engines/simulation_engine.py and engines/sensor_engine.py
-    # (simulator-internal, not API routers) touch it.
-    app.state.ground_truth_store = GroundTruthStore.from_config(bins_trucks_config)
-
-    # --- Phase 3 wiring (unchanged) ---
-    # --- Phase 4 wiring (additive) ---
-    app.state.observation_store = ObservationStore()
-    sensor_engine = SensorEngine(ground_truth_store=app.state.ground_truth_store)
-
-    # --- Phase 5 wiring (additive) ---
-    app.state.event_store = EventStore()
-    app.state.world_event_engine = WorldEventEngine(
-        clock=app.state.clock,
-        city_graph=app.state.city_graph,
-        trucks=app.state.trucks,
-        event_store=app.state.event_store,
-        bins=app.state.bins,
-        bin_waste_adder=lambda bin_id, kg, capacity_kg: app.state.ground_truth_store.add_waste(
+    world_event_engine = WorldEventEngine(
+        clock=clock,
+        city_graph=city_graph,
+        trucks=trucks,
+        event_store=event_store,
+        bins=bins,
+        bin_waste_adder=lambda bin_id, kg, capacity_kg: ground_truth_store.add_waste(
             bin_id, kg, capacity_kg
+        ),
+        ground_truth_store=ground_truth_store,
+        observation_store=observation_store,
+        world_version=world_version,
+    )
+    scenario_engine = ScenarioEngine(
+        loader=ScenarioLoader(city_graph=city_graph, trucks=trucks, bins=bins),
+        world_event_engine=world_event_engine,
+        world_version=world_version,
+    )
+    depot_node_id = next(
+        (n.node_id for n in city_graph.list_nodes() if n.location_type.value == "DEPOT"),
+        "N10",
+    )
+    command_engine = CommandEngine(
+        clock=clock,
+        city_graph=city_graph,
+        trucks=trucks,
+        bins=bins,
+        ground_truth_store=ground_truth_store,
+        event_store=event_store,
+        depot_node_id=depot_node_id,
+        depot_open_check=lambda: app.state.world_event_engine.depot_open,
+    )
+    world_event_engine.register_road_block_listener(command_engine.invalidate_paths_for_road)
+    world_event_engine.register_truck_status_listener(command_engine.invalidate_paths_for_truck_status)
+
+    simulation_engine = SimulationEngine(
+        clock=clock,
+        ground_truth_store=ground_truth_store,
+        bins=bins,
+        tick_length_minutes=tick_length,
+        sensor_engine=sensor_engine,
+        observation_store=observation_store,
+        scenario_engine=scenario_engine,
+        world_version=world_version,
+        rate_multiplier=lambda b: app.state.world_event_engine.get_generation_multiplier(
+            b.location_type.value
         ),
     )
 
-    # --- Phase 6 wiring (additive) ---
-    scenario_loader = ScenarioLoader(
-        city_graph=app.state.city_graph,
-        trucks=app.state.trucks,
-        bins=app.state.bins,
-    )
-    app.state.scenario_engine = ScenarioEngine(
-        loader=scenario_loader,
-        world_event_engine=app.state.world_event_engine,
-    )
-
-    # --- Phase 7 wiring (additive) ---
-    app.state.command_engine = CommandEngine(
-        clock=app.state.clock,
-        city_graph=app.state.city_graph,
-        trucks=app.state.trucks,
-        bins=app.state.bins,
-        ground_truth_store=app.state.ground_truth_store,
-        event_store=app.state.event_store,
-    )
-
-    app.state.world_event_engine.register_road_block_listener(
-        app.state.command_engine.invalidate_paths_for_road
-    )
-
-    app.state.simulation_engine = SimulationEngine(
-        clock=app.state.clock,
-        ground_truth_store=app.state.ground_truth_store,
-        bins=app.state.bins,
-        tick_length_minutes=settings.tick_length_minutes,
-        sensor_engine=sensor_engine,
-        observation_store=app.state.observation_store,
-        scenario_engine=app.state.scenario_engine,
+    app.state.city_graph = city_graph
+    app.state.clock = clock
+    app.state.bins = bins
+    app.state.trucks = trucks
+    app.state.ground_truth_store = ground_truth_store
+    app.state.observation_store = observation_store
+    app.state.event_store = event_store
+    app.state.world_event_engine = world_event_engine
+    app.state.scenario_engine = scenario_engine
+    app.state.command_engine = command_engine
+    app.state.simulation_engine = simulation_engine
+    app.state.world_version = world_version
+    app.state.tick_length_minutes = tick_length
+    app.state.profile_info = profile_info
+    app.state.contract_service = ContractCommandService(
+        engine=command_engine,
+        clock=clock,
+        world_version=world_version,
+        event_store=event_store,
+        run_store=getattr(app.state, "run_store", None),
+        scenario_id_getter=lambda: (
+            app.state.scenario_engine.scenario.scenario_id
+            if app.state.scenario_engine.scenario
+            else None
+        ),
+        simulator_version=settings.simulator_version,
     )
 
 
@@ -186,19 +190,37 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="City Waste Simulator",
         description=(
-            "Environment / problem generator for the City Waste Simulator "
-            "(Smart Waste Collection Dynamic Routing system). Contains no "
-            "decision-making, optimization, or prediction logic -- see design "
-            "doc Sections A-H for the enforced boundary with the intelligence service."
+            "Environment / problem generator for the City Waste Simulator. "
+            "No decision-making, optimization, or prediction logic lives here. "
+            "v1 integration contract routes are under /api/v1."
         ),
-        version="0.9.0-plan-timer",
+        version=settings.simulator_version,
     )
 
-    _init_simulator_state(app)
-    app.state.reset_world = lambda: _init_simulator_state(app)
     app.state.run_store = run_store.RunStore(run_store.RUNS_FILE)
     app.state.run_lock = threading.RLock()
     app.state.run_controls = {}
+    app.state.relay_limiter = RateLimiter(settings.relay_rate_limit_per_minute)
+    app.state.run_limiter = RateLimiter(settings.run_rate_limit_per_minute)
+    app.state.profile_world = None
+    recover_interrupted_runs(app.state.run_store)
+    _init_simulator_state(app)
+    app.state.reset_world = lambda: _init_simulator_state(app)
+
+    @app.middleware("http")
+    async def require_api_token(request, call_next):
+        token = settings.api_token
+        if token and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            path = request.url.path
+            if path not in {"/health", "/api/v1/health"}:
+                header = request.headers.get("authorization", "")
+                supplied = header[7:].strip() if header.lower().startswith("bearer ") else ""
+                if not supplied or not hmac.compare_digest(supplied, token):
+                    return JSONResponse(
+                        status_code=401,
+                        content={"detail": "Missing or invalid API token."},
+                    )
+        return await call_next(request)
 
     app.include_router(health_router.router, tags=["health"])
     app.include_router(city_router.router, tags=["city"])
@@ -212,7 +234,20 @@ def create_app() -> FastAPI:
     app.include_router(scenarios_router.router, tags=["scenarios"])
     app.include_router(controls_router.router, tags=["controls"])
     app.include_router(benchmark_router.router, tags=["benchmark"])
-    app.mount("/dashboard", StaticFiles(directory=Path(__file__).parent / "dashboard", html=True), name="dashboard")
+
+    app.include_router(v1_admin_router.router, prefix="/api/v1", tags=["v1-admin"])
+    app.include_router(v1_world_router.router, prefix="/api/v1", tags=["v1-world"])
+    app.include_router(v1_observations_router.router, prefix="/api/v1", tags=["v1-observations"])
+    app.include_router(v1_events_router.router, prefix="/api/v1", tags=["v1-events"])
+    app.include_router(v1_commands_router.router, prefix="/api/v1", tags=["v1-commands"])
+    app.include_router(v1_runs_router.router, prefix="/api/v1", tags=["v1-runs"])
+    app.include_router(v1_scenarios_router.router, prefix="/api/v1", tags=["v1-scenarios"])
+
+    app.mount(
+        "/dashboard",
+        StaticFiles(directory=Path(__file__).parent / "dashboard", html=True),
+        name="dashboard",
+    )
 
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:

@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "CommandResultRecord": {
+      "properties": {
+        "command_id": {
+          "title": "Command Id",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "boolean"
+        },
+        "executed": {
+          "title": "Executed",
+          "type": "boolean"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "resulting_truck_state": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resulting Truck State"
+        },
+        "resulting_route_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resulting Route Version"
+        },
+        "event_sequence": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Sequence"
+        },
+        "sim_time": {
+          "title": "Sim Time",
+          "type": "string"
+        },
+        "idempotent_replay": {
+          "default": false,
+          "title": "Idempotent Replay",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "command_id",
+        "type",
+        "accepted",
+        "executed",
+        "detail",
+        "sim_time"
+      ],
+      "title": "CommandResultRecord",
+      "type": "object"
+    },
+    "DecisionOutcomeSummary": {
+      "properties": {
+        "received": {
+          "title": "Received",
+          "type": "integer"
+        },
+        "accepted": {
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "rejected": {
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "executed": {
+          "title": "Executed",
+          "type": "integer"
+        },
+        "replayed": {
+          "title": "Replayed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "received",
+        "accepted",
+        "rejected",
+        "executed",
+        "replayed"
+      ],
+      "title": "DecisionOutcomeSummary",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "contract_version": {
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "scenario_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scenario Id"
+    },
+    "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "tick": {
+      "title": "Tick",
+      "type": "integer"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "string"
+    },
+    "world_version": {
+      "title": "World Version",
+      "type": "integer"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/CommandResultRecord"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "summary": {
+      "$ref": "#/$defs/DecisionOutcomeSummary"
+    }
+  },
+  "required": [
+    "contract_version",
+    "run_id",
+    "decision_id",
+    "tick",
+    "sim_time",
+    "world_version",
+    "results",
+    "summary"
+  ],
+  "title": "DecisionResultEnvelope",
+  "type": "object"
+}

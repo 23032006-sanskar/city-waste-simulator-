@@ -10,9 +10,15 @@ from scenarios.scenario_loader import ScenarioLoader
 
 
 class ScenarioEngine:
-    def __init__(self, loader: ScenarioLoader, world_event_engine: WorldEventEngine) -> None:
+    def __init__(
+        self,
+        loader: ScenarioLoader,
+        world_event_engine: WorldEventEngine,
+        world_version=None,
+    ) -> None:
         self._loader = loader
         self._world_event_engine = world_event_engine
+        self._world_version = world_version
         self._scenario: Optional[Scenario] = None
         self._executed_indices: set[int] = set()
         self._lock = threading.RLock()
@@ -28,16 +34,14 @@ class ScenarioEngine:
     def load(self, definition: dict) -> Scenario:
         self._scenario = self.validate(definition)
         self._executed_indices.clear()
+        if self._world_version is not None:
+            self._world_version.bump()
         return self._scenario
 
     def add_actions(
         self, raw_actions: List[dict], tick_shift: int = 0, scenario_id: str = "live-plan"
     ) -> int:
-        """Append validated raw actions to the loaded scenario. Ticks shift by tick_shift.
-
-        Used to add a scenario or an event while a test is already running. The new
-        actions start from a future tick and the earlier executed indices stay valid.
-        """
+        """Append validated raw actions to the loaded scenario. Ticks shift by tick_shift."""
         with self._lock:
             current = self._scenario or Scenario(scenario_id=scenario_id, scripted_actions=())
             shifted: List[Any] = []
@@ -51,6 +55,8 @@ class ScenarioEngine:
                 scenario_id=current.scenario_id,
                 scripted_actions=tuple(current.scripted_actions) + tuple(extra),
             )
+            if self._world_version is not None:
+                self._world_version.bump()
             return len(extra)
 
     def execute_for_tick(self, tick_number: int) -> List[Event]:
@@ -58,25 +64,44 @@ class ScenarioEngine:
             if self._scenario is None:
                 return []
 
-            emitted_events = []
+            emitted_events: List[Event] = []
             for index, action in enumerate(self._scenario.scripted_actions):
                 if action.tick == tick_number and index not in self._executed_indices:
-                    emitted_events.append(self._execute(action))
+                    event = self._execute(action)
+                    if event is not None:
+                        emitted_events.append(event)
                     self._executed_indices.add(index)
             return emitted_events
 
-    def _execute(self, action: ScheduledScenarioAction) -> Event:
+    def _execute(self, action: ScheduledScenarioAction) -> Optional[Event]:
         params = action.params
+        engine = self._world_event_engine
         if action.action == ScenarioActionType.BLOCK_ROAD:
-            return self._world_event_engine.block_road(**params)
+            return engine.block_road(**params)
         if action.action == ScenarioActionType.TRAFFIC_CHANGE:
-            return self._world_event_engine.change_traffic(**params)
+            return engine.change_traffic(**params)
         if action.action == ScenarioActionType.ACCIDENT:
-            return self._world_event_engine.record_accident(**params)
+            return engine.record_accident(**params)
         if action.action == ScenarioActionType.TRUCK_BREAKDOWN:
-            return self._world_event_engine.break_truck(**params)
+            return engine.break_truck(**params)
         if action.action == ScenarioActionType.WEATHER_CHANGE:
-            return self._world_event_engine.change_weather(**params)
+            return engine.change_weather(**params)
         if action.action == ScenarioActionType.BIN_WASTE_DUMP:
-            return self._world_event_engine.dump_waste_on_bin(**params)
+            return engine.dump_waste_on_bin(**params)
+        if action.action == ScenarioActionType.FLOOD_ROAD:
+            return engine.flood_road(**params)
+        if action.action == ScenarioActionType.SET_ROAD_ONE_WAY:
+            return engine.set_road_one_way(**params)
+        if action.action == ScenarioActionType.SENSOR_CONDITION:
+            return engine.set_sensor_condition(**params)
+        if action.action == ScenarioActionType.WORKER_OBSERVATION:
+            return engine.record_worker_observation(**params)
+        if action.action == ScenarioActionType.BIN_ACCESSIBILITY:
+            return engine.set_bin_accessibility(**params)
+        if action.action == ScenarioActionType.TRUCK_STATUS:
+            return engine.set_truck_status(**params)
+        if action.action == ScenarioActionType.DEPOT_STATUS:
+            return engine.set_depot_status(**params)
+        if action.action == ScenarioActionType.GENERATION_MULTIPLIER:
+            return engine.set_generation_multiplier(**params)
         raise RuntimeError(f"Unsupported loaded scenario action: {action.action}")

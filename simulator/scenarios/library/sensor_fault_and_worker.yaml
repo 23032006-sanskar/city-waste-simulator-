@@ -1,0 +1,7 @@
+scenario: {id: sensor_fault_and_worker}
+scripted_events:
+  - {tick: 1, action: sensor_condition, params: {bin_id: B7, condition: STUCK}}
+  - {tick: 1, action: sensor_condition, params: {bin_id: B14, condition: NOISY}}
+  - {tick: 2, action: worker_observation, params: {bin_id: B7, reported_fill_pct: 80, note: "OVERFLOWING"}}
+  - {tick: 2, action: bin_accessibility, params: {bin_id: B14, access_status: INACCESSIBLE, reason: LOCKED}}
+  - {tick: 3, action: bin_waste_dump, params: {bin_id: B3, added_kg: 35, reason: DUMP}}

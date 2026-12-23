@@ -79,3 +79,31 @@ No endpoint or module chooses a bin/truck/path, calculates a confidence/risk/pri
 ## Verification
 
 `python -m pytest -q --basetemp "$env:TEMP/sws-pytest-tmp"` (PowerShell) or `--basetemp "$TEMP/sws-pytest-tmp"` (Git Bash) completed with **128 passed** and two third-party deprecation warnings.
+
+## Simulator v1 platform upgrade — 2026-12-23
+
+- Added the additive `/api/v1` contract (`contracts/`, generated JSON Schemas from `api/schemas/v1_schemas.py`): public snapshot, incremental changes, observations, events, decision commands with route versions, idempotency keys and conflicts, runs, auto relay, export (JSON/CSV), compare and replay.
+- Extended domain and engines: `Road.one_way`, bin `waste_type`/`access_status`, truck `DELAYED`/`MAINTENANCE`/`allowed_waste_types`, event/observation `sequence` cursors, `WorldVersion`, deterministic sensor fault modes, eight new scenario actions with strict validation, `CANCEL_UNSTARTED_TASK`.
+- Added city profile parsing/validation/import/activation (GeoJSON, CSV, JSON, YAML), bundled `bhubaneswar_demo` and `_template` profiles, and the model-independent demo/example data labelled as synthetic/reference.
+- Added relay security (`security/outbound.py`, `security/ratelimit.py`), optional bearer token middleware, startup recovery for interrupted runs, `adapters/generic_rest.py`, and a system-agnostic `examples/contract_decision_app.py`.
+- Dashboard: Leaflet + OpenStreetMap street map with layer toggles, bin clustering, popups, truck route lines, attribution, selection highlight and SVG schematic fallback; Manual updated with GIS, v1 contract, city import and benchmark/security sections.
+- Docs: `docs/ARCHITECTURE.md`, `docs/API_CONTRACT.md`, `docs/CITY_IMPORT.md`, `docs/SCENARIO_AUTHORING.md`, `docs/BENCHMARK_METHODOLOGY.md`, `.env.example`, README update; three new scenario library YAML files.
+- Clean source ZIP helper: `scripts/make_source_zip.py` writes `dist/city-waste-simulator-source.zip` and excludes venvs, caches, secrets, runtime runs and imported city profile folders.
+- Checks: dashboard inline script passes `node --check`; Leaflet CDN and OSM tile server return 200; all three new library scenarios load; full suite **212 passed, 2 warnings**; source ZIP verified with no excluded files.
+- Browser check of `/dashboard/`: Leaflet loaded, street map rendered with OSM tiles and attribution, layers showed 14 roads, 16 bins, 3 trucks and 12 places, no console errors. Layer buttons, popups, clustering, schematic toggle and pick-by-click were not clicked through.
+
+## Verification (upgrade)
+
+`.venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"` → **206 passed, 2 warnings** (24 s).
+
+
+## Review fixes — 2026-12-23
+
+- Contract commands DISPATCH_TRUCK and COLLECT_BIN now check expected_route_version like the other commands.
+- A truck status disturbance (BROKEN, DELAYED, MAINTENANCE, UNAVAILABLE, AVAILABLE) clears any active route, bumps route_version and emits COMMAND_INVALIDATED.
+- Invalidated routes now report ROAD_IMPASSABLE for flooded roads and WRONG_WAY for one-way changes in the event reason_code.
+- Relay URL checks reject http for allowlisted remote hosts; the HTTP adapter re-checks the URL and DNS before every call.
+- DecisionResponse requires contract_version instead of defaulting it; schemas regenerated.
+- Run observation metrics count only observations made during the run.
+- City profiles emit BIN_SNAPPED warning, keep ground_truth_source on bundle export, and docs now match the actual validation codes and deployment modes (local/shared).
+- Full suite after fixes: **212 passed, 2 warnings** (84 contract/security/integration/replay tests + 128 legacy tests).

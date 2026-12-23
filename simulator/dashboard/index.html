@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>City Waste Simulator</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -241,6 +243,34 @@
   body[data-mode="light"] .chatform { background: #f6f9fc; border-color: #d7e2ec; }
   body[data-mode="light"] .chatform input { background: #ffffff; border-color: #c3d3e2; color: var(--tx); }
 
+  /* ---------- GIS street map (Leaflet + OpenStreetMap tiles) ---------- */
+  .mapwrap .svgwrap, .mapwrap .geowrap { position: absolute; inset: 0; }
+  .mapwrap .geowrap { z-index: 1; background: #0b1420; }
+  .mapwrap .geowrap[hidden] { display: none !important; }
+  .mapctl { position: absolute; top: 12px; right: 12px; z-index: 500; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .mapctl button { background: #0c1726e6; color: var(--tx, #cfe0ec); border: 1px solid #27405a; border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px #0006; }
+  .mapctl button:hover { border-color: #14b8a6; }
+  .geolayers { background: #0c1726f2; border: 1px solid #27405a; border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--tx, #cfe0ec); box-shadow: 0 6px 18px #0006; min-width: 138px; }
+  .geolayers label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .geolayers[hidden] { display: none !important; }
+  .leaflet-container { background: #0b1420; font: 12px/1.4 system-ui, "Segoe UI", sans-serif; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0f1d2c; color: #dfe9f1; }
+  .leaflet-popup-content { margin: 9px 12px; font-size: 12px; }
+  .leaflet-tooltip { background: #0c1726f2; color: #dfe9f1; border: 1px solid #27405a; font-size: 11.5px; }
+  .leaflet-control-attribution { background: #0c1726cc !important; color: #9db3c4 !important; font-size: 10px; }
+  .leaflet-control-attribution a { color: #5eead4 !important; }
+  .leaflet-bar a { background: #0f1d2c; color: #dfe9f1; border-color: #27405a; }
+  body[data-mode="dark"] .leaflet-tile-pane { filter: brightness(0.74) saturate(0.85) contrast(1.08); }
+  .bin-icon, .truck-icon { background: transparent; border: 0; }
+  .bingeo { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #64748b; background: #0b1724; color: #fff; font-size: 8.5px; font-weight: 800; box-shadow: 0 1px 4px #0008; }
+  .bingeo.cluster { background: #0f766e; border-color: #5eead4; color: #ecfeff; font-size: 10px; }
+  .truckpill { display: inline-block; white-space: nowrap; background: #0c1726f2; border: 1.6px solid #22c55e; color: #22c55e; border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; box-shadow: 0 2px 6px #0008; transform: translate(-50%, -50%); margin-top: 22px; }
+  body[data-mode="light"] .mapctl button, body[data-mode="light"] .geolayers { background: #ffffffee; border-color: #c9d8e6; color: #22303c; }
+  body[data-mode="light"] .leaflet-popup-content-wrapper, body[data-mode="light"] .leaflet-popup-tip { background: #ffffff; color: #22303c; }
+  body[data-mode="light"] .leaflet-tooltip { background: #ffffffee; color: #22303c; border-color: #c9d8e6; }
+  body[data-mode="light"] .leaflet-bar a { background: #ffffff; color: #22303c; border-color: #c9d8e6; }
+  body[data-mode="light"] .truckpill { background: #ffffffee; }
+
   @media (max-width: 1100px) {
     body { overflow: auto; }
     .kpis { grid-template-columns: repeat(2, 1fr); }
@@ -283,7 +313,7 @@
 <div class="sview" id="simpleView">
   <div class="kpis" id="kpis"></div>
   <div class="sbody">
-    <div class="mapwrap" id="mapSimple"></div>
+    <div class="mapwrap" id="mapSimple"><div class="svgwrap"></div><div class="geowrap" hidden></div></div>
     <div class="guide">
       <div class="step">
         <div class="num">1</div>
@@ -387,7 +417,7 @@
 
 <!-- ================= ADVANCED VIEW (for testers) ================= -->
 <div class="advbody" id="advancedView" hidden>
-  <div class="mapwrap" id="mapAdv"></div>
+  <div class="mapwrap" id="mapAdv"><div class="svgwrap"></div><div class="geowrap" hidden></div></div>
   <div class="side">
     <div class="tabs">
       <button class="tab on" data-tab="events">Events</button>
@@ -469,9 +499,13 @@
     <a href="#m-testing">8. Test your app</a>
     <a href="#m-auto">9. Auto-test URL</a>
     <a href="#m-bench">10. Saved results</a>
-    <a href="#m-api">11. API list</a>
-    <a href="#m-rules">12. Rules</a>
-    <a href="#m-faq">13. FAQ</a>
+    <a href="#m-gis">11. Street map &amp; layers</a>
+    <a href="#m-v1">12. v1 contract API</a>
+    <a href="#m-city">13. Import your own city</a>
+    <a href="#m-benchmark">14. Benchmark, replay &amp; security</a>
+    <a href="#m-api">15. API list (legacy)</a>
+    <a href="#m-rules">16. Rules</a>
+    <a href="#m-faq">17. FAQ</a>
   </div>
 
   <h2 id="m-start">1. Start here</h2>
@@ -504,7 +538,8 @@
     <li><b>? Manual</b>: this page.</li>
     <li><b>⚙ Advanced for testers</b>: raw event list, evaluation report, scenario builder, manual disturbance controls.</li>
   </ul>
-  <h3>Map colours</h3>
+  <h3>Map views and colours</h3>
+  <p>The map opens in <b>street view</b> (OpenStreetMap tiles, loaded from the internet). Use the <b>🗺 Schematic map / Street map</b> button at the top right of the map to switch. The <b>🗂 Layers ▾</b> button turns roads, trash cans, trucks, active routes and places on or off. Trash cans group into numbered circles when the map is zoomed out. Click any road or trash can to pick it for an event. The map needs internet for the street tiles; offline, the schematic map still works and the street button shows "Street map offline". Map data © OpenStreetMap contributors (shown at the bottom right).</p>
   <ul>
     <li>Roads: green = light traffic, amber = busy, orange = heavy, red solid = jam, red dashed with ✕ = road closed, blue dashed = waterlogged, yellow dashed = slow. Each road has a small ID badge (R1 to R14).</li>
     <li>Bins: a ring shows the latest sensor reading, and the number inside the ring is the reading in %. Green = 40% or less, amber = 41 to 70%, red = more than 70% (it pulses), grey dashed = no reading or no sensor. The small text next to the ring is the bin ID (B1 to B16).</li>
@@ -677,7 +712,63 @@ def decide(facts: dict):
   <p>Every run record also saves the <b>full plan</b> in its <code>plan</code> field: <code>{"scenarios": [...], "events": [...]}</code>. This includes the scenarios and events you added during the test. You can repeat a saved plan by API: send <code>scenario_names = plan.scenarios</code> and <code>events = plan.events</code> to <code>POST /runs/start</code> or <code>POST /runs/start-auto</code>. All saved runs are also listed by <code>GET /runs</code>, and you can delete a saved run with <code>DELETE /runs/{run_id}</code>.</p>
   <div class="callout"><b>Facts only:</b> the simulator records facts only. It does <b>not</b> calculate a score, a rank, or a winner.</div>
 
-  <h2 id="m-api">11. API cheat sheet</h2>
+  <h2 id="m-gis">11. Street map (GIS) and layers</h2>
+  <ul>
+    <li><b>Street view</b> uses Leaflet with OpenStreetMap tiles. It reads public facts from <code>GET /api/v1/world/snapshot</code>. No hidden truth is used.</li>
+    <li><b>Roads</b> are drawn as coloured lines: green = light, amber = busy, orange = heavy, red = jam, red dashed = closed, blue dashed = waterlogged, yellow dashed = slow. A one-way road is named in the road tooltip.</li>
+    <li><b>Trash cans</b> show the latest public sensor reading in %. Dashed ring = bin access blocked. Click a bin for a popup: bin ID, place, waste type, access status and latest reading. Bins cluster at low zoom; the number in the cluster is the bin count.</li>
+    <li><b>Trucks</b> show a pill with truck ID and status. <b>Active routes</b> shows each truck's remaining route as a dashed line.</li>
+    <li><b>Places &amp; depots</b> show node dots. The depot tooltip shows OPEN or CLOSED.</li>
+    <li>The layer choice is remembered in your browser. To toggle the street map, use <b>🗺 Schematic map</b> / <b>🗺 Street map</b>.</li>
+    <li>Both views share the same pick action: pick an event type, then click a road or trash can.</li>
+  </ul>
+
+  <h2 id="m-v1">12. v1 contract API (for decision apps)</h2>
+  <p>The versioned contract is <code>/api/v1</code> with contract version <code>1.0</code>. The old endpoints still work. Schemas are in <code>contracts/</code>. A complete example decision app is in <code>examples/contract_decision_app.py</code>.</p>
+  <table>
+    <tr><th>Endpoint</th><th>What it does</th></tr>
+    <tr><td><code>GET /api/v1/world/snapshot</code></td><td>Public world state: city, bins, trucks (with route version and remaining route), depots, observations, events, constraints. No hidden truth, no evaluator data.</td></tr>
+    <tr><td><code>GET /api/v1/world/changes?since_sequence=N</code></td><td>Events and observations after sequence N, plus current state.</td></tr>
+    <tr><td><code>POST /api/v1/simulation/tick</code></td><td>Advance one step (5 minutes).</td></tr>
+    <tr><td><code>GET /api/v1/observations</code>, <code>GET /api/v1/events</code></td><td>Public observations and events. Supports <code>since_sequence</code> and source/type filters.</td></tr>
+    <tr><td><code>POST /api/v1/commands</code></td><td>Send a decision response. The simulator checks it mechanically and returns accepted or refused with a reason code.</td></tr>
+    <tr><td><code>POST /api/v1/runs</code>, <code>GET /api/v1/runs</code></td><td>Create, list and inspect runs of the upgraded benchmark runner.</td></tr>
+    <tr><td><code>POST /api/v1/benchmark/auto</code>, <code>POST /api/v1/benchmark/auto-start</code></td><td>Run a decision app by URL against the simulator (relay) in one call or in the background. The relay receives only the public snapshot.</td></tr>
+    <tr><td><code>GET /api/v1/runs/{id}/export?format=json|csv</code></td><td>Export run facts.</td></tr>
+    <tr><td><code>POST /api/v1/runs/compare</code></td><td>Side-by-side raw facts of several runs. No score, rank or winner.</td></tr>
+    <tr><td><code>POST /api/v1/runs/{id}/replay</code></td><td>Replay the recorded command sequence on a fresh world and compare facts.</td></tr>
+    <tr><td><code>POST /api/v1/scenarios/validate</code>, <code>GET /api/v1/scenarios/actions</code>, <code>GET /api/v1/scenarios/library</code></td><td>Validate scenario definitions with strict validation, list actions and list library files. Load scenarios with the legacy <code>POST /scenarios/load</code> or a run plan.</td></tr>
+    <tr><td><code>GET /api/v1/health</code>, <code>GET /api/v1/meta</code></td><td>Version and contract metadata.</td></tr>
+  </table>
+  <p>Contract command types: <code>DISPATCH_TRUCK</code>, <code>SET_ROUTE</code>, <code>MOVE_ONE_STEP</code>, <code>COLLECT_BIN</code>, <code>RETURN_TO_DEPOT</code>, <code>CANCEL_UNSTARTED_TASK</code>. Each command needs <code>command_id</code>, <code>type</code>, <code>run_id</code>, <code>decision_id</code>, <code>truck_id</code>, <code>expected_route_version</code>, <code>issued_at_sim_time</code> and <code>idempotency_key</code>. A repeat of the same command ID returns the first result. A repeat of an idempotency key with a different payload returns a refused result with reason code <code>IDEMPOTENCY_KEY_CONFLICT</code>. A stale <code>expected_route_version</code> returns a refused result with reason code <code>STALE_ROUTE_VERSION</code>. A stale <code>based_on_tick</code> returns HTTP 409 <code>STALE_DECISION</code>.</p>
+  <p>v1 timestamps include the time zone offset (default <code>+05:30</code>, set by <code>SIM_TIMEZONE_OFFSET</code>). Events and observations have a monotonic <code>sequence</code> cursor. Use <code>GET /api/v1/world/changes?since_sequence=</code> to poll new facts.</p>
+  <p>Read <code>docs/API_CONTRACT.md</code> and <code>contracts/README.md</code> for the full contract.</p>
+
+  <h2 id="m-city">13. Import your own city</h2>
+  <p>You can validate, import and activate a city profile so the simulator uses your own city instead of the built-in Bhubaneswar demo.</p>
+  <ul>
+    <li><code>GET /api/v1/city-profiles</code>: list profiles.</li>
+    <li><code>POST /api/v1/city-profiles/validate</code>: check a profile bundle without saving it. Returns errors and warnings.</li>
+    <li><code>POST /api/v1/city-profiles/import</code>: validate and save a profile: <code>{"name": "my_city", "bundle": {...}}</code>.</li>
+    <li><code>POST /api/v1/city-profiles/{profile_id}/activate</code>: reset the world and use this profile. <code>default</code> returns to the built-in city.</li>
+  </ul>
+  <p>A bundle accepts GeoJSON (nodes as Points, roads as LineStrings with <code>start_node</code>/<code>end_node</code> properties), CSV or JSON for nodes, roads, bins, trucks and depots. Bins snap to the nearest road node if they are close enough. If the bundle has no ground truth, the simulator makes deterministic synthetic hidden fill and adds the warning <code>GROUND_TRUTH_SYNTHETIC</code>. Bins snapped from coordinates get the warning <code>DISTANCE_DERIVED</code>. Example files are in <code>city_profiles/bhubaneswar_demo/</code>; start from <code>city_profiles/_template/</code>. Full guide: <code>docs/CITY_IMPORT.md</code>.</p>
+  <div class="callout warn"><b>Hidden facts stay hidden.</b> Ground truth loaded from a profile is used only inside the simulator. It never appears in public endpoints.</div>
+
+  <h2 id="m-benchmark">14. Benchmark, replay and security</h2>
+  <ul>
+    <li><b>Benchmark runner:</b> a v1 run stores the plan, the public timeline (observations and events by sequence), command results and stop facts. <code>POST /api/v1/benchmark/auto</code> calls your decision app each round with the public snapshot and sends back only mechanical commands. Runs interrupted by a server restart are marked <code>interrupted</code> on startup.</li>
+    <li><b>Metrics:</b> run metrics are grouped as <code>simulator_facts</code>, <code>system_reported</code> and <code>evaluator_metrics</code>. Simulator facts are raw counts. The simulator never computes a composite score or rank.</li>
+    <li><b>Compare and replay:</b> <code>POST /api/v1/runs/compare</code> lists raw facts side by side. <code>POST /api/v1/runs/{id}/replay</code> resets the world and loads the same saved plan on a fresh world, so you can rerun the test with your app. It does not replay decisions.</li>
+    <li><b>Scenario actions:</b> the upgraded engine adds <code>flood_road</code>, <code>set_road_one_way</code>, <code>sensor_condition</code>, <code>worker_observation</code>, <code>bin_accessibility</code>, <code>truck_status</code>, <code>depot_status</code> and <code>generation_multiplier</code>. See <code>docs/SCENARIO_AUTHORING.md</code>.</li>
+    <li><b>Decision app relay safety:</b> decision URLs must use https for remote hosts. Loopback http is allowed only when <code>SIM_DEPLOYMENT_MODE=local</code> (default). Metadata and link-local hosts are always blocked. Private addresses and DNS changes to private addresses are blocked unless the host is in <code>SIM_ALLOWED_DECISION_HOSTS</code>. Redirects are not followed. There are timeouts and response size limits.</li>
+    <li><b>Deployment mode:</b> <code>SIM_DEPLOYMENT_MODE=local</code> (default) allows http decision URLs for loopback hosts only. Set <code>SIM_DEPLOYMENT_MODE=shared</code> for shared or internet deployments. Remote decision URLs must always use https.</li>
+    <li><b>Optional API token:</b> set <code>SIM_API_TOKEN</code>. Then every non-GET request (except health) needs <code>Authorization: Bearer &lt;token&gt;</code>. Write a token into the environment, not into files you commit.</li>
+    <li><b>Rate limits:</b> relay and run endpoints are limited per minute (<code>SIM_RELAY_RATE_LIMIT_PER_MINUTE</code>, <code>SIM_RUN_RATE_LIMIT_PER_MINUTE</code>). A limited caller gets 429 with <code>Retry-After</code>.</li>
+    <li><b>Example app:</b> run <code>.\.venv314\Scripts\python.exe examples\contract_decision_app.py</code> and use URL <code>http://127.0.0.1:9100/decide</code>.</li>
+  </ul>
+
+  <h2 id="m-api">15. API cheat sheet (legacy endpoints still work)</h2>
   <table>
     <tr><th>Endpoint</th><th>What it does</th></tr>
     <tr><td><code>GET /health</code></td><td>Server health check.</td></tr>
@@ -719,7 +810,7 @@ def decide(facts: dict):
 }</code></pre>
   <p>Full request and response details: open <code>http://127.0.0.1:8000/docs</code>.</p>
 
-  <h2 id="m-rules">12. Rules and limits</h2>
+  <h2 id="m-rules">16. Rules and limits</h2>
   <ul>
     <li><b>Facts only.</b> The public API never shows real fill, real sensor condition, or any score.</li>
     <li><b>No decisions in the simulator.</b> It applies what you send and records what happens.</li>
@@ -732,9 +823,11 @@ def decide(facts: dict):
     <li><b>Reset clears the world, not the results.</b> Saved runs stay in <code>benchmark/runs.json</code> until you delete them.</li>
     <li><b>Auto-test calls the URL you type.</b> Use only URLs you trust. It is meant for local testing.</li>
     <li><b>Floods and closures stop trucks.</b> If a road on a truck's path is closed, the simulator stops the truck and emits COMMAND_INVALIDATED. Your app must decide what to do next.</li>
+    <li><b>v1 contract writes:</b> commands need the run ID, decision ID, route version and idempotency key. Refusals use simple reason codes such as <code>STALE_ROUTE_VERSION</code>, <code>ROAD_IMPASSABLE</code>, <code>WRONG_WAY</code>, <code>CAPACITY_EXCEEDED</code>, <code>BIN_INACCESSIBLE</code>, <code>INCOMPATIBLE_VEHICLE</code> and <code>DEPOT_CLOSED</code>.</li>
+    <li><b>Street map tiles come from OpenStreetMap.</b> If your network blocks the tile server or the Leaflet library, use the schematic map.</li>
   </ul>
 
-  <h2 id="m-faq">13. FAQ and troubleshooting</h2>
+  <h2 id="m-faq">17. FAQ and troubleshooting</h2>
   <h3>The page says it cannot reach the simulator API</h3>
   <p>The server is not running, or it runs on another port. Start uvicorn and open the dashboard from the same port, for example <code>http://127.0.0.1:8000/dashboard/</code>.</p>
   <h3>The server does not start: port already in use</h3>
@@ -769,12 +862,15 @@ def decide(facts: dict):
   </div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script>
 /* Display colors only. */
 const TRAFFIC_COL = { LOW: "#22c55e", MEDIUM: "#f59e0b", HIGH: "#f97316", JAM: "#ef4444" };
 const TRUCK_COL = {
   AVAILABLE: "#22c55e", MOVING: "#38bdf8", COLLECTING: "#a78bfa", RETURNING: "#f59e0b",
-  BROKEN: "#ef4444", BLOCKED_ON_ROUTE: "#f97316", UNAVAILABLE: "#94a3b8"
+  BROKEN: "#ef4444", BLOCKED_ON_ROUTE: "#f97316", UNAVAILABLE: "#94a3b8",
+  DELAYED: "#f59e0b", MAINTENANCE: "#a78bfa"
 };
 const EVENT_COL = {
   ROAD_BLOCKED: "#ef4444", TRAFFIC_CHANGED: "#38bdf8", ACCIDENT: "#f97316", TRUCK_BREAKDOWN: "#eab308",
@@ -784,7 +880,9 @@ const EVENT_COL = {
 
 /* Plain words for codes shown to a normal user. */
 const WEATHER_WORDS = { CLEAR: "Clear", RAIN: "Rain", LIGHT_RAIN: "Light rain", HEAVY_RAIN: "Heavy rain", HOT: "Very hot", FESTIVAL_CLEAR: "Festival day (clear)" };
-const TRUCK_WORDS = { AVAILABLE: "working", MOVING: "moving", COLLECTING: "collecting", RETURNING: "returning", BROKEN: "broken", BLOCKED_ON_ROUTE: "stuck (road closed)", UNAVAILABLE: "not available" };
+const TRUCK_WORDS = { AVAILABLE: "working", MOVING: "moving", COLLECTING: "collecting", RETURNING: "returning",   BROKEN: "broken", BLOCKED_ON_ROUTE: "stuck (road closed)", UNAVAILABLE: "not available",
+  DELAYED: "delayed", MAINTENANCE: "in maintenance"
+};
 const TRAFFIC_WORDS = { LOW: "light", MEDIUM: "busy", HIGH: "heavy", JAM: "a traffic jam" };
 const SCENARIO_WORDS = {
   normal_monday: "Normal Monday (calm day)", monsoon: "Heavy rain — Monsoon", festival: "Festival traffic",
@@ -829,8 +927,9 @@ const state = {
   view: "simple", runs: [], activeRun: null,
   planScenarios: [], planEvents: [], pickRoad: null, pickBin: null,
   liveAction: null, livePickRoad: null, livePickBin: null, pickMode: "plan",
-  progress: null, lastResultId: null
+  progress: null, lastResultId: null, snapshot: null
 };
+const GEO = { maps: {}, mode: "street" };
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -901,12 +1000,13 @@ function optionsHtml(items, label = (x) => x) {
 async function refresh() {
   try {
     const prevActiveId = state.activeRun ? state.activeRun.run_id : null;
-    const [city, bins, trucks, observations, events, report, scenario, library, runs] = await Promise.all([
+    const [city, bins, trucks, observations, events, report, scenario, library, runs, snapshot] = await Promise.all([
       api("/city/state"), api("/bins"), api("/trucks"), api("/observations"),
-      api("/events"), api("/evaluation/report"), api("/scenarios/current"), api("/scenarios/library"), api("/runs")
+      api("/events"), api("/evaluation/report"), api("/scenarios/current"), api("/scenarios/library"), api("/runs"),
+      api("/api/v1/world/snapshot").catch(() => null)
     ]);
     Object.assign(state, {
-      city, bins, trucks, observations, events, report,
+      city, bins, trucks, observations, events, report, snapshot,
       scenario: scenario.scenario, library: library.scenarios || [],
       runs: runs.runs || [], activeRun: runs.active_run || null
     });
@@ -1141,8 +1241,205 @@ const LEGEND = `<div class="legend">
 </div>`;
 
 function renderMap() {
-  $("mapSimple").innerHTML = mapSVG("s") + LEGEND;
-  $("mapAdv").innerHTML = mapSVG("a") + LEGEND;
+  if (!state.city) return;
+  ["mapSimple", "mapAdv"].forEach((id, i) => {
+    const svg = $(id).querySelector(".svgwrap");
+    if (svg) svg.innerHTML = mapSVG(i === 0 ? "s" : "a") + LEGEND;
+  });
+  renderGeoMaps();
+}
+
+/* ---------- GIS street map (Leaflet + OpenStreetMap, with schematic fallback) ---------- */
+function binTooltip(b, obs) {
+  const reading = obs ? `sensor reading ${obs.sensor_reading_pct}% (at ${time12(obs.timestamp)})` : b.iot_available ? "no sensor reading yet" : "no sensor";
+  return `Bin ${b.bin_id} at ${nodeName(b.location.node_id)}: ${reading}. Waste: ${word(b.waste_type)}. Access: ${word(b.access_status)}.`;
+}
+
+function binPopup(b, obs) {
+  return `<b>Bin ${esc(b.bin_id)}</b> at ${esc(nodeName(b.location.node_id))}<br>` +
+    `Waste type: ${esc(word(b.waste_type))}<br>` +
+    `Access: ${esc(word(b.access_status))}<br>` +
+    `Sensor: ${obs ? `${esc(obs.sensor_reading_pct)}% at ${esc(time12(obs.timestamp))}` : b.iot_available ? "no reading yet" : "no sensor"}`;
+}
+
+function ensureGeo(key, wrap) {
+  if (GEO.maps[key]) return;
+  const el = wrap.querySelector(".geowrap");
+  const toolbar = document.createElement("div");
+  toolbar.className = "mapctl";
+  toolbar.innerHTML = `<button type="button" data-geo-toggle>🗺 Schematic map</button>
+    <button type="button" data-geo-layers>🗂 Layers ▾</button>
+    <div class="geolayers" hidden>
+      <label><input type="checkbox" data-layer="roads" checked> Roads</label>
+      <label><input type="checkbox" data-layer="bins" checked> Trash cans</label>
+      <label><input type="checkbox" data-layer="trucks" checked> Trucks</label>
+      <label><input type="checkbox" data-layer="routes" checked> Active routes</label>
+      <label><input type="checkbox" data-layer="places" checked> Places &amp; depots</label>
+    </div>`;
+  wrap.appendChild(toolbar);
+  toolbar.addEventListener("click", (e) => {
+    if (e.target.closest("[data-geo-toggle]")) {
+      GEO.mode = GEO.mode === "street" ? "svg" : "street";
+      try { localStorage.setItem("swsMapMode", GEO.mode); } catch (err) { /* storage not available */ }
+      renderMap();
+    } else if (e.target.closest("[data-geo-layers]")) {
+      const panel = toolbar.querySelector(".geolayers");
+      panel.hidden = !panel.hidden;
+    }
+  });
+  toolbar.addEventListener("change", (e) => {
+    const box = e.target.closest("input[data-layer]");
+    const m = GEO.maps[key];
+    if (!box || !m) return;
+    m.show[box.dataset.layer] = box.checked;
+    updateGeoMap(key);
+  });
+  const map = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 2, maxZoom: 19 });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const makeGroup = (name) => {
+    if (name === "bins" && L.markerClusterGroup) {
+      return L.markerClusterGroup({
+        showCoverageOnHover: false, maxClusterRadius: 46, disableClusteringAtZoom: 18,
+        iconCreateFunction: (cluster) => L.divIcon({ html: `<div class="bingeo cluster">${cluster.getChildCount()}</div>`, className: "bin-icon", iconSize: [26, 26] })
+      });
+    }
+    return L.layerGroup();
+  };
+  GEO.maps[key] = {
+    map, makeGroup,
+    show: { roads: true, bins: true, trucks: true, routes: true, places: true },
+    layers: {}, sig: ""
+  };
+  updateGeoMap(key);
+}
+
+function updateGeoMap(key) {
+  const m = GEO.maps[key];
+  const snap = state.snapshot;
+  if (!m || !snap) return;
+  const coords = Object.fromEntries(snap.city.nodes.map((n) => [n.node_id, [n.lat, n.lng]]));
+  const nodesById = Object.fromEntries(snap.city.nodes.map((n) => [n.node_id, n]));
+  const sig = snap.city.nodes.map((n) => `${n.node_id}:${n.lat}:${n.lng}`).join("|");
+  if (sig !== m.sig) {
+    m.sig = sig;
+    const valid = snap.city.nodes.map((n) => [n.lat, n.lng]).filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+    const bounds = L.latLngBounds(valid);
+    if (bounds.isValid()) m.map.fitBounds(bounds, { padding: [30, 30] });
+  }
+  const group = (name) => {
+    if (!m.layers[name]) m.layers[name] = m.makeGroup(name);
+    return m.layers[name];
+  };
+  for (const name of ["roads", "bins", "trucks", "routes", "places"]) {
+    const g = group(name);
+    if (g.clearLayers) g.clearLayers();
+    if (!m.show[name]) m.map.removeLayer(g);
+    else if (!m.map.hasLayer(g)) g.addTo(m.map);
+  }
+  const readings = {};
+  for (const o of snap.observations) {
+    if (!readings[o.bin_id] || o.sequence > readings[o.bin_id].sequence) readings[o.bin_id] = o;
+  }
+  const selRoad = state.pickMode === "live" ? state.livePickRoad : state.pickRoad;
+  const selBin = state.pickMode === "live" ? state.livePickBin : state.pickBin;
+
+  for (const r of snap.city.roads) {
+    const a = coords[r.start_node], b = coords[r.end_node];
+    if (!a || !b) continue;
+    const na = nodesById[r.start_node], nb = nodesById[r.end_node];
+    const blocked = r.road_status === "BLOCKED";
+    const col = blocked ? "#ef4444"
+      : r.road_status === "WATERLOGGED" ? "#38bdf8"
+      : r.road_status === "SLOW" ? "#fde047"
+      : (TRAFFIC_COL[r.traffic_state] || "#64748b");
+    const dashed = blocked || r.road_status === "WATERLOGGED" || r.road_status === "SLOW";
+    const line = L.polyline([a, b], {
+      color: selRoad === r.road_id ? "#5eead4" : col,
+      weight: selRoad === r.road_id ? 9 : 5,
+      opacity: 0.9,
+      dashArray: dashed ? (blocked ? "4 8" : "6 6") : null
+    });
+    line.bindTooltip(`Road ${r.road_id}: ${na.name} → ${nb.name} · ${word(r.road_status === "OPEN" ? "open" : r.road_status)} · ${trafficWord(r.traffic_state)} · ${r.current_travel_time_min} min${r.one_way ? " · one-way" : ""}`, { sticky: true });
+    line.on("click", () => applyPick("road", r.road_id));
+    group("roads").addLayer(line);
+  }
+
+  for (const b of snap.bins) {
+    const ll = coords[b.location.node_id];
+    if (!ll) continue;
+    const obs = readings[b.bin_id];
+    const pct = obs ? obs.sensor_reading_pct : null;
+    const col = pct == null ? "#64748b" : pct <= 40 ? "#22c55e" : pct <= 70 ? "#f59e0b" : "#ef4444";
+    const label = pct == null ? "–" : `${Math.round(pct)}`;
+    const extra = `${selBin === b.bin_id ? "box-shadow:0 0 0 3px #5eead4;" : ""}${b.access_status && b.access_status !== "ACCESSIBLE" ? "border-style:dashed;" : ""}`;
+    const html = `<div class="bingeo" style="border-color:${col};color:${pct == null ? "#8fa6b7" : col};${extra}">${esc(label)}</div>`;
+    const marker = L.marker(ll, {
+      icon: L.divIcon({ html, className: "bin-icon", iconSize: [22, 22] }),
+      zIndexOffset: 500
+    });
+    marker.bindTooltip(binTooltip(b, obs), { direction: "top", offset: [0, -10] });
+    marker.bindPopup(binPopup(b, obs));
+    marker.on("click", () => applyPick("bin", b.bin_id));
+    group("bins").addLayer(marker);
+  }
+
+  for (const t of snap.trucks) {
+    const ll = coords[t.current_location.node_id];
+    if (!ll) continue;
+    const col = TRUCK_COL[t.status] || "#94a3b8";
+    const html = `<span class="truckpill" style="border-color:${col};color:${col}">🚛 ${esc(t.truck_id)} ${esc(truckWord(t.status))}</span>`;
+    const mk = L.marker(ll, { icon: L.divIcon({ html, className: "truck-icon", iconSize: [0, 0] }), zIndexOffset: 900 });
+    mk.bindTooltip(`Truck ${t.truck_id} (${word(t.vehicle_type)}): ${truckWord(t.status)}. Load ${t.current_load_kg} of ${t.capacity_kg} kg. Route v${t.route_version}.`, { direction: "bottom", offset: [0, 8] });
+    group("trucks").addLayer(mk);
+    const path = (t.remaining_route || []).map((nid) => coords[nid]).filter(Boolean);
+    if (path.length > 1) {
+      const pl = L.polyline(path, { color: col, weight: 4, opacity: 0.85, dashArray: "3 7", lineCap: "round" });
+      pl.bindTooltip(`Truck ${t.truck_id} remaining route: ${t.remaining_route.join(" → ")}`, { sticky: true });
+      group("routes").addLayer(pl);
+    }
+  }
+
+  for (const n of snap.city.nodes) {
+    const ll = coords[n.node_id];
+    if (!ll) continue;
+    const mk = L.circleMarker(ll, { radius: 5, color: "#86acd0", weight: 2, fillColor: "#1a3350", fillOpacity: 1 });
+    const depot = (snap.depots || []).find((d) => d.node_id === n.node_id);
+    mk.bindTooltip(`${n.name} (${n.node_id}) — ${word(n.location_type)}${depot ? ` · depot ${word(depot.status)}` : ""}`, { direction: "top", offset: [0, -6] });
+    group("places").addLayer(mk);
+  }
+}
+
+function renderGeoMaps() {
+  const keys = [["simple", "mapSimple"], ["advanced", "mapAdv"]];
+  if (!window.L || !state.snapshot) {
+    keys.forEach(([, id]) => {
+      const wrap = $(id);
+      wrap.classList.remove("geo");
+      const g = wrap.querySelector(".geowrap");
+      if (g) g.hidden = true;
+      if (!window.L) {
+        const tog = wrap.querySelector("[data-geo-toggle]");
+        if (tog) { tog.disabled = true; tog.textContent = "🗺 Street map offline"; }
+      }
+    });
+    return;
+  }
+  keys.forEach(([key, id]) => {
+    const wrap = $(id);
+    ensureGeo(key, wrap);
+    const geoOn = GEO.mode === "street";
+    wrap.classList.toggle("geo", geoOn);
+    wrap.querySelector(".geowrap").hidden = !geoOn;
+    const tog = wrap.querySelector("[data-geo-toggle]");
+    if (tog) tog.textContent = geoOn ? "🗺 Schematic map" : "🗺 Street map";
+    if (geoOn && GEO.maps[key]) {
+      updateGeoMap(key);
+      GEO.maps[key].map.invalidateSize();
+    }
+  });
 }
 
 /* ---------- "What is happening" in plain words (simple view) ---------- */
@@ -1316,40 +1613,49 @@ $("evtForm").addEventListener("change", (e) => {
   if (e.target.id === "sfTick") state.planTick = Number(e.target.value) || 1;
 });
 
-function onMapClick(e) {
+function applyPick(kind, id) {
   const liveMode = state.pickMode === "live" && !!state.activeRun;
   const action = liveMode ? state.liveAction : state.evtAction;
   const msgId = liveMode ? "liveMsg" : "evtMsg";
   if (!action) { setMsg(msgId, "Pick an event type first, then click a road or trash can on the map."); return; }
   const cfg = SIMPLE_EVENTS[action];
-  const roadEl = e.target.closest("[data-road]");
-  const binEl = e.target.closest("[data-bin]");
-  if (roadEl && cfg.road) {
+  if (kind === "road" && cfg.road) {
     if (liveMode) {
-      state.livePickRoad = roadEl.dataset.road;
+      state.livePickRoad = id;
       state.livePickBin = null;
       renderLiveForm();
     } else {
-      state.pickRoad = roadEl.dataset.road;
+      state.pickRoad = id;
       state.pickBin = null;
       renderSimpleForm();
     }
     renderMap();
-    setMsg(msgId, `Picked road ${roadEl.dataset.road} on the map.`);
-  } else if (binEl && cfg.bin) {
+    setMsg(msgId, `Picked road ${id} on the map.`);
+  } else if (kind === "bin" && cfg.bin) {
     if (liveMode) {
-      state.livePickBin = binEl.dataset.bin;
+      state.livePickBin = id;
       state.livePickRoad = null;
       renderLiveForm();
     } else {
-      state.pickBin = binEl.dataset.bin;
+      state.pickBin = id;
       state.pickRoad = null;
       renderSimpleForm();
     }
     renderMap();
-    const picked = state.bins.find((b) => b.bin_id === binEl.dataset.bin);
-    setMsg(msgId, `Picked trash can ${binEl.dataset.bin}${picked ? ` (${nodeName(picked.location.node_id)})` : ""} on the map.`);
+    const picked = state.bins.find((b) => b.bin_id === id);
+    setMsg(msgId, `Picked trash can ${id}${picked ? ` (${nodeName(picked.location.node_id)})` : ""} on the map.`);
   }
+}
+
+function onMapClick(e) {
+  if (e.target.closest(".mapctl") || e.target.closest(".leaflet-container")) return;
+  const liveMode = state.pickMode === "live" && !!state.activeRun;
+  const action = liveMode ? state.liveAction : state.evtAction;
+  if (!action) { setMsg(liveMode ? "liveMsg" : "evtMsg", "Pick an event type first, then click a road or trash can on the map."); return; }
+  const roadEl = e.target.closest("[data-road]");
+  const binEl = e.target.closest("[data-bin]");
+  if (roadEl) applyPick("road", roadEl.dataset.road);
+  else if (binEl) applyPick("bin", binEl.dataset.bin);
 }
 
 ["mapSimple", "mapAdv"].forEach((id) => $(id).addEventListener("click", onMapClick));
@@ -1981,6 +2287,10 @@ try {
   if (saved === "light") { document.body.dataset.mode = "light"; $("modeBtn").textContent = "🌙 Dark mode"; }
   else { document.body.dataset.mode = "dark"; $("modeBtn").textContent = "☀️ Light mode"; }
 } catch (err) { document.body.dataset.mode = "dark"; $("modeBtn").textContent = "☀️ Light mode"; }
+try {
+  const savedMap = localStorage.getItem("swsMapMode");
+  if (savedMap === "svg") GEO.mode = "svg";
+} catch (err) { /* storage not available */ }
 
 refresh();
 setInterval(() => { if (!state.busy) refresh(); }, 5000);

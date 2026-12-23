@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "RouteSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "stop_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stop Ids",
+          "type": "array"
+        },
+        "road_node_path": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Road Node Path",
+          "type": "array"
+        }
+      },
+      "required": [
+        "road_node_path"
+      ],
+      "title": "RouteSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "command_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Command Id",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "DISPATCH_TRUCK",
+        "SET_ROUTE",
+        "MOVE_ONE_STEP",
+        "COLLECT_BIN",
+        "RETURN_TO_DEPOT",
+        "CANCEL_UNSTARTED_TASK"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "run_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "decision_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "truck_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Truck Id"
+    },
+    "bin_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bin Id"
+    },
+    "target_node_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Node Id"
+    },
+    "route": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RouteSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expected_route_version": {
+      "minimum": 0,
+      "title": "Expected Route Version",
+      "type": "integer"
+    },
+    "issued_at_sim_time": {
+      "minLength": 1,
+      "title": "Issued At Sim Time",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Code"
+    }
+  },
+  "required": [
+    "command_id",
+    "type",
+    "run_id",
+    "decision_id",
+    "expected_route_version",
+    "issued_at_sim_time",
+    "idempotency_key"
+  ],
+  "title": "ContractCommand",
+  "type": "object"
+}

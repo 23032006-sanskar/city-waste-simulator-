@@ -1,0 +1,67 @@
+{
+  "$defs": {
+    "ScenarioEventDocument": {
+      "properties": {
+        "tick": {
+          "minimum": 1,
+          "title": "Tick",
+          "type": "integer"
+        },
+        "action": {
+          "enum": [
+            "block_road",
+            "traffic_change",
+            "accident",
+            "truck_breakdown",
+            "weather_change",
+            "bin_waste_dump",
+            "flood_road",
+            "set_road_one_way",
+            "sensor_condition",
+            "worker_observation",
+            "bin_accessibility",
+            "truck_status",
+            "depot_status",
+            "generation_multiplier"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "tick",
+        "action",
+        "params"
+      ],
+      "title": "ScenarioEventDocument",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "scenario": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Scenario",
+      "type": "object"
+    },
+    "scripted_events": {
+      "items": {
+        "$ref": "#/$defs/ScenarioEventDocument"
+      },
+      "title": "Scripted Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "scenario",
+    "scripted_events"
+  ],
+  "title": "ScenarioDocument",
+  "type": "object"
+}

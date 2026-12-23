@@ -1,0 +1,520 @@
+{
+  "$defs": {
+    "LocationModel": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "lat",
+        "lng"
+      ],
+      "title": "LocationModel",
+      "type": "object"
+    },
+    "SnapshotBin": {
+      "properties": {
+        "bin_id": {
+          "title": "Bin Id",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/LocationModel"
+        },
+        "capacity_kg": {
+          "title": "Capacity Kg",
+          "type": "number"
+        },
+        "location_type": {
+          "title": "Location Type",
+          "type": "string"
+        },
+        "iot_available": {
+          "title": "Iot Available",
+          "type": "boolean"
+        },
+        "sensor_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sensor Id"
+        },
+        "last_observation_time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Observation Time"
+        },
+        "waste_type": {
+          "title": "Waste Type",
+          "type": "string"
+        },
+        "access_status": {
+          "title": "Access Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bin_id",
+        "location",
+        "capacity_kg",
+        "location_type",
+        "iot_available",
+        "waste_type",
+        "access_status"
+      ],
+      "title": "SnapshotBin",
+      "type": "object"
+    },
+    "SnapshotCity": {
+      "properties": {
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/SnapshotCityNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "roads": {
+          "items": {
+            "$ref": "#/$defs/SnapshotCityRoad"
+          },
+          "title": "Roads",
+          "type": "array"
+        },
+        "weather": {
+          "title": "Weather",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nodes",
+        "roads",
+        "weather"
+      ],
+      "title": "SnapshotCity",
+      "type": "object"
+    },
+    "SnapshotCityNode": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "location_type": {
+          "title": "Location Type",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "name",
+        "location_type",
+        "lat",
+        "lng"
+      ],
+      "title": "SnapshotCityNode",
+      "type": "object"
+    },
+    "SnapshotCityRoad": {
+      "properties": {
+        "road_id": {
+          "title": "Road Id",
+          "type": "string"
+        },
+        "start_node": {
+          "title": "Start Node",
+          "type": "string"
+        },
+        "end_node": {
+          "title": "End Node",
+          "type": "string"
+        },
+        "distance_km": {
+          "title": "Distance Km",
+          "type": "number"
+        },
+        "road_type": {
+          "title": "Road Type",
+          "type": "string"
+        },
+        "lane_count": {
+          "title": "Lane Count",
+          "type": "integer"
+        },
+        "speed_limit_kmph": {
+          "title": "Speed Limit Kmph",
+          "type": "integer"
+        },
+        "normal_travel_time_min": {
+          "title": "Normal Travel Time Min",
+          "type": "number"
+        },
+        "current_travel_time_min": {
+          "title": "Current Travel Time Min",
+          "type": "number"
+        },
+        "traffic_state": {
+          "title": "Traffic State",
+          "type": "string"
+        },
+        "road_status": {
+          "title": "Road Status",
+          "type": "string"
+        },
+        "one_way": {
+          "title": "One Way",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "road_id",
+        "start_node",
+        "end_node",
+        "distance_km",
+        "road_type",
+        "lane_count",
+        "speed_limit_kmph",
+        "normal_travel_time_min",
+        "current_travel_time_min",
+        "traffic_state",
+        "road_status",
+        "one_way"
+      ],
+      "title": "SnapshotCityRoad",
+      "type": "object"
+    },
+    "SnapshotConstraints": {
+      "properties": {
+        "tick_length_minutes": {
+          "title": "Tick Length Minutes",
+          "type": "integer"
+        },
+        "timezone_offset": {
+          "title": "Timezone Offset",
+          "type": "string"
+        },
+        "allowed_command_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Command Types",
+          "type": "array"
+        },
+        "cursor_field": {
+          "title": "Cursor Field",
+          "type": "string"
+        },
+        "horizon": {
+          "title": "Horizon",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tick_length_minutes",
+        "timezone_offset",
+        "allowed_command_types",
+        "cursor_field",
+        "horizon"
+      ],
+      "title": "SnapshotConstraints",
+      "type": "object"
+    },
+    "SnapshotDepot": {
+      "properties": {
+        "node_id": {
+          "title": "Node Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lng": {
+          "title": "Lng",
+          "type": "number"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "name",
+        "lat",
+        "lng",
+        "status"
+      ],
+      "title": "SnapshotDepot",
+      "type": "object"
+    },
+    "SnapshotEvent": {
+      "properties": {
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "event_type": {
+          "title": "Event Type",
+          "type": "string"
+        },
+        "entity_id": {
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "raw_data": {
+          "additionalProperties": true,
+          "title": "Raw Data",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sequence",
+        "event_id",
+        "timestamp",
+        "event_type",
+        "entity_id",
+        "raw_data"
+      ],
+      "title": "SnapshotEvent",
+      "type": "object"
+    },
+    "SnapshotObservation": {
+      "properties": {
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "bin_id": {
+          "title": "Bin Id",
+          "type": "string"
+        },
+        "sensor_reading_pct": {
+          "title": "Sensor Reading Pct",
+          "type": "number"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sequence",
+        "observation_id",
+        "timestamp",
+        "bin_id",
+        "sensor_reading_pct",
+        "source"
+      ],
+      "title": "SnapshotObservation",
+      "type": "object"
+    },
+    "SnapshotTruck": {
+      "properties": {
+        "truck_id": {
+          "title": "Truck Id",
+          "type": "string"
+        },
+        "capacity_kg": {
+          "title": "Capacity Kg",
+          "type": "number"
+        },
+        "current_load_kg": {
+          "title": "Current Load Kg",
+          "type": "number"
+        },
+        "current_location": {
+          "$ref": "#/$defs/LocationModel"
+        },
+        "vehicle_type": {
+          "title": "Vehicle Type",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "speed_kmph": {
+          "title": "Speed Kmph",
+          "type": "number"
+        },
+        "route_version": {
+          "title": "Route Version",
+          "type": "integer"
+        },
+        "remaining_route": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Remaining Route",
+          "type": "array"
+        }
+      },
+      "required": [
+        "truck_id",
+        "capacity_kg",
+        "current_load_kg",
+        "current_location",
+        "vehicle_type",
+        "status",
+        "speed_kmph",
+        "route_version",
+        "remaining_route"
+      ],
+      "title": "SnapshotTruck",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "contract_version": {
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "scenario_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scenario Id"
+    },
+    "tick": {
+      "title": "Tick",
+      "type": "integer"
+    },
+    "sim_time": {
+      "title": "Sim Time",
+      "type": "string"
+    },
+    "world_version": {
+      "title": "World Version",
+      "type": "integer"
+    },
+    "simulator_version": {
+      "title": "Simulator Version",
+      "type": "string"
+    },
+    "city": {
+      "$ref": "#/$defs/SnapshotCity"
+    },
+    "bins": {
+      "items": {
+        "$ref": "#/$defs/SnapshotBin"
+      },
+      "title": "Bins",
+      "type": "array"
+    },
+    "trucks": {
+      "items": {
+        "$ref": "#/$defs/SnapshotTruck"
+      },
+      "title": "Trucks",
+      "type": "array"
+    },
+    "depots": {
+      "items": {
+        "$ref": "#/$defs/SnapshotDepot"
+      },
+      "title": "Depots",
+      "type": "array"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/SnapshotObservation"
+      },
+      "title": "Observations",
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/SnapshotEvent"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "constraints": {
+      "$ref": "#/$defs/SnapshotConstraints"
+    }
+  },
+  "required": [
+    "contract_version",
+    "run_id",
+    "tick",
+    "sim_time",
+    "world_version",
+    "simulator_version",
+    "city",
+    "bins",
+    "trucks",
+    "depots",
+    "observations",
+    "events",
+    "constraints"
+  ],
+  "title": "PublicWorldSnapshot",
+  "type": "object"
+}

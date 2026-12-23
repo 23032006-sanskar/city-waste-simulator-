@@ -1,0 +1,8 @@
+profile:
+  id: template_city
+  name: Template city (replace with your own data)
+  version: 0.1.0
+  crs: EPSG:4326
+  snap_threshold_km: 0.25
+  tick_length_minutes: 5
+  ground_truth_source: synthetic_seed

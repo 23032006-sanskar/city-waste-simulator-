@@ -9,3 +9,15 @@ __pycache__/
 # Local benchmark results (runtime data)
 benchmark/runs.json
 benchmark/runs.json.tmp
+
+# Local secrets and source archives
+.env
+dist/
+*.zip
+
+# Imported city profiles are runtime data (demo and template are tracked)
+city_profiles/*/
+!city_profiles/bhubaneswar_demo/
+!city_profiles/_template/
+city_profiles/*.json
+city_profiles/*.yaml

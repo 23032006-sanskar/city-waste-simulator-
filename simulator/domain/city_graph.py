@@ -26,6 +26,7 @@ class Road:
     current_travel_time_min: float = field(init=False, default=0.0)
     traffic_state: TrafficState = TrafficState.LOW
     road_status: RoadStatus = RoadStatus.OPEN
+    one_way: bool = False
 
     def __post_init__(self) -> None:
         self.current_travel_time_min = self.normal_travel_time_min
@@ -92,6 +93,7 @@ class CityGraph:
                     lane_count=r["lane_count"],
                     speed_limit_kmph=r["speed_limit_kmph"],
                     normal_travel_time_min=r["normal_travel_time_min"],
+                    one_way=bool(r.get("one_way", False)),
                 )
             )
 

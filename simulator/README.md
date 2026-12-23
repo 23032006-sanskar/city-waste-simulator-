@@ -2,7 +2,9 @@
 
 This is a deterministic FastAPI simulator for a small Bhubaneswar-inspired waste collection world. It was first named Smart Waste Collection Simulator; it is now called City Waste Simulator in the dashboard, the API docs and this README. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
 
-Status: Phases 1–8 are complete, plus testing tools: batch raw-event injection, saving custom scenarios, a reset endpoint, timed benchmark runs, and an auto-test relay for external decision apps. All 128 tests pass (2 third-party deprecation warnings). The `/dashboard/` page is a guided simple view for normal users: 4 plain summary cards, an offline SVG city map with plain-word labels and bin % numbers, and a 5-step test flow:
+Status: Phases 1–8 are complete, plus the v1 integration upgrade: a versioned contract under `/api/v1`, mechanical command checks (route versions, one-way roads, flooded roads, bin access, capacity, depot state), richer scenarios and sensor faults, city profile import, a deterministic run/replay/compare harness with export, relay security, and a Leaflet street map in the dashboard (with the SVG schematic map as fallback). All 212 tests pass (2 third-party deprecation warnings).
+
+The `/dashboard/` page is a guided simple view for normal users: 4 plain summary cards, a street map (OpenStreetMap tiles, layer toggles, bin clustering, popups, route lines) with one-click switch to the schematic SVG map, and a 5-step test flow:
 
 1. **Add scenarios** — add as many saved scenarios as you want to one test plan.
 2. **Add events on roads and trash cans** — choose a step, a place (pick a road or a trash can on the map or in the list) and add as many events as you want.
@@ -42,7 +44,20 @@ Open `http://127.0.0.1:8000/dashboard/` and API documentation at `http://127.0.0
 
 It listens on `http://127.0.0.1:9000/decide`. Then open the dashboard Simple view, build your plan (any number of scenarios and events), in Step 3 choose mode **Auto**, enter that URL and press **▶ Start timer**. The simulator sends public facts to the URL every round, applies the commands it returns, and saves a factual result (time, steps, commands, trash cans taken, collections). Press **■ Stop timer** at any time; the test also stops by itself when all 16 trash cans are taken. Replace `decide()` with your own logic. See **? Manual** → section 9 for the full contract.
 
+## Upgrade documentation (v1 contract)
+
+- `contracts/` — versioned JSON Schemas (`1.0`), contract README and summary OpenAPI.
+- `docs/ARCHITECTURE.md` — layers, public/hidden boundary, state and profiles.
+- `docs/API_CONTRACT.md` — v1 endpoints, decision response, commands, idempotency, errors.
+- `docs/CITY_IMPORT.md` — GeoJSON/CSV/JSON/YAML city bundles, validation, snapping, activation.
+- `docs/SCENARIO_AUTHORING.md` — all 14 scenario actions and strict validation.
+- `docs/BENCHMARK_METHODOLOGY.md` — runs, metric groups, relay, export, compare, replay, security.
+- `examples/contract_decision_app.py` — system-agnostic example decision app for the v1 relay (port 9100, `/decide`).
+- `.env.example` — optional environment variables (token, relay rules, limits).
+
 ## Main API groups
+
+- v1 contract (`/api/v1`, legacy routes below stay unchanged): `GET /api/v1/world/snapshot`, `GET /api/v1/world/changes?since_sequence=`, `POST /api/v1/simulation/tick`, `GET /api/v1/observations`, `GET /api/v1/events`, `POST /api/v1/commands`, `/api/v1/runs*` (start, finish, list, export json/csv, compare, replay), `POST /api/v1/benchmark/auto`, `POST /api/v1/benchmark/auto-start`, `GET/POST /api/v1/scenarios/*`, `GET/POST /api/v1/city-profiles*`, `GET /api/v1/health`, `GET /api/v1/meta`
 
 - Public reads: `/city/state`, `/bins`, `/trucks`, `/observations`, `/events`
 - Simulation: `POST /simulation/tick`, `POST /simulation/reset` (clean world start; blocked with 409 while a test is running)
@@ -64,4 +79,12 @@ Or in Git Bash:
 .venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"
 ```
 
-Expected result: 128 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
+Expected result: 212 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
+
+Clean source ZIP (no venvs, caches, secrets or run data):
+
+```bash
+.venv314/Scripts/python.exe scripts/make_source_zip.py
+```
+
+It writes `dist/city-waste-simulator-source.zip`.

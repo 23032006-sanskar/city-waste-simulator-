@@ -1,0 +1,8 @@
+profile:
+  id: bhubaneswar_demo
+  name: Bhubaneswar demo area (synthetic reference geography)
+  version: 1.0.0
+  crs: EPSG:4326
+  snap_threshold_km: 0.35
+  tick_length_minutes: 5
+  ground_truth_source: config_seed

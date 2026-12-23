@@ -5,30 +5,20 @@ RESPONSIBILITY: read a bin's current HIDDEN ground truth (actual fill,
 actual sensor condition) and produce an OBSERVATION -- what the simulated
 sensor reports -- which may differ from the truth. Nothing more.
 
-THIS MODULE DOES NOT:
-  - correct, smooth, or intelligently adjust a reading;
-  - classify or detect that a sensor is faulty for the benefit of any
-    consumer (it uses the hidden actual_sensor_condition only to decide
-    ITS OWN generation behavior -- that fact is never exposed);
-  - estimate, predict, or score confidence/risk/priority;
-  - decide which bin needs attention or trigger any downstream action.
+It never corrects, smooths, classifies or reasons about a reading. The
+hidden condition only selects which deterministic fault behaviour is used
+to generate the raw reading.
 
-FAULT MODEL (Phase 4 spec Section 5): only one fault archetype is
-implemented -- a deterministic systematic bias, triggered when
-actual_sensor_condition != NORMAL (in the current seed data, specifically
-WRONG_READING is used; see config/bins_trucks_config.yaml). The other six
-SensorCondition enum values (NOISY, STUCK, SPIKE, DRIFT, OFFLINE, DELAYED)
-already exist on the model from Phase 2 but have no distinct behavior
-implemented here -- building a distinct, correct simulation of each would
-add complexity beyond what Phase 4 requires. If a future phase needs
-those distinct behaviors, they belong there, not retrofitted here.
-
-DETERMINISM: all randomness is a pure function of (bin_id, tick_number) or
-(bin_id alone, for the constant per-bin fault bias), via a stable
-SHA-256-derived seed -- NOT Python's built-in hash() (which is randomized
-per-process) and NOT global random state. This guarantees two identical
-simulation runs produce identical observation sequences with no external
-seed parameter needed.
+DETERMINISM: all randomness is a pure function of (bin_id, tick_number)
+via a stable SHA-256-derived seed. Fault behaviours:
+  NORMAL        small noise around actual fill
+  NOISY         larger noise around actual fill
+  WRONG_READING constant systematic bias below actual fill
+  STUCK         the same reading every tick (first reading is kept)
+  SPIKE         occasional large jump above actual fill
+  DRIFT         slow downward divergence that grows with tick number
+  OFFLINE       no observation is produced
+  DELAYED       the reading from the previous tick is reported
 """
 
 import hashlib
@@ -40,7 +30,11 @@ from ground_truth.ground_truth_store import GroundTruthStore
 from observations.observation import Observation
 
 _HEALTHY_NOISE_RANGE_PCT = (-2.0, 2.0)
+_NOISY_RANGE_PCT = (-8.0, 8.0)
 _FAULT_BIAS_RANGE_PCT = (-25.0, -10.0)  # systematic under-reporting bias
+_SPIKE_RANGE_PCT = (25.0, 45.0)
+_DRIFT_PER_TICK_PCT = 0.5
+_DRIFT_MAX_PCT = 35.0
 _FAULTY_SENSOR_BIN_IDS = {"B7", "B14"}
 
 
@@ -52,60 +46,94 @@ def _seeded_random(*parts: str) -> random.Random:
 
 
 class SensorEngine:
-    def __init__(self, ground_truth_store: GroundTruthStore) -> None:
+    def __init__(
+        self,
+        ground_truth_store: GroundTruthStore,
+        faulty_bin_ids=None,
+        noisy_bin_ids=None,
+    ) -> None:
         self._store = ground_truth_store
+        self._faulty_bin_ids = (
+            set(_FAULTY_SENSOR_BIN_IDS) if faulty_bin_ids is None else set(faulty_bin_ids)
+        )
+        self._noisy_bin_ids = set(noisy_bin_ids or ())
+        self._stuck_values: dict[str, float] = {}
+        self._delayed_values: dict[str, float] = {}
 
     def generate_observation(
         self, bin_public: BinPublic, tick_number: int, sim_datetime_iso: str
     ) -> "Observation | None":
-        """
-        Returns an Observation for the given bin at the given tick, or
-        None if the bin has no sensor (iot_available is False -- non-IoT
-        bins produce no sensor observations in Phase 4; that is a
-        different, later engine per the original project spec).
-        """
         if not bin_public.iot_available:
+            return None
+        if bin_public.access_status == "REMOVED":
             return None
 
         ground_truth = self._store.get_bin_ground_truth(bin_public.bin_id)
-        actual_fill_pct = ground_truth.actual_fill_pct
+        actual = ground_truth.actual_fill_pct
+        condition = ground_truth.actual_sensor_condition
+        if condition == SensorCondition.NORMAL:
+            if bin_public.bin_id in self._faulty_bin_ids:
+                condition = SensorCondition.WRONG_READING
+            elif bin_public.bin_id in self._noisy_bin_ids:
+                condition = SensorCondition.NOISY
 
-        if bin_public.bin_id not in _FAULTY_SENSOR_BIN_IDS:
-            reading = self._healthy_reading(
-                bin_public.bin_id, tick_number, actual_fill_pct
-            )
-        else:
-            reading = self._faulty_reading(bin_public.bin_id, actual_fill_pct)
-
+        reading = self._reading(condition, bin_public.bin_id, tick_number, actual)
+        if reading is None:
+            return None
         return Observation(
             observation_id=f"OBS-{bin_public.bin_id}-{tick_number}",
             timestamp=sim_datetime_iso,
             bin_id=bin_public.bin_id,
             sensor_reading_pct=reading,
+            source="SENSOR",
         )
+
+    def _reading(
+        self,
+        condition: SensorCondition,
+        bin_id: str,
+        tick_number: int,
+        actual_fill_pct: float,
+    ) -> "float | None":
+        if condition == SensorCondition.OFFLINE:
+            return None
+        if condition == SensorCondition.STUCK:
+            if bin_id not in self._stuck_values:
+                self._stuck_values[bin_id] = round(max(0.0, min(100.0, actual_fill_pct)), 1)
+            return self._stuck_values[bin_id]
+        if condition == SensorCondition.DRIFT:
+            offset = min(_DRIFT_MAX_PCT, _DRIFT_PER_TICK_PCT * tick_number)
+            return round(max(0.0, min(100.0, actual_fill_pct - offset)), 1)
+        if condition == SensorCondition.DELAYED:
+            previous = self._delayed_values.get(bin_id)
+            self._delayed_values[bin_id] = actual_fill_pct
+            value = actual_fill_pct if previous is None else previous
+            return round(max(0.0, min(100.0, value)), 1)
+        if condition == SensorCondition.SPIKE:
+            rng = _seeded_random(bin_id, "spike", str(tick_number))
+            if rng.random() < 0.35:
+                reading = actual_fill_pct + rng.uniform(*_SPIKE_RANGE_PCT)
+                return round(max(0.0, min(100.0, reading)), 1)
+            return self._healthy_reading(bin_id, tick_number, actual_fill_pct)
+        if condition == SensorCondition.WRONG_READING:
+            return self._faulty_reading(bin_id, actual_fill_pct)
+        if condition == SensorCondition.NOISY:
+            rng = _seeded_random(bin_id, "noisy", str(tick_number))
+            reading = actual_fill_pct + rng.uniform(*_NOISY_RANGE_PCT)
+            return round(max(0.0, min(100.0, reading)), 1)
+        return self._healthy_reading(bin_id, tick_number, actual_fill_pct)
 
     def _healthy_reading(
         self, bin_id: str, tick_number: int, actual_fill_pct: float
     ) -> float:
-        """
-        Normal measurement noise: a small, deterministic-per-tick offset
-        around the actual value. Not a correction, not smoothing -- a
-        single noisy read, exactly as a real sensor would produce.
-        """
+        """Normal measurement noise: a small, deterministic-per-tick offset."""
         rng = _seeded_random(bin_id, "healthy", str(tick_number))
         noise = rng.uniform(*_HEALTHY_NOISE_RANGE_PCT)
         reading = actual_fill_pct + noise
         return round(max(0.0, min(100.0, reading)), 1)
 
     def _faulty_reading(self, bin_id: str, actual_fill_pct: float) -> float:
-        """
-        Systematic bias fault: a fixed (per-bin, constant across ticks)
-        negative offset applied to the actual value. The bias magnitude is
-        deterministic per bin_id, not re-rolled every tick -- a faulty
-        sensor is consistently wrong in the same direction, not randomly
-        wrong each time, matching the Phase 4 spec's example (actual 82%,
-        faulty reading 61%: a constant systematic under-report).
-        """
+        """Systematic bias fault: a fixed negative offset for this bin."""
         rng = _seeded_random(bin_id, "fault_bias")
         bias = rng.uniform(*_FAULT_BIAS_RANGE_PCT)
         reading = actual_fill_pct + bias

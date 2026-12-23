@@ -1,0 +1,2 @@
+truck_id,capacity_kg,current_load_kg,current_node_id,vehicle_type,status,speed_kmph,allowed_waste_types
+T1,1500,0,N1,MINI_TRUCK,AVAILABLE,30,MIXED|ORGANIC

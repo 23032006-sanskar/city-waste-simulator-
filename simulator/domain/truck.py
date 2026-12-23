@@ -12,8 +12,9 @@ execution exists yet -- current_node_id never changes after startup in
 this phase.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
+from typing import List, Optional
 
 
 class VehicleType(str, Enum):
@@ -43,6 +44,8 @@ class TruckStatus(str, Enum):
     BROKEN = "BROKEN"
     UNAVAILABLE = "UNAVAILABLE"
     BLOCKED_ON_ROUTE = "BLOCKED_ON_ROUTE"
+    DELAYED = "DELAYED"
+    MAINTENANCE = "MAINTENANCE"
 
 
 @dataclass
@@ -54,9 +57,13 @@ class TruckPublic:
     vehicle_type: VehicleType
     status: TruckStatus
     speed_kmph: float
+    allowed_waste_types: Optional[List[str]] = field(default=None)
 
     @classmethod
     def from_config_entry(cls, entry: dict) -> "TruckPublic":
+        allowed = entry.get("allowed_waste_types")
+        if isinstance(allowed, str):
+            allowed = [part.strip() for part in allowed.split("|") if part.strip()]
         return cls(
             truck_id=entry["truck_id"],
             capacity_kg=entry["capacity_kg"],
@@ -65,4 +72,5 @@ class TruckPublic:
             vehicle_type=VehicleType(entry["vehicle_type"]),
             status=TruckStatus(entry["status"]),
             speed_kmph=entry["speed_kmph"],
+            allowed_waste_types=list(allowed) if allowed else None,
         )

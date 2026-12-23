@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: City Waste Simulator integration contract (v1)
+  version: "1.0"
+  description: >
+    Public world facts, mechanical command execution and run management for
+    external decision systems. JSON Schema files in this folder are the
+    detailed source of truth for payloads.
+servers:
+  - url: http://127.0.0.1:8000
+    description: Local simulator
+paths:
+  /api/v1/health:
+    get:
+      summary: Contract health and versions
+      responses:
+        "200":
+          description: OK
+  /api/v1/meta:
+    get:
+      summary: Contract metadata and allowed command types
+      responses:
+        "200":
+          description: OK
+  /api/v1/world/snapshot:
+    get:
+      summary: Canonical public world snapshot
+      responses:
+        "200":
+          description: Public world facts (see public-world.schema.json)
+  /api/v1/world/changes:
+    get:
+      summary: Incremental changes since a sequence cursor
+      parameters:
+        - {name: since_sequence, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        "200":
+          description: Events and observations after the cursor plus current state
+  /api/v1/observations:
+    get:
+      summary: Raw observations (sensor and worker)
+      parameters:
+        - {name: since_sequence, in: query, schema: {type: integer, minimum: 0}}
+        - {name: bin_id, in: query, schema: {type: string}}
+        - {name: source, in: query, schema: {type: string, enum: [SENSOR, WORKER]}}
+      responses:
+        "200":
+          description: Observation records
+  /api/v1/events:
+    get:
+      summary: Raw public events
+      parameters:
+        - {name: since_sequence, in: query, schema: {type: integer, minimum: 0}}
+        - {name: type, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Event records
+  /api/v1/simulation/tick:
+    post:
+      summary: Advance the simulation clock by one tick
+      responses:
+        "200":
+          description: New tick and world version
+  /api/v1/scenarios/actions:
+    get:
+      summary: List scenario action names
+      responses:
+        "200":
+          description: Action names
+  /api/v1/scenarios/library:
+    get:
+      summary: List library scenario files
+      responses:
+        "200":
+          description: Library entries
+  /api/v1/scenarios/validate:
+    post:
+      summary: Validate a scenario document without loading it
+      responses:
+        "200":
+          description: Valid scenario summary
+        "422":
+          description: Invalid scenario
+  /api/v1/commands:
+    post:
+      summary: Send one decision response and receive one result per command
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "decision-response.schema.json"}
+      responses:
+        "200":
+          description: Per-command results (see command-result.schema.json)
+        "409":
+          description: State conflict (stale decision, run mismatch, no active run)
+        "422":
+          description: Malformed payload
+  /api/v1/runs:
+    get:
+      summary: List runs
+      responses:
+        "200":
+          description: Active and finished runs
+    post:
+      summary: Start a manual v1 run
+      responses:
+        "200":
+          description: Created run
+  /api/v1/runs/{run_id}/finish:
+    post:
+      summary: Finish a run and save factual metrics
+      responses:
+        "200":
+          description: Finished run
+  /api/v1/runs/{run_id}/export:
+    get:
+      summary: Export run bundle (json) or event timeline (csv)
+      parameters:
+        - {name: format, in: query, schema: {type: string, enum: [json, csv]}}
+      responses:
+        "200":
+          description: Run bundle or CSV timeline
+  /api/v1/runs/{run_id}/replay:
+    post:
+      summary: Reset world and load the saved run plan (no decisions replayed)
+      responses:
+        "200":
+          description: Loaded plan summary
+        "409":
+          description: A run is active
+  /api/v1/runs/compare:
+    post:
+      summary: Raw metric comparison for several stored runs
+      responses:
+        "200":
+          description: Metric rows without score or ranking
+  /api/v1/benchmark/auto:
+    post:
+      summary: Run the contract auto relay once (sync)
+      responses:
+        "200":
+          description: Finished run with facts and errors
+        "422":
+          description: Invalid decision URL or body
+  /api/v1/benchmark/auto-start:
+    post:
+      summary: Start the contract auto relay in a background worker
+      responses:
+        "200":
+          description: Created run (finish with /api/v1/runs/{run_id}/finish)
+  /api/v1/city-profiles:
+    get:
+      summary: List city profiles
+      responses:
+        "200":
+          description: Profiles
+  /api/v1/city-profiles/validate:
+    post:
+      summary: Validate a city bundle without activating it
+      responses:
+        "200":
+          description: Validation report and preview
+  /api/v1/city-profiles/import:
+    post:
+      summary: Validate and save a city bundle as a profile
+      responses:
+        "200":
+          description: Imported profile
+        "422":
+          description: Invalid bundle (with report)
+  /api/v1/city-profiles/{name}/activate:
+    post:
+      summary: Reset the world with the named profile
+      responses:
+        "200":
+          description: Activated profile info
+        "409":
+          description: A run is active

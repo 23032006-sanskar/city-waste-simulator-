@@ -1,0 +1,2 @@
+bin_id,node_id,capacity_kg,location_type,iot_available,sensor_id,waste_type,access_status
+B1,N3,240,RESIDENTIAL,True,SNS-B1,MIXED,ACCESSIBLE

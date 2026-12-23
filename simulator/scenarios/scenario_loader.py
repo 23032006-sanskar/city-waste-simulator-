@@ -7,9 +7,16 @@ import yaml
 
 from domain.bin import BinPublic
 from domain.city_graph import CityGraph
-from domain.enums import TrafficState
+from domain.enums import LocationType, TrafficState
 from domain.truck import TruckPublic
 from scenarios.scenario import Scenario, ScenarioActionType, ScheduledScenarioAction
+
+_SENSOR_CONDITIONS = {
+    "NORMAL", "NOISY", "STUCK", "SPIKE", "DRIFT", "WRONG_READING", "OFFLINE", "DELAYED",
+}
+_ACCESS_STATUSES = {"ACCESSIBLE", "INACCESSIBLE", "REMOVED"}
+_TRUCK_STATUSES = {"AVAILABLE", "DELAYED", "UNAVAILABLE", "MAINTENANCE", "BROKEN"}
+_DEPOT_STATUSES = {"OPEN", "CLOSED"}
 
 
 class ScenarioValidationError(ValueError):
@@ -90,6 +97,8 @@ class ScenarioLoader:
             ScenarioActionType.BLOCK_ROAD,
             ScenarioActionType.TRAFFIC_CHANGE,
             ScenarioActionType.ACCIDENT,
+            ScenarioActionType.FLOOD_ROAD,
+            ScenarioActionType.SET_ROAD_ONE_WAY,
         }:
             road_id = self._required_string(index, params, "road_id")
             if road_id not in self._city_graph.roads:
@@ -100,6 +109,24 @@ class ScenarioLoader:
         if action_type == ScenarioActionType.BLOCK_ROAD:
             return {
                 "road_id": params["road_id"],
+                "reason": self._optional_string(params, "reason", "SCENARIO"),
+            }
+
+        if action_type == ScenarioActionType.FLOOD_ROAD:
+            return {
+                "road_id": params["road_id"],
+                "reason": self._optional_string(params, "reason", "FLOODING"),
+            }
+
+        if action_type == ScenarioActionType.SET_ROAD_ONE_WAY:
+            one_way = params.get("one_way", True)
+            if not isinstance(one_way, bool):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.one_way must be true or false"
+                )
+            return {
+                "road_id": params["road_id"],
+                "one_way": one_way,
                 "reason": self._optional_string(params, "reason", "SCENARIO"),
             }
 
@@ -129,13 +156,22 @@ class ScenarioLoader:
             }
 
         if action_type == ScenarioActionType.TRUCK_BREAKDOWN:
-            truck_id = self._required_string(index, params, "truck_id")
-            if truck_id not in self._truck_ids:
+            truck_id = self._required_truck(index, params)
+            return {
+                "truck_id": truck_id,
+                "reason": self._optional_string(params, "reason", "SCENARIO"),
+            }
+
+        if action_type == ScenarioActionType.TRUCK_STATUS:
+            truck_id = self._required_truck(index, params)
+            status = self._required_string(index, params, "status")
+            if status not in _TRUCK_STATUSES:
                 raise ScenarioValidationError(
-                    f"scripted_events[{index}] references unknown truck_id: {truck_id}"
+                    f"scripted_events[{index}].params.status is invalid: {status}"
                 )
             return {
                 "truck_id": truck_id,
+                "status": status,
                 "reason": self._optional_string(params, "reason", "SCENARIO"),
             }
 
@@ -143,11 +179,7 @@ class ScenarioLoader:
             return {"weather": self._required_string(index, params, "weather")}
 
         if action_type == ScenarioActionType.BIN_WASTE_DUMP:
-            bin_id = self._required_string(index, params, "bin_id")
-            if bin_id not in self._bin_ids:
-                raise ScenarioValidationError(
-                    f"scripted_events[{index}] references unknown bin_id: {bin_id}"
-                )
+            bin_id = self._required_bin(index, params)
             added_kg = params.get("added_kg")
             if (
                 isinstance(added_kg, bool)
@@ -164,7 +196,93 @@ class ScenarioLoader:
                 "reason": self._optional_string(params, "reason", "SCENARIO"),
             }
 
+        if action_type == ScenarioActionType.SENSOR_CONDITION:
+            bin_id = self._required_bin(index, params)
+            condition = self._required_string(index, params, "condition")
+            if condition not in _SENSOR_CONDITIONS:
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.condition is invalid: {condition}"
+                )
+            return {"bin_id": bin_id, "condition": condition}
+
+        if action_type == ScenarioActionType.WORKER_OBSERVATION:
+            bin_id = self._required_bin(index, params)
+            reading = params.get("reported_fill_pct")
+            if (
+                isinstance(reading, bool)
+                or not isinstance(reading, (int, float))
+                or reading < 0
+                or reading > 100
+            ):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.reported_fill_pct must be between 0 and 100"
+                )
+            note = params.get("note", "")
+            if not isinstance(note, str):
+                raise ScenarioValidationError(f"scripted_events[{index}].params.note must be a string")
+            return {"bin_id": bin_id, "reported_fill_pct": float(reading), "note": note}
+
+        if action_type == ScenarioActionType.BIN_ACCESSIBILITY:
+            bin_id = self._required_bin(index, params)
+            access_status = self._required_string(index, params, "access_status")
+            if access_status not in _ACCESS_STATUSES:
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.access_status is invalid: {access_status}"
+                )
+            return {
+                "bin_id": bin_id,
+                "access_status": access_status,
+                "reason": self._optional_string(params, "reason", "SCENARIO"),
+            }
+
+        if action_type == ScenarioActionType.DEPOT_STATUS:
+            status = self._required_string(index, params, "status")
+            if status not in _DEPOT_STATUSES:
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.status is invalid: {status}"
+                )
+            return {"status": status, "reason": self._optional_string(params, "reason", "SCENARIO")}
+
+        if action_type == ScenarioActionType.GENERATION_MULTIPLIER:
+            multiplier = params.get("multiplier")
+            if (
+                isinstance(multiplier, bool)
+                or not isinstance(multiplier, (int, float))
+                or multiplier <= 0
+                or multiplier > 50
+            ):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.multiplier must be greater than 0 (max 50)"
+                )
+            location_type = params.get("location_type")
+            if location_type is not None:
+                if not isinstance(location_type, str) or location_type not in {item.value for item in LocationType}:
+                    raise ScenarioValidationError(
+                        f"scripted_events[{index}].params.location_type is invalid: {location_type}"
+                    )
+            return {
+                "multiplier": float(multiplier),
+                "location_type": location_type,
+                "reason": self._optional_string(params, "reason", "SCENARIO"),
+            }
+
         raise ScenarioValidationError(f"scripted_events[{index}] has unsupported action")
+
+    def _required_truck(self, index: int, params: Dict[str, Any]) -> str:
+        truck_id = self._required_string(index, params, "truck_id")
+        if truck_id not in self._truck_ids:
+            raise ScenarioValidationError(
+                f"scripted_events[{index}] references unknown truck_id: {truck_id}"
+            )
+        return truck_id
+
+    def _required_bin(self, index: int, params: Dict[str, Any]) -> str:
+        bin_id = self._required_string(index, params, "bin_id")
+        if bin_id not in self._bin_ids:
+            raise ScenarioValidationError(
+                f"scripted_events[{index}] references unknown bin_id: {bin_id}"
+            )
+        return bin_id
 
     @staticmethod
     def _required_string(index: int, params: Dict[str, Any], key: str) -> str:

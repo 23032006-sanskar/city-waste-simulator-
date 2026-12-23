@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "R1",
+      "properties": {
+        "road_id": "R1",
+        "start_node": "N1",
+        "end_node": "N2",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.91,
+        "distance_km": 0.457,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8,
+            20.3
+          ],
+          [
+            85.803,
+            20.303
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "R2",
+      "properties": {
+        "road_id": "R2",
+        "start_node": "N2",
+        "end_node": "N3",
+        "road_type": "LOCAL",
+        "lane_count": 2,
+        "speed_limit_kmph": 30,
+        "normal_travel_time_min": 0.91,
+        "distance_km": 0.457,
+        "one_way": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.803,
+            20.303
+          ],
+          [
+            85.806,
+            20.306
+          ]
+        ]
+      }
+    }
+  ]
+}

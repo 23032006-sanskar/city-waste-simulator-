@@ -1,0 +1,197 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "N1",
+      "properties": {
+        "node_id": "N1",
+        "name": "KIIT Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8158,
+          20.355
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N2",
+      "properties": {
+        "node_id": "N2",
+        "name": "KIIT Campus",
+        "location_type": "SCHOOL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8189,
+          20.3561
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N3",
+      "properties": {
+        "node_id": "N3",
+        "name": "Patia Market",
+        "location_type": "MARKET"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8079,
+          20.3502
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N4",
+      "properties": {
+        "node_id": "N4",
+        "name": "Patia Residential Block",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8112,
+          20.3486
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N5",
+      "properties": {
+        "node_id": "N5",
+        "name": "Kalarahanga",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8033,
+          20.3612
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N6",
+      "properties": {
+        "node_id": "N6",
+        "name": "Damana",
+        "location_type": "RESIDENTIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8201,
+          20.3465
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N7",
+      "properties": {
+        "node_id": "N7",
+        "name": "KIMS Hospital Zone",
+        "location_type": "HOSPITAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8142,
+          20.3529
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N8",
+      "properties": {
+        "node_id": "N8",
+        "name": "Patia Commercial Strip",
+        "location_type": "COMMERCIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8095,
+          20.3518
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N9",
+      "properties": {
+        "node_id": "N9",
+        "name": "Chandrasekharpur Commercial",
+        "location_type": "COMMERCIAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8167,
+          20.3441
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N10",
+      "properties": {
+        "node_id": "N10",
+        "name": "Waste Collection Depot",
+        "location_type": "DEPOT"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8055,
+          20.3475
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N11",
+      "properties": {
+        "node_id": "N11",
+        "name": "Infocity Square",
+        "location_type": "INTERSECTION"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8121,
+          20.3391
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "N12",
+      "properties": {
+        "node_id": "N12",
+        "name": "Community Public Park",
+        "location_type": "PUBLIC_AREA"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.821,
+          20.3545
+        ]
+      }
+    }
+  ]
+}
