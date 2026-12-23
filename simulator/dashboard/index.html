@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Waste Simulator</title>
+<title>City Waste Simulator</title>
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -180,16 +180,28 @@
   .kpi .k, .kpi .v small, .step p, .man .lead { color: var(--tx-dim); }
   .guide select, .guide input, .formrow select, .formrow input, .sidefoot select, .ghost, .man td, .man th, .plainfeed li, .finalbox, .callout, .man p, .man li { color: var(--tx); }
   .ghost.on { color: #04211d; }
-  .formrow label, .ctlmsg, .scnmsg, .muted, .evrow .edet, .act .params, .scnbox .muted, .chk, .tab, .kv span, .plainfeed li .ptime, .plainfeed li.empty, .empty, .evrow .etime, .sec, .lbl, .man .toc a { color: var(--tx-soft); }
+  .formrow label, .ctlmsg, .scnmsg, .muted, .evrow .edet, .act .params, .scnbox .muted, .chk, .tab, .kv span, .plainfeed li .ptime, .plainfeed li.empty, .empty, .evrow .etime, .sec, .lbl, .note, .pnote, .planlist .pempty { color: var(--tx-soft); }
+  .eid { color: var(--tx-faint); font-weight: 500; }
+  .note, .pnote { font-size: 11.5px; }
+  .pnote { font-size: 11px; }
   .man .toc a { color: #5eead4; }
 
   /* ---------- light mode ---------- */
   body[data-mode="light"] { background: #eef3f8; }
+  body[data-mode="light"][data-txt="soft"] { --tx: #22303c; --tx-strong: #0b1520; --tx-dim: #485a6b; --tx-soft: #566a7d; --tx-faint: #647a8e; --tx-node: #1e3a52; }
+  body[data-mode="light"][data-txt="white"] { --tx: #111827; --tx-strong: #000000; --tx-dim: #374151; --tx-soft: #4b5563; --tx-faint: #6b7280; --tx-node: #1f2937; }
+  body[data-mode="light"][data-txt="ice"] { --tx: #0c3b5e; --tx-strong: #06263e; --tx-dim: #27587b; --tx-soft: #366a8c; --tx-faint: #457a9d; --tx-node: #123e5f; }
+  body[data-mode="light"][data-txt="mint"] { --tx: #0f4a3b; --tx-strong: #063227; --tx-dim: #2a6455; --tx-soft: #3a7364; --tx-faint: #4a8273; --tx-node: #17493d; }
+  body[data-mode="light"][data-txt="cream"] { --tx: #5a3d12; --tx-strong: #3d2707; --tx-dim: #7a5a2b; --tx-soft: #876838; --tx-faint: #94764a; --tx-node: #5c421c; }
+  body[data-mode="light"][data-txt="rose"] { --tx: #6b1f3d; --tx-strong: #4a0f27; --tx-dim: #8a3a58; --tx-soft: #984a66; --tx-faint: #a65973; --tx-node: #6d2643; }
   body[data-mode="light"] .top, body[data-mode="light"] .tabs, body[data-mode="light"] .sidefoot, body[data-mode="light"] .manual { background: #ffffff; border-color: #d3dee9; }
   body[data-mode="light"] .kpis, body[data-mode="light"] .side { background: #f6f9fc; border-color: #d3dee9; }
   body[data-mode="light"] .guide, body[data-mode="light"] .mapwrap { background: #eef3f8; }
   body[data-mode="light"] .legend { background: #ffffffee; border-color: #c9d8e6; color: var(--tx); box-shadow: 0 6px 18px #8aa2b933; }
   body[data-mode="light"] .legtitle { color: #5a7189; }
+  body[data-mode="light"] .fontpick { color: #46586a; }
+  body[data-mode="light"] .callout { background: #f4f8fb; }
+  body[data-mode="light"] .toc a:hover { background: #e3f2f1; }
   body[data-mode="light"] .chip, body[data-mode="light"] .kpi, body[data-mode="light"] .step, body[data-mode="light"] .ghost, body[data-mode="light"] .stepbtn, body[data-mode="light"] .navbtn, body[data-mode="light"] .loadbtn, body[data-mode="light"] .fontpick select, body[data-mode="light"] .guide select, body[data-mode="light"] .guide input, body[data-mode="light"] .formrow select, body[data-mode="light"] .formrow input, body[data-mode="light"] .sidefoot select, body[data-mode="light"] .man pre, body[data-mode="light"] .man code, body[data-mode="light"] .pchip, body[data-mode="light"] .kv div, body[data-mode="light"] .scnbox, body[data-mode="light"] .qrow, body[data-mode="light"] .brow, body[data-mode="light"] .toc a, body[data-mode="light"] .evtform, body[data-mode="light"] .livebox, body[data-mode="light"] .man th { background: #f4f8fb; border-color: #cfdbe7; color: var(--tx); }
   body[data-mode="light"] .man th { color: var(--tx-strong); }
   body[data-mode="light"] .navbtn.on, body[data-mode="light"] .homebtn, body[data-mode="light"] .injectbtn, body[data-mode="light"] .tickbtn { background: #14b8a6; color: #04211d; }
@@ -246,7 +258,7 @@
 <body data-mode="dark" data-txt="soft">
 <div class="banner" id="banner">Cannot reach the simulator API. Check that the server is running.</div>
 <div class="top">
-  <span class="brand">Smart Waste Simulator</span>
+  <span class="brand">City Waste Simulator</span>
   <span class="chip">Step <b id="chipTick">–</b></span>
   <span class="chip" id="chipClock">–</span>
   <span class="chip" id="chipWeather">–</span>
@@ -397,7 +409,7 @@
       <div class="chk"><input type="checkbox" id="scnOverwrite"><label for="scnOverwrite">Overwrite if the name exists</label></div>
       <button class="injectbtn" id="saveScnBtn">Save &amp; load scenario</button>
       <div class="ctlmsg" id="builderMsg"></div>
-      <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:8px">Saved as a YAML file in scenarios/library/. Only raw disturbances are allowed.</div>
+      <div class="note" style="margin-top:8px">Saved as a YAML file in scenarios/library/. Only raw disturbances are allowed.</div>
     </div>
     <div class="tabpane" id="paneControls">
       <div class="formrow">
@@ -425,7 +437,7 @@
         <button class="loadbtn" id="clearQueueBtn">Clear</button>
       </div>
       <div class="ctlmsg" id="ctlMsg"></div>
-      <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:10px">Raw disturbances only. The simulator records the event and changes world state. It makes no decision.</div>
+      <div class="note" style="margin-top:10px">Raw disturbances only. The simulator records the event and changes world state. It makes no decision.</div>
     </div>
     <div class="sidefoot">
       <span class="lbl">Scenario library</span>
@@ -744,6 +756,19 @@ def decide(facts: dict):
 </div>
 </div>
 
+<div class="chatwrap" id="chatWrap">
+  <button class="chatfab" id="chatFab" type="button" title="Ask the simulator helper">🤖 Help</button>
+  <div class="chatpanel" id="chatPanel" hidden>
+    <div class="chathead"><b>🤖 Simulator helper</b><button class="chatx" id="chatClose" type="button" title="Close">✕</button></div>
+    <div class="chatlog" id="chatLog"></div>
+    <div class="chatsuggest" id="chatSuggest"></div>
+    <form class="chatform" id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ask about the simulator…" autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
 <script>
 /* Display colors only. */
 const TRAFFIC_COL = { LOW: "#22c55e", MEDIUM: "#f59e0b", HIGH: "#f97316", JAM: "#ef4444" };
@@ -998,7 +1023,7 @@ function mapSVG(pre) {
     const tip = `Road ${r.road_id}: ${na.name} to ${nb.name}. ${word(stateWords)}. Traffic: ${trafficWord(r.traffic_state)}. ${r.current_travel_time_min} min. Click to pick this road for a plan event.`;
     s += `<g data-road="${esc(r.road_id)}"><title>${esc(tip)}</title>`;
     s += `<line ${line(a, b)} stroke="transparent" stroke-width="20" pointer-events="stroke"/>`;
-    if (selRoad === r.road_id) s += `<line ${line(a, b)} stroke="${MAP_SEL}" stroke-width="17" stroke-linecap="round" opacity="0.45"/>`;
+    if (selRoad === r.road_id) s += `<line ${line(a, b)} stroke="${P.sel}" stroke-width="17" stroke-linecap="round" opacity="0.45"/>`;
     s += `<line ${line(a, b)} stroke="${P.case}" stroke-width="10.5" stroke-linecap="round" opacity="0.95"/>`;
     if (r.road_status === "BLOCKED") {
       s += `<line ${line(a, b)} stroke="#ef4444" stroke-width="6" stroke-linecap="round" opacity="0.3"/>`;
@@ -1179,58 +1204,82 @@ function binLabel(id) {
   return b ? `${id} — ${nodeName(b.location.node_id)}` : id;
 }
 
-function renderSimpleForm() {
-  document.querySelectorAll("#evtBtns .ghost").forEach((b) => b.classList.toggle("on", b.dataset.act === state.evtAction));
-  const action = state.evtAction;
-  const box = $("evtForm");
-  if (!action) { box.innerHTML = ""; return; }
+/* Shared form builder for plan events (sf) and live events (lf). */
+function eventFormHtml(prefix, cfg, topRow, addLabel) {
+  const roadIds = state.city ? state.city.roads.map((r) => r.road_id) : [];
+  const binIds = state.bins.map((b) => b.bin_id);
+  const pickNote = (text) => `<div class="pickhelp">Tip: click a ${text} on the map to pick it.</div>`;
+  let h = `<div class="evtform">${topRow}`;
+  if (cfg.road) h += `<div class="formrow"><label for="${prefix}Road">Road</label><select id="${prefix}Road">${optionsHtml(roadIds)}</select>${pickNote("road")}</div>`;
+  if (cfg.bin) h += `<div class="formrow"><label for="${prefix}Bin">Trash can (bin)</label><select id="${prefix}Bin">${optionsHtml(binIds, binLabel)}</select>${pickNote("trash can")}</div>`;
+  if (cfg.traffic) h += `<div class="formrow"><label for="${prefix}Traffic">How busy?</label><select id="${prefix}Traffic"><option value="LOW">Light</option><option value="MEDIUM">Busy</option><option value="HIGH">Heavy</option><option value="JAM">Traffic jam</option></select></div>`;
+  if (cfg.time) h += `<div class="formrow"><label for="${prefix}Time">Travel time in minutes</label><input id="${prefix}Time" type="number" min="0" step="0.5" value="10"></div>`;
+  if (cfg.kg) h += `<div class="formrow"><label for="${prefix}Kg">Waste to add (kg)</label><input id="${prefix}Kg" type="number" min="1" step="1" value="100"></div>`;
+  if (cfg.truck) h += `<div class="formrow"><label for="${prefix}Truck">Truck</label><select id="${prefix}Truck">${optionsHtml(state.trucks.map((t) => t.truck_id), (id) => `${id} (${truckWord((state.trucks.find((t) => t.truck_id === id) || {}).status)})`)}</select></div>`;
+  if (cfg.weather) h += `<div class="formrow"><label for="${prefix}Weather">Weather</label><select id="${prefix}Weather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light rain</option><option value="HEAVY_RAIN">Heavy rain</option></select></div>`;
+  if (cfg.text) h += `<div class="formrow"><label for="${prefix}Text">${esc(cfg.text[1])}</label><input id="${prefix}Text" type="text" placeholder="${esc(cfg.text[2])}"></div>`;
+  return h + `<div class="btnrow"><button class="injectbtn" id="${prefix}Add" type="button">${addLabel}</button><button class="loadbtn" id="${prefix}Cancel" type="button">Cancel</button></div></div>`;
+}
+
+function restorePick(prefix, action, road, bin) {
   const cfg = SIMPLE_EVENTS[action];
   const roadIds = state.city ? state.city.roads.map((r) => r.road_id) : [];
   const binIds = state.bins.map((b) => b.bin_id);
-  let h = `<div class="evtform">`;
-  h += `<div class="formrow"><label for="sfTick">Step when it happens (1 = first step after start)</label><input id="sfTick" type="number" min="1" step="1" value="${esc(state.planTick ?? 1)}"></div>`;
-  if (cfg.road) h += `<div class="formrow"><label for="sfRoad">Road</label><select id="sfRoad">${optionsHtml(roadIds)}</select><div class="pickhelp">Tip: click a road on the map to pick it.</div></div>`;
-  if (cfg.bin) h += `<div class="formrow"><label for="sfBin">Trash can (bin)</label><select id="sfBin">${optionsHtml(binIds, binLabel)}</select><div class="pickhelp">Tip: click a trash can on the map to pick it.</div></div>`;
-  if (cfg.traffic) h += `<div class="formrow"><label for="sfTraffic">How busy?</label><select id="sfTraffic"><option value="LOW">Light</option><option value="MEDIUM">Busy</option><option value="HIGH">Heavy</option><option value="JAM">Traffic jam</option></select></div>`;
-  if (cfg.time) h += `<div class="formrow"><label for="sfTime">Travel time in minutes</label><input id="sfTime" type="number" min="0" step="0.5" value="10"></div>`;
-  if (cfg.kg) h += `<div class="formrow"><label for="sfKg">Waste to add (kg)</label><input id="sfKg" type="number" min="1" step="1" value="100"></div>`;
-  if (cfg.truck) h += `<div class="formrow"><label for="sfTruck">Truck</label><select id="sfTruck">${optionsHtml(state.trucks.map((t) => t.truck_id), (id) => `${id} (${truckWord((state.trucks.find((t) => t.truck_id === id) || {}).status)})`)}</select></div>`;
-  if (cfg.weather) h += `<div class="formrow"><label for="sfWeather">Weather</label><select id="sfWeather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light rain</option><option value="HEAVY_RAIN">Heavy rain</option></select></div>`;
-  if (cfg.text) h += `<div class="formrow"><label for="sfText">${esc(cfg.text[1])}</label><input id="sfText" type="text" placeholder="${esc(cfg.text[2])}"></div>`;
-  h += `<div class="btnrow"><button class="injectbtn" id="sfAdd" type="button">+ Add to plan</button><button class="loadbtn" id="sfCancel" type="button">Cancel</button></div></div>`;
-  box.innerHTML = h;
-  if (cfg.road && state.pickRoad && roadIds.includes(state.pickRoad)) $("sfRoad").value = state.pickRoad;
-  if (cfg.bin && state.pickBin && binIds.includes(state.pickBin)) $("sfBin").value = state.pickBin;
+  if (cfg.road && roadIds.includes(road)) $(prefix + "Road").value = road;
+  if (cfg.bin && binIds.includes(bin)) $(prefix + "Bin").value = bin;
+}
+
+function readStep(id) {
+  const n = Number($(id).value);
+  if (!Number.isInteger(n) || n < 1 || n > 1000) throw new Error("Step must be a whole number from 1 to 1000.");
+  return n;
+}
+
+function readEventForm(prefix, action) {
+  const cfg = SIMPLE_EVENTS[action];
+  const val = (f) => $(prefix + f).value;
+  const params = {};
+  if (cfg.road) params.road_id = val("Road");
+  if (cfg.bin) params.bin_id = val("Bin");
+  if (cfg.kg) {
+    params.added_kg = Number(val("Kg"));
+    if (!(params.added_kg > 0 && params.added_kg <= 100000)) throw new Error("Enter waste kg from 1 to 100000.");
+  }
+  if (cfg.traffic) params.traffic_state = val("Traffic");
+  if (cfg.time) {
+    params.current_travel_time_min = Number(val("Time"));
+    if (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0) throw new Error("Enter a valid travel time.");
+  }
+  if (cfg.truck) params.truck_id = val("Truck");
+  if (cfg.weather) params.weather = val("Weather");
+  if (cfg.text) {
+    const txt = val("Text").trim();
+    if (txt) params[cfg.text[0]] = txt;
+  }
+  return params;
+}
+
+function renderSimpleForm() {
+  document.querySelectorAll("#evtBtns .ghost").forEach((b) => b.classList.toggle("on", b.dataset.act === state.evtAction));
+  const action = state.evtAction;
+  if (!action) { $("evtForm").innerHTML = ""; return; }
+  const top = `<div class="formrow"><label for="sfTick">Step when it happens (1 = first step after start)</label><input id="sfTick" type="number" min="1" step="1" value="${esc(state.planTick ?? 1)}"></div>`;
+  $("evtForm").innerHTML = eventFormHtml("sf", SIMPLE_EVENTS[action], top, "+ Add to plan");
+  restorePick("sf", action, state.pickRoad, state.pickBin);
 }
 
 function addPlanEvent() {
-  const action = state.evtAction;
-  const cfg = SIMPLE_EVENTS[action];
-  const tick = Number($("sfTick").value);
-  const params = {};
-  if (!Number.isInteger(tick) || tick < 1 || tick > 1000) return setMsg("evtMsg", "Step must be a whole number from 1 to 1000.", true);
-  if (cfg.road) params.road_id = $("sfRoad").value;
-  if (cfg.bin) params.bin_id = $("sfBin").value;
-  if (cfg.kg) {
-    params.added_kg = Number($("sfKg").value);
-    if (!Number.isFinite(params.added_kg) || params.added_kg <= 0 || params.added_kg > 100000) return setMsg("evtMsg", "Enter waste kg from 1 to 100000.", true);
+  try {
+    const tick = readStep("sfTick");
+    const params = readEventForm("sf", state.evtAction);
+    state.planTick = tick;
+    state.planEvents.push({ tick, action: state.evtAction, params });
+    renderPlan();
+    renderMap();
+    setMsg("evtMsg", `Added to plan: step ${tick}, ${eventSummary({ action: state.evtAction, params })}. Add another or change the event type.`);
+  } catch (err) {
+    setMsg("evtMsg", err.message, true);
   }
-  if (cfg.traffic) params.traffic_state = $("sfTraffic").value;
-  if (cfg.time) {
-    params.current_travel_time_min = Number($("sfTime").value);
-    if (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0) return setMsg("evtMsg", "Enter a valid travel time.", true);
-  }
-  if (cfg.truck) params.truck_id = $("sfTruck").value;
-  if (cfg.weather) params.weather = $("sfWeather").value;
-  if (cfg.text) {
-    const txt = $("sfText").value.trim();
-    if (txt) params[cfg.text[0]] = txt;
-  }
-  state.planTick = tick;
-  state.planEvents.push({ tick, action, params });
-  renderPlan();
-  renderMap();
-  setMsg("evtMsg", `Added to plan: step ${tick}, ${eventSummary(state.planEvents[state.planEvents.length - 1])}. Add another or change the event type.`);
 }
 
 function renderPlan() {
@@ -1347,86 +1396,60 @@ function liveAdditionText(a) {
   return `Step ${a.tick} · ${eventSummary({ action: a.action, params: a.params || {} })}`;
 }
 
+function resetLivePick() {
+  state.liveAction = null;
+  state.livePickRoad = null;
+  state.livePickBin = null;
+  state.pickMode = "plan";
+}
+
+function beginRun() {
+  state.lastResultId = null;
+  state.progress = null;
+  resetLivePick();
+  $("finalBox").hidden = true;
+}
+
 function renderLivePanel() {
   const active = state.activeRun;
   $("liveIdleMsg").hidden = !!active;
   $("livePanel").hidden = !active;
   if (!active) {
-    if (state.liveAction || state.livePickRoad || state.livePickBin || state.pickMode === "live") {
-      state.liveAction = null;
-      state.livePickRoad = null;
-      state.livePickBin = null;
-      state.pickMode = "plan";
-      renderLiveForm();
-      renderMap();
-    }
     $("liveAdditions").innerHTML = "";
+    if (state.pickMode === "live") { resetLivePick(); renderLiveForm(); renderMap(); }
     return;
   }
   const p = state.progress && state.progress.run_id === active.run_id ? state.progress : active;
   const adds = p.live_additions || active.live_additions || [];
   $("liveAdditions").innerHTML = adds.length
-    ? `<span class="pempty" style="font-size:11px;color:#8aa3b6">Added during this test:</span>` + adds.map((a) => `<span class="pchip">${esc(liveAdditionText(a))}</span>`).join("")
+    ? `<span class="pnote">Added during this test:</span>` + adds.map((a) => `<span class="pchip">${esc(liveAdditionText(a))}</span>`).join("")
     : "";
 }
 
 function renderLiveForm() {
   document.querySelectorAll("#liveEvtBtns .ghost").forEach((b) => b.classList.toggle("on", b.dataset.act === state.liveAction));
   const action = state.liveAction;
-  const box = $("liveForm");
-  if (!action || !state.activeRun) { box.innerHTML = ""; return; }
-  const cfg = SIMPLE_EVENTS[action];
-  const roadIds = state.city ? state.city.roads.map((r) => r.road_id) : [];
-  const binIds = state.bins.map((b) => b.bin_id);
+  if (!action || !state.activeRun) { $("liveForm").innerHTML = ""; return; }
   const nextStep = (state.city ? state.city.clock.tick_number : 0) + 1;
-  let h = `<div class="evtform">`;
-  h += `<div class="formrow"><label for="lfAfter">Happens after how many steps? (1 = next step, step ${esc(nextStep)})</label><input id="lfAfter" type="number" min="1" max="1000" step="1" value="1"></div>`;
-  if (cfg.road) h += `<div class="formrow"><label for="lfRoad">Road</label><select id="lfRoad">${optionsHtml(roadIds)}</select><div class="pickhelp">Tip: click a road on the map to pick it.</div></div>`;
-  if (cfg.bin) h += `<div class="formrow"><label for="lfBin">Trash can (bin)</label><select id="lfBin">${optionsHtml(binIds, binLabel)}</select><div class="pickhelp">Tip: click a trash can on the map to pick it.</div></div>`;
-  if (cfg.traffic) h += `<div class="formrow"><label for="lfTraffic">How busy?</label><select id="lfTraffic"><option value="LOW">Light</option><option value="MEDIUM">Busy</option><option value="HIGH">Heavy</option><option value="JAM">Traffic jam</option></select></div>`;
-  if (cfg.time) h += `<div class="formrow"><label for="lfTime">Travel time in minutes</label><input id="lfTime" type="number" min="0" step="0.5" value="10"></div>`;
-  if (cfg.kg) h += `<div class="formrow"><label for="lfKg">Waste to add (kg)</label><input id="lfKg" type="number" min="1" step="1" value="100"></div>`;
-  if (cfg.truck) h += `<div class="formrow"><label for="lfTruck">Truck</label><select id="lfTruck">${optionsHtml(state.trucks.map((t) => t.truck_id), (id) => `${id} (${truckWord((state.trucks.find((t) => t.truck_id === id) || {}).status)})`)}</select></div>`;
-  if (cfg.weather) h += `<div class="formrow"><label for="lfWeather">Weather</label><select id="lfWeather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light rain</option><option value="HEAVY_RAIN">Heavy rain</option></select></div>`;
-  if (cfg.text) h += `<div class="formrow"><label for="lfText">${esc(cfg.text[1])}</label><input id="lfText" type="text" placeholder="${esc(cfg.text[2])}"></div>`;
-  h += `<div class="btnrow"><button class="injectbtn" id="lfAdd" type="button">+ Add event now</button><button class="loadbtn" id="lfCancel" type="button">Cancel</button></div></div>`;
-  box.innerHTML = h;
-  if (cfg.road && state.livePickRoad && roadIds.includes(state.livePickRoad)) $("lfRoad").value = state.livePickRoad;
-  if (cfg.bin && state.livePickBin && binIds.includes(state.livePickBin)) $("lfBin").value = state.livePickBin;
+  const top = `<div class="formrow"><label for="lfAfter">Happens after how many steps? (1 = next step, step ${esc(nextStep)})</label><input id="lfAfter" type="number" min="1" max="1000" step="1" value="1"></div>`;
+  $("liveForm").innerHTML = eventFormHtml("lf", SIMPLE_EVENTS[action], top, "+ Add event now");
+  restorePick("lf", action, state.livePickRoad, state.livePickBin);
 }
 
 async function addLiveEvent() {
   const action = state.liveAction;
-  const cfg = SIMPLE_EVENTS[action];
-  const after = Number($("lfAfter").value);
-  const params = {};
-  if (!Number.isInteger(after) || after < 1 || after > 1000) return setMsg("liveMsg", "Enter 1 to 1000 steps.", true);
-  if (cfg.road) params.road_id = $("lfRoad").value;
-  if (cfg.bin) params.bin_id = $("lfBin").value;
-  if (cfg.kg) {
-    params.added_kg = Number($("lfKg").value);
-    if (!Number.isFinite(params.added_kg) || params.added_kg <= 0 || params.added_kg > 100000) return setMsg("liveMsg", "Enter waste kg from 1 to 100000.", true);
-  }
-  if (cfg.traffic) params.traffic_state = $("lfTraffic").value;
-  if (cfg.time) {
-    params.current_travel_time_min = Number($("lfTime").value);
-    if (!Number.isFinite(params.current_travel_time_min) || params.current_travel_time_min < 0) return setMsg("liveMsg", "Enter a valid travel time.", true);
-  }
-  if (cfg.truck) params.truck_id = $("lfTruck").value;
-  if (cfg.weather) params.weather = $("lfWeather").value;
-  if (cfg.text) {
-    const txt = $("lfText").value.trim();
-    if (txt) params[cfg.text[0]] = txt;
-  }
-  const currentTick = state.city ? state.city.clock.tick_number : 0;
-  const tick = currentTick + after;
+  let after, params;
+  try {
+    after = readStep("lfAfter");
+    params = readEventForm("lf", action);
+  } catch (err) { return setMsg("liveMsg", err.message, true); }
+  const tick = (state.city ? state.city.clock.tick_number : 0) + after;
   setMsg("liveMsg", "Adding event…");
   try {
     const res = await post("/runs/active/event", { action, params, tick });
     const last = (res.live_additions || []).slice(-1)[0];
-    const at = last ? last.tick : tick;
     await refresh();
-    setMsg("liveMsg", `Added: step ${at} · ${eventSummary({ action, params })}. The test keeps running.`);
+    setMsg("liveMsg", `Added: step ${last ? last.tick : tick} · ${eventSummary({ action, params })}. The test keeps running.`);
   } catch (err) {
     await refresh().catch(() => {});
     setMsg("liveMsg", "Could not add event: " + err.message, true);
@@ -1552,13 +1575,7 @@ $("startTimerBtn").addEventListener("click", () => withBusy($("startTimerBtn"), 
     setMsg("testMsg", "Starting timer…");
     try {
       const res = await post("/runs/start-auto", { ...body, decision_url, max_rounds, round_delay_ms });
-      state.lastResultId = null;
-      state.progress = null;
-      state.liveAction = null;
-      state.livePickRoad = null;
-      state.livePickBin = null;
-      state.pickMode = "plan";
-      $("finalBox").hidden = true;
+      beginRun();
       await refresh();
       const early = (state.runs || []).find((r) => r.run_id === res.run_id);
       if (early) {
@@ -1576,13 +1593,7 @@ $("startTimerBtn").addEventListener("click", () => withBusy($("startTimerBtn"), 
   setMsg("testMsg", "Starting timer…");
   try {
     const res = await post("/runs/start", body);
-    state.lastResultId = null;
-    state.progress = null;
-    state.liveAction = null;
-    state.livePickRoad = null;
-    state.livePickBin = null;
-    state.pickMode = "plan";
-    $("finalBox").hidden = true;
+    beginRun();
     await refresh();
     setMsg("testMsg", `Timer started (${res.run_id}). The world is reset and the whole plan is loaded. Run your app against this simulator API, then press Stop timer.`);
   } catch (err) {
@@ -1637,9 +1648,9 @@ function renderEvents() {
     return `<div class="evrow">
       <span class="dot" style="background:${col}"></span>
       <div style="min-width:0">
-        <div class="etype">${esc(e.event_type)} <span style="color:#7f97ab;font-weight:500">${esc(e.entity_id)}</span></div>
+        <div class="etype">${esc(e.event_type)} <span class="eid">${esc(e.entity_id)}</span></div>
         <div class="edet">${esc(details)}</div>
-        <div class="edet" style="color:#6e879b">${esc(e.event_id)}</div>
+        <div class="edet eid">${esc(e.event_id)}</div>
       </div>
       <span class="etime">${esc(hhmm(e.timestamp))}</span>
     </div>`;
@@ -1665,7 +1676,7 @@ function renderReport() {
       ? etypes.map(([k, v]) => `<div class="etype-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")
       : `<div class="empty">No events yet.</div>`}
     <div class="sec">Note</div>
-    <div class="edet" style="color:#8fa6b7;font-size:11.5px">Read-only factual report. It does not change the world and contains no decisions or scores.</div>`;
+    <div class="note">Read-only factual report. It does not change the world and contains no decisions or scores.</div>`;
 }
 
 function renderScenario() {
@@ -1678,7 +1689,7 @@ function renderScenario() {
   $("scnCurrent").innerHTML = `
     <div class="scnbox"><b>${esc(scn.id)}</b><div class="muted">${acts.length} scripted action${acts.length === 1 ? "" : "s"}</div></div>
     ${acts.map((a) => `<div class="act"><span class="ticktag">tick ${esc(a.tick)}</span><div><span class="actname">${esc(a.action)}</span> <span class="params">${esc(JSON.stringify(a.params || {}))}</span></div></div>`).join("")}
-    <div class="edet" style="color:#8fa6b7;font-size:11.5px;margin-top:8px">Actions run once at their scheduled tick. They are raw world disturbances, not decisions.</div>`;
+    <div class="note" style="margin-top:8px">Actions run once at their scheduled tick. They are raw world disturbances, not decisions.</div>`;
 }
 
 function setTab(tab) {
@@ -2105,17 +2116,5 @@ for (const chip of CHAT_CHIPS) {
 }
 
 </script>
-<div class="chatwrap" id="chatWrap">
-  <button class="chatfab" id="chatFab" type="button" title="Ask the simulator helper">🤖 Help</button>
-  <div class="chatpanel" id="chatPanel" hidden>
-    <div class="chathead"><b>🤖 Simulator helper</b><button class="chatx" id="chatClose" type="button" title="Close">✕</button></div>
-    <div class="chatlog" id="chatLog"></div>
-    <div class="chatsuggest" id="chatSuggest"></div>
-    <form class="chatform" id="chatForm">
-      <input id="chatInput" type="text" placeholder="Ask about the simulator…" autocomplete="off">
-      <button type="submit">Send</button>
-    </form>
-  </div>
-</div>
 </body>
 </html>

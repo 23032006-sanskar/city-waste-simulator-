@@ -1,6 +1,6 @@
-# Smart Waste Collection Simulator
+# City Waste Simulator
 
-This is a deterministic FastAPI simulator for a small Bhubaneswar-inspired waste collection world. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
+This is a deterministic FastAPI simulator for a small Bhubaneswar-inspired waste collection world. It was first named Smart Waste Collection Simulator; it is now called City Waste Simulator in the dashboard, the API docs and this README. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
 
 Status: Phases 1–8 are complete, plus testing tools: batch raw-event injection, saving custom scenarios, a reset endpoint, timed benchmark runs, and an auto-test relay for external decision apps. All 128 tests pass (2 third-party deprecation warnings). The `/dashboard/` page is a guided simple view for normal users: 4 plain summary cards, an offline SVG city map with plain-word labels and bin % numbers, and a 5-step test flow:
 
@@ -13,7 +13,9 @@ Status: Phases 1–8 are complete, plus testing tools: batch raw-event injection
 Events include closing a road, traffic change, accident, truck breakdown, weather change, and **waste at a bin** (adds hidden fill to that bin). The top bar also has:
 
 - **? Manual** — a complete guide inside the app (how to use the screen, add events and scenarios before and during a test, test your own waste app, auto-test URL contract, saved results, API list, FAQ).
-- **🎨 Text colour** — pick one of 6 text colour themes for the dashboard (the choice is saved in the browser).
+- **🎨 Text colour** — pick one of 6 text colour themes for the dashboard (the choice is saved in the browser). In light mode the themes use dark ink colours so the text stays easy to read.
+- **☀️ Light mode / 🌙 Dark mode** — switch the whole dashboard, map, Manual and helper chat between dark and light (the choice is saved in the browser).
+- **🤖 Help** — floating helper chat at the bottom right. It answers questions from the built-in Manual and links to the right section.
 - **🏠 Main dashboard** — appears in Manual and Advanced for testers to go back to the Simple view.
 - **⚙ Advanced for testers** — raw event list, evaluation report, scenario builder, single/batch raw disturbance controls.
 
@@ -62,4 +64,4 @@ Or in Git Bash:
 .venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"
 ```
 
-Expected result: 126 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
+Expected result: 128 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.

@@ -356,7 +356,7 @@ Added later at the user's request so this simulator can be shared on GitHub as a
 - `benchmark/` package — `run_store.py` (JSON file store at `benchmark/runs.json`), `facts.py` (builds the same public facts as the HTTP API and factual run metrics including total collected kg), `auto_runner.py` (mechanical relay that POSTs public facts to an external decision URL, applies the returned simulator commands `/dispatch`, `/route`, `/move`, `/collect`, `/return-to-depot`, ticks once per round unless the app answers `done: true`, and records relay errors). The relay decides nothing itself and sends no hidden truth.
 - `api/routers/benchmark_router.py` — `POST /runs/start` (checks no active run, validates scenario, resets world, loads library scenario, starts real-time timer), `POST /runs/{run_id}/finish` (snapshots factual metrics), `GET /runs` (`{active_run, runs}`), `GET /runs/{run_id}`, `DELETE /runs/{run_id}`, `POST /benchmark/auto-run` (start + relay + finish in one call). One active run at a time (409). Run records include `scenario` (library file name), `scenario_id`, `wall_seconds`, `sim_ticks_advanced`, `sim_minutes_elapsed`, commands, collections, `collected_weight_kg`, roads blocked, trucks broken, scenario actions, `events_by_type`, and `relay_errors` when present. No score, rank, or winner is calculated.
 - Dashboard — top bar now has **? Manual** next to **⚙ Advanced for testers** (the old Test & Compare view was removed later at the user's request). Simple view gained a **Reset world** button. Manual is a 13-section in-app guide (words, screen, simple view, add events, scenarios with all 10 described, advanced tools, manual testing steps with curl example, auto-test decision URL contract with example endpoint, results meaning, API cheat sheet, rules, FAQ). Test & Compare has a start form (system name, scenario, manual or auto mode with URL / max rounds / delay), live timer panel, Finish test button, results table, scenario filter, three bar charts (time, collections, kg), CSV download, and delete.
-- `tests/test_benchmark.py` — 9 tests: reset, run lifecycle and metrics, validation, persistence across app instances, delete rules, auto relay success + public-facts-only payload, bad app responses, unreachable URL, bad URL and active-run conflict. Full suite after the plan/timer update: **126 passed, 2 warnings**.
+- `tests/test_benchmark.py` — 9 tests: reset, run lifecycle and metrics, validation, persistence across app instances, delete rules, auto relay success + public-facts-only payload, bad app responses, unreachable URL, bad URL and active-run conflict. Full suite after the plan/timer update: **128 passed, 2 warnings**.
 - `examples/decision_app.py` — small standalone example decision app (standard library `http.server`) that answers `POST /decide` on `http://127.0.0.1:9000` and returns simulator commands to collect bin B1 with truck T1. Not imported by the simulator; for trying auto-test mode right away. Manual section 9 and README explain how to run it.
 
 ### Plan and timer additions (user-requested, complete)
@@ -375,6 +375,15 @@ Added later at the user's request so this simulator can be shared on GitHub as a
 - **Add a scenario or event while a test runs:** `POST /runs/active/scenario` and `POST /runs/active/event` add to the active run only (409 when no test runs). A live scenario's actions start from the next step; a live event uses the given tick, moved to the next step if missing or passed. Both validate through the scenario loader, append to the run `plan`, and record the change in `live_additions`. `ScenarioEngine.add_actions` appends shifted actions under an RLock.
 - **Dashboard Simple view is now 5 steps:** Step 4 "Add a scenario or an event while the test runs" turns on during an active run (add scenario now; add event after N steps with road/bin list or map click). Chips show what was added; the final result box lists live additions.
 - **Tests:** `tests/test_plan_timer.py` (11 tests); full suite **128 passed, 2 warnings**.
+
+### Dashboard polish, helper chat and rename (user-requested, complete)
+
+- **Rename:** the app is now called **City Waste Simulator** (dashboard title and top bar, FastAPI docs title in `main.py`, README heading).
+- **Map graphics:** offline SVG map redrawn with a gradient background, road casing and ID badges, closed-road markers, glow nodes, bin rings with % and ID, truck pills, outlined labels and a grouped legend. Still facts only.
+- **Top bar tools:** text colour picker with 6 themes (Soft white, Pure white, Ice blue, Mint green, Warm cream, Rose pink); dark/light mode button; 🏠 Main dashboard button in Advanced and Manual views.
+- **Helper chat:** floating 🤖 Help button opens a chat that answers from the built-in Manual sections with keyword matching and a link to the right section. No external service.
+- **Final fixes:** light mode uses dark ink colours for all 6 themes so pale text never sits on white panels; the undefined map select colour (`MAP_SEL`) is fixed; the chat markup moved before the script so the chat starts; duplicated plan/live event form code merged into shared helpers.
+- **Checks:** `node --check` passes; browser check of both modes, all 6 themes, map pick, plan event, live event during a run and helper chat passed with no console errors; live API end-to-end check passed 44 of 44 checks with `examples/decision_app.py`; full suite **128 passed, 2 warnings**.
 
 ---
 
@@ -454,7 +463,7 @@ Later user instructions in this conversation supplied the Phase 7 Command Execut
 ## 10. Current concise status
 
 - **Protected completed scope:** Phases 1–8. The simulator's approved plan is complete.
-- **Last verified suite:** `126 passed, 2 warnings`.
+- **Last verified suite:** `128 passed, 2 warnings`.
 - **Outstanding approved scope:** none for the simulator. No Phase 9 exists.
 - **Testing additions (user-requested):** batch raw controls `POST /controls/events`, custom scenario saving `POST /scenarios/library`, dashboard event list and scenario builder; covered by `tests/test_custom_scenarios.py`.
 - **Benchmark and manual additions (user-requested):** `POST /simulation/reset`, `/runs/*` (timed factual runs stored in `benchmark/runs.json`), `POST /benchmark/auto-run` (mechanical relay to an external decision URL), in-app Manual view; covered by `tests/test_benchmark.py`. No scoring/ranking/winner logic. The Test & Compare view was removed later at the user's request; `POST /runs/active/scenario` and `POST /runs/active/event` allow live additions.

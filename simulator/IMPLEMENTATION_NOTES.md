@@ -67,6 +67,15 @@ No endpoint or module chooses a bin/truck/path, calculates a confidence/risk/pri
 - **🏠 Main dashboard** button in the top bar shows only in Advanced and Manual views and returns to the Simple view. The Manual page button now reads "🏠 Back to main dashboard".
 - Manual section 3 updated (top bar buttons, map colours). Checked in the browser: theme switch, view switch and back button; `node --check` on the dashboard script passes.
 
+## City Waste Simulator rename and final dashboard fixes — 2026-12-23
+
+- Renamed the simulator to **City Waste Simulator** in the dashboard title and top bar, the FastAPI docs title in `main.py`, and the README heading.
+- Light mode now sets dark ink colours for all 6 text-colour themes (`body[data-mode="light"][data-txt="..."]`), plus light-mode colours for the Manual callout, the text-colour label and note text. Hard-coded grey inline text colours moved to CSS classes (`.note`, `.eid`, `.pnote`).
+- Fixed the map select colour: picking a road used an undefined name (`MAP_SEL`); it now uses `P.sel`.
+- Fixed the helper chat: its markup sat after the script, so `chatFab` was missing when the script ran. The chat markup now comes before the script.
+- Simplified the dashboard script: plan events and live events share `eventFormHtml`, `restorePick`, `readStep` and `readEventForm`; the start-timer paths share `beginRun()` and `resetLivePick()`.
+- Checks: `node --check` on the dashboard script passes; browser check of both modes, all 6 themes, map pick, plan event, live event during a run and helper chat (7 questions) with no console errors; live API end-to-end check passed 44 of 44 checks (manual run, auto run with `examples/decision_app.py`, live additions, 409 and validation cases). Full suite: **128 passed, 2 warnings**.
+
 ## Verification
 
-`python -m pytest -q --basetemp "$env:TEMP/sws-pytest-tmp"` (PowerShell) or `--basetemp "$TEMP/sws-pytest-tmp"` (Git Bash) completed with **126 passed** and two third-party deprecation warnings.
+`python -m pytest -q --basetemp "$env:TEMP/sws-pytest-tmp"` (PowerShell) or `--basetemp "$TEMP/sws-pytest-tmp"` (Git Bash) completed with **128 passed** and two third-party deprecation warnings.

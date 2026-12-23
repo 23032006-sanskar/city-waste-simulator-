@@ -184,12 +184,12 @@ def _init_simulator_state(app: FastAPI) -> None:
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Smart Waste Collection Simulator",
+        title="City Waste Simulator",
         description=(
-            "Environment / problem generator for the Smart Waste Collection "
-            "Dynamic Routing system. Contains no decision-making, "
-            "optimization, or prediction logic -- see design doc Sections "
-            "A-H for the enforced boundary with the intelligence service."
+            "Environment / problem generator for the City Waste Simulator "
+            "(Smart Waste Collection Dynamic Routing system). Contains no "
+            "decision-making, optimization, or prediction logic -- see design "
+            "doc Sections A-H for the enforced boundary with the intelligence service."
         ),
         version="0.9.0-plan-timer",
     )
