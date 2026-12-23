@@ -32,20 +32,6 @@ python -m uvicorn main:app --reload
 
 Open `http://127.0.0.1:8000/dashboard/` and API documentation at `http://127.0.0.1:8000/docs`.
 
-## Make it public (Render)
-
-The repository has a Render Blueprint file (`render.yaml` at the repo root). It deploys the simulator as a free web service from `simulator/` with this start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/23032006-sanskar/smart-waste-system)
-
-Steps:
-
-1. Sign in at [render.com](https://render.com) with GitHub.
-2. Open the deploy link above (or **New + → Blueprint** in the Render dashboard) and pick the `smart-waste-system` repository.
-3. Press **Apply**. Render builds the app and gives it a public HTTPS link such as `https://city-waste-simulator.onrender.com/dashboard/`.
-
-Notes for the free plan: the service sleeps after about 15 minutes with no visitors, so the first open can take up to one minute. The world state, saved runs and custom scenarios live in memory and in local files, so they reset when the service restarts. The public link is open to everyone; use **■ Stop timer** and **Reset world** to start a clean test.
-
 ## Example decision app (auto-test)
 
 `examples/decision_app.py` is a small ready-to-run decision app for the auto-test mode. It uses only the Python standard library.
