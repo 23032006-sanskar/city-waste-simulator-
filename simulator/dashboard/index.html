@@ -1132,9 +1132,7 @@ function mapSVG(pre) {
       if (!p) continue;
       reserve(p.x - 8, p.y - 8, p.x + 8, p.y + 8);
     }
-    const nodeBoxCount = placed.length;
-    for (const item of binItems) reserve(item.x - 12, item.y - 12, item.x + 12, item.y + 12);
-    const ringBoxCount = placed.length;
+    for (const item of binItems) reserve(item.x - 10.5, item.y - 10.5, item.x + 10.5, item.y + 10.5);
     // Several trucks at one place share one compact badge.
     for (const [nid, list] of Object.entries(groupBy(trucks, (t) => t.current_location.node_id))) {
       const n = node[nid], c = pos[nid];
@@ -1169,20 +1167,20 @@ function mapSVG(pre) {
       reserve(x0, y0, x0 + w, y0 + 19);
       truckBadges.push({ nid, list, n, one, label, col, w, x0, y0, tip });
     }
-    // Keep truck badges as obstacles for place labels; bin rings are not obstacles.
-    const badgeBoxes = placed.slice(ringBoxCount);
-    placed.length = nodeBoxCount;
-    placed.push(...badgeBoxes);
     // Place names get the best free spot near their place; skip if none fits.
     for (const n of city.nodes) {
       const p = pos[n.node_id];
       if (!p) continue;
-      const w = Math.max(22, n.name.length * 5.8 + 6), h = 13;
+      const w = Math.max(22, n.name.length * 5.8 + 6), h = 14;
       const candidates = [
         { x0: p.x + 10, y0: p.y - h / 2, anchor: "start" },
         { x0: p.x - 10 - w, y0: p.y - h / 2, anchor: "end" },
         { x0: p.x - w / 2, y0: p.y - h - 11, anchor: "middle" },
         { x0: p.x - w / 2, y0: p.y + 11, anchor: "middle" },
+        { x0: p.x + 43, y0: p.y - h / 2, anchor: "start" },
+        { x0: p.x - 43 - w, y0: p.y - h / 2, anchor: "end" },
+        { x0: p.x - w / 2, y0: p.y - 43 - h, anchor: "middle" },
+        { x0: p.x - w / 2, y0: p.y + 43, anchor: "middle" },
       ];
       for (const cand of candidates) {
         const x1 = cand.x0 + w, y1 = cand.y0 + h;
@@ -1194,8 +1192,6 @@ function mapSVG(pre) {
         break;
       }
     }
-    // Bin ID labels are placed last and must avoid rings and visible text.
-    for (const item of binItems) reserve(item.x - 12, item.y - 12, item.x + 12, item.y + 12);
   }
   let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="City map with roads, trash cans and trucks">`;
 
@@ -1298,10 +1294,10 @@ function mapSVG(pre) {
       s += `<text class="nname" x="${f(lab.tx)}" y="${f(lab.ty)}" text-anchor="${lab.anchor}" font-size="10.5" font-weight="700" fill="#d6e6f3" paint-order="stroke" stroke="${P.outline}" stroke-width="3.4" stroke-linejoin="round">${esc(lab.n.name)}</text>`;
     }
     for (const item of binItems) {
-      const w = item.b.bin_id.length * 5 + 3, h = 9;
+      const w = item.b.bin_id.length * 5 + 3, h = 11;
       const lx = item.c.x + Math.cos(item.ang) * (BIN_OFF + 22);
       const ly = item.c.y + Math.sin(item.ang) * (BIN_OFF + 22) + 2.8;
-      const x0 = lx - w / 2, y0 = ly - 7;
+      const x0 = lx - w / 2, y0 = ly - 8.5;
       const selected = selBin === item.b.bin_id;
       if (selected || (fitsMap(x0, y0, x0 + w, y0 + h) && !overlaps(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1))) {
         reserve(x0, y0, x0 + w, y0 + h);
