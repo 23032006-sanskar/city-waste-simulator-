@@ -1,5 +1,9 @@
 # Implementation notes — 2026-09-14
 
+> This is a dated development log, kept for technical history. Test counts in
+> older entries are historical. See the repository README for the current
+> setup, architecture summary and verified test result.
+
 ## Environment
 
 The original `.venv` targets an inaccessible Python 3.12 Store installation. A separate `.venv314` was created without changing it. The historical pins in `requirements.txt` cannot build on Python 3.14; `requirements-py314.txt` records the verified compatible runtime.

@@ -1,0 +1,30 @@
+# Local Python environments and caches
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest-tmp/
+.pytest-run-*/
+
+# Local IDE settings
+.vscode/
+.idea/
+
+# Local environment files (placeholders only are kept in .env.example)
+.env
+.env.*
+!.env.example
+
+# Generated archives, logs and build output
+*.zip
+*.tmp
+*.log
+dist/
+
+# Local duplicate folders, tool state and unrelated clones
+* - Copy*
+.freebuff/
+/rute-hijau/
+/smart waste management system/

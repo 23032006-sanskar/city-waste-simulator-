@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 .venv*/
-.pytest_cache/
+.pytest_cache*/
 .pytest-tmp/
 .pytest-run-*/
 
@@ -11,16 +11,20 @@ benchmark/runs.json
 benchmark/runs.json.*.tmp
 benchmark/runs.json.corrupt
 
-# Local duplicate folders/files and logs
+# Local duplicate folders/files, tool state and logs
 * - Copy*
 *.tmp
 *.log
 *.corrupt
+.freebuff*/
+.cloud-attachments*/
+.vscode/
 
-# Local secrets and source archives
+# Local secrets, source archives and private working notes
 .env
 dist/
 *.zip
+PROJECT_MASTER_INSTRUCTIONS_AND_HANDOVER.md
 
 # Imported city profiles are runtime data (demo and template are tracked)
 city_profiles/*/
