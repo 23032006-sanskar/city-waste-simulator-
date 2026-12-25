@@ -7,6 +7,8 @@ import yaml
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from adapters.base import AdapterError
+from adapters.generic_rest import GenericRestAdapter
 from api.routers import scenarios_router
 from benchmark.auto_runner import relay_rounds
 from benchmark.facts import all_bins_collected, run_metrics
@@ -16,48 +18,48 @@ router = APIRouter()
 
 
 class PlanEventRequest(BaseModel):
-    tick: int = Field(ge=1)
-    action: str
+    tick: int = Field(ge=1, le=1_000_000)
+    action: str = Field(min_length=1, max_length=80)
     params: dict[str, Any] = Field(default_factory=dict)
 
 
 class RunStartRequest(BaseModel):
-    system_name: str
-    scenario_name: str | None = None
-    scenario_names: list[str] | None = None
-    events: list[PlanEventRequest] | None = None
+    system_name: str = Field(max_length=60)
+    scenario_name: str | None = Field(default=None, max_length=40)
+    scenario_names: list[str] | None = Field(default=None, max_length=30)
+    events: list[PlanEventRequest] | None = Field(default=None, max_length=500)
 
 
 class AutoRunRequest(BaseModel):
-    system_name: str
-    decision_url: str
-    scenario_name: str | None = None
-    scenario_names: list[str] | None = None
-    events: list[PlanEventRequest] | None = None
+    system_name: str = Field(max_length=60)
+    decision_url: str = Field(max_length=2048)
+    scenario_name: str | None = Field(default=None, max_length=40)
+    scenario_names: list[str] | None = Field(default=None, max_length=30)
+    events: list[PlanEventRequest] | None = Field(default=None, max_length=500)
     max_rounds: int = Field(default=30, ge=1, le=500)
     round_delay_ms: int = Field(default=0, ge=0, le=10000)
     stop_when_all_collected: bool = True
 
 
 class AutoStartRequest(BaseModel):
-    system_name: str
-    decision_url: str
-    scenario_name: str | None = None
-    scenario_names: list[str] | None = None
-    events: list[PlanEventRequest] | None = None
+    system_name: str = Field(max_length=60)
+    decision_url: str = Field(max_length=2048)
+    scenario_name: str | None = Field(default=None, max_length=40)
+    scenario_names: list[str] | None = Field(default=None, max_length=30)
+    events: list[PlanEventRequest] | None = Field(default=None, max_length=500)
     max_rounds: int = Field(default=300, ge=1, le=2000)
     round_delay_ms: int = Field(default=0, ge=0, le=10000)
     stop_when_all_collected: bool = True
 
 
 class LiveScenarioRequest(BaseModel):
-    scenario_name: str
+    scenario_name: str = Field(max_length=40)
 
 
 class LiveEventRequest(BaseModel):
-    action: str
+    action: str = Field(min_length=1, max_length=80)
     params: dict[str, Any] = Field(default_factory=dict)
-    tick: int | None = Field(default=None, ge=1)
+    tick: int | None = Field(default=None, ge=1, le=1_000_000)
 
 
 def _system_name(raw: str) -> str:
@@ -76,11 +78,29 @@ def _require_idle(store) -> None:
         raise HTTPException(status_code=409, detail="A run is already active. Finish it first.")
 
 
+def _check_rate(request: Request, limiter_name: str) -> None:
+    limiter = getattr(request.app.state, limiter_name)
+    if not limiter.allow():
+        raise HTTPException(
+            status_code=429,
+            detail="Too many requests. Try again later.",
+            headers={"Retry-After": "60"},
+        )
+
+
+def _make_adapter(decision_url: str) -> GenericRestAdapter:
+    try:
+        return GenericRestAdapter(decision_url)
+    except AdapterError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 def _library_definition(name: str) -> dict[str, Any]:
-    path = scenarios_router._LIBRARY / f"{name}.yaml"
-    if not path.is_file() or path.parent != scenarios_router._LIBRARY:
-        raise HTTPException(status_code=404, detail="Unknown scenario")
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    path = scenarios_router.library_path(name.strip() if isinstance(name, str) else name)
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        raise HTTPException(status_code=422, detail="Scenario file is invalid") from error
     if not isinstance(data, dict):
         raise HTTPException(status_code=422, detail="Scenario definition must be a mapping")
     return data
@@ -190,7 +210,7 @@ def _finish_run(app, store, run: dict[str, Any], stop_reason: str) -> dict[str, 
 
 
 def _auto_worker(
-    app, run_id: str, decision_url: str, max_rounds: int,
+    app, run_id: str, decision_url: str, adapter: GenericRestAdapter, max_rounds: int,
     round_delay_ms: int, stop_when_all_collected: bool,
 ) -> None:
     store = app.state.run_store
@@ -202,6 +222,7 @@ def _auto_worker(
         errors, reason = relay_rounds(
             app,
             decision_url=decision_url,
+            adapter=adapter,
             max_rounds=max_rounds,
             round_delay_ms=round_delay_ms,
             stop_event=control["stop"],
@@ -242,6 +263,7 @@ def maybe_finish_manual_run(app) -> None:
 @router.post("/runs/start")
 def start_run(request: Request, body: RunStartRequest) -> dict[str, Any]:
     app = request.app
+    _check_rate(request, "run_limiter")
     with app.state.run_lock:
         store = app.state.run_store
         _require_idle(store)
@@ -255,10 +277,11 @@ def start_run(request: Request, body: RunStartRequest) -> dict[str, Any]:
 @router.post("/runs/start-auto")
 def start_auto_run(request: Request, body: AutoStartRequest) -> dict[str, Any]:
     """Start the timer and call the decision app in the background. Stop with /finish."""
-    if not body.decision_url.startswith(("http://", "https://")):
-        raise HTTPException(status_code=422, detail="decision_url must start with http:// or https://")
     app = request.app
+    _check_rate(request, "relay_limiter")
+    adapter = _make_adapter(body.decision_url)
     with app.state.run_lock:
+        _check_rate(request, "run_limiter")
         store = app.state.run_store
         _require_idle(store)
         system_name = _system_name(body.system_name)
@@ -269,7 +292,7 @@ def start_auto_run(request: Request, body: AutoStartRequest) -> dict[str, Any]:
         stop = threading.Event()
         thread = threading.Thread(
             target=_auto_worker,
-            args=(app, run["run_id"], body.decision_url, body.max_rounds,
+            args=(app, run["run_id"], body.decision_url, adapter, body.max_rounds,
                   body.round_delay_ms, body.stop_when_all_collected),
             daemon=True,
         )
@@ -288,6 +311,8 @@ def add_live_scenario(request: Request, body: LiveScenarioRequest) -> dict[str, 
         if run is None:
             raise HTTPException(status_code=409, detail="No test is running. Start the timer first.")
         name = body.scenario_name.strip()
+        if not name:
+            raise HTTPException(status_code=422, detail="scenario_name is required")
         definition = _library_definition(name)
         if len(run.get("scenario_names") or []) >= 30:
             raise HTTPException(status_code=422, detail="Add at most 30 scenarios to one test.")
@@ -353,10 +378,11 @@ def finish_run(request: Request, run_id: str) -> dict[str, Any]:
     if control is not None:
         control["stop"].set()
         control["thread"].join(timeout=2.0)
+    with app.state.run_lock:
         fresh = store.get(run_id)
         if fresh and fresh.get("status") != "running":
             return fresh
-    return _finish_run(app, store, run, "manual_stop")
+        return _finish_run(app, store, fresh or run, "manual_stop")
 
 
 @router.get("/runs")
@@ -372,12 +398,13 @@ def list_runs(request: Request) -> dict[str, Any]:
 @router.get("/runs/active/progress")
 def active_run_progress(request: Request) -> dict[str, Any]:
     app = request.app
-    run = _active_run(app.state.run_store)
-    if run is None:
-        return {"active": None}
-    started = datetime.fromisoformat(run["started_at_utc"])
-    elapsed = max(0.0, (datetime.now(timezone.utc) - started).total_seconds())
-    return {"active": {**run, **run_metrics(app, run), "elapsed_seconds": round(elapsed, 1)}}
+    with app.state.run_lock:
+        run = _active_run(app.state.run_store)
+        if run is None:
+            return {"active": None}
+        started = datetime.fromisoformat(run["started_at_utc"])
+        elapsed = max(0.0, (datetime.now(timezone.utc) - started).total_seconds())
+        return {"active": {**run, **run_metrics(app, run), "elapsed_seconds": round(elapsed, 1)}}
 
 
 @router.get("/runs/{run_id}")
@@ -390,23 +417,26 @@ def get_run(request: Request, run_id: str) -> dict[str, Any]:
 
 @router.delete("/runs/{run_id}")
 def delete_run(request: Request, run_id: str) -> dict[str, Any]:
-    store = request.app.state.run_store
-    run = store.get(run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="Unknown run")
-    if run.get("status") == "running":
-        raise HTTPException(status_code=409, detail="Finish the run before deleting it.")
-    store.delete(run_id)
+    app = request.app
+    store = app.state.run_store
+    with app.state.run_lock:
+        run = store.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail="Unknown run")
+        if run.get("status") == "running":
+            raise HTTPException(status_code=409, detail="Finish the run before deleting it.")
+        store.delete(run_id)
     return {"deleted": run_id}
 
 
 @router.post("/benchmark/auto-run")
 def auto_run(request: Request, body: AutoRunRequest) -> dict[str, Any]:
     """Test an external decision app in one call: send facts, apply commands, step, time it."""
-    if not body.decision_url.startswith(("http://", "https://")):
-        raise HTTPException(status_code=422, detail="decision_url must start with http:// or https://")
     app = request.app
+    _check_rate(request, "relay_limiter")
+    adapter = _make_adapter(body.decision_url)
     with app.state.run_lock:
+        _check_rate(request, "run_limiter")
         store = app.state.run_store
         _require_idle(store)
         system_name = _system_name(body.system_name)
@@ -417,6 +447,7 @@ def auto_run(request: Request, body: AutoRunRequest) -> dict[str, Any]:
     errors, reason = relay_rounds(
         app,
         decision_url=body.decision_url,
+        adapter=adapter,
         max_rounds=body.max_rounds,
         round_delay_ms=body.round_delay_ms,
         all_collected=(

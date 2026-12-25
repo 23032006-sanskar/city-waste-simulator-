@@ -1,5 +1,7 @@
 """Strict loader for declarative YAML-compatible scenario dictionaries."""
 
+import math
+import re
 from pathlib import Path
 from typing import Any, Dict, Iterable
 
@@ -17,6 +19,8 @@ _SENSOR_CONDITIONS = {
 _ACCESS_STATUSES = {"ACCESSIBLE", "INACCESSIBLE", "REMOVED"}
 _TRUCK_STATUSES = {"AVAILABLE", "DELAYED", "UNAVAILABLE", "MAINTENANCE", "BROKEN"}
 _DEPOT_STATUSES = {"OPEN", "CLOSED"}
+_WEATHER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_ -]{0,39}$")
+_MAX_ACTIONS = 1000
 
 
 class ScenarioValidationError(ValueError):
@@ -47,12 +51,16 @@ class ScenarioLoader:
         if not isinstance(metadata, dict):
             raise ScenarioValidationError("Scenario definition requires a scenario mapping")
         scenario_id = metadata.get("id")
-        if not isinstance(scenario_id, str) or not scenario_id:
-            raise ScenarioValidationError("Scenario id must be a non-empty string")
+        if not isinstance(scenario_id, str) or not scenario_id.strip() or len(scenario_id) > 200:
+            raise ScenarioValidationError("Scenario id must be a non-empty string (max 200 characters)")
+        if any(ord(ch) < 32 for ch in scenario_id):
+            raise ScenarioValidationError("Scenario id contains control characters")
 
         raw_actions = data.get("scripted_events")
         if not isinstance(raw_actions, list):
             raise ScenarioValidationError("scripted_events must be a list")
+        if len(raw_actions) > _MAX_ACTIONS:
+            raise ScenarioValidationError(f"scripted_events has more than {_MAX_ACTIONS} actions")
 
         actions = tuple(
             self._parse_action(index, raw_action)
@@ -65,8 +73,8 @@ class ScenarioLoader:
             raise ScenarioValidationError(f"scripted_events[{index}] must be a mapping")
 
         tick = raw_action.get("tick")
-        if isinstance(tick, bool) or not isinstance(tick, int) or tick < 1:
-            raise ScenarioValidationError(f"scripted_events[{index}].tick must be an integer >= 1")
+        if isinstance(tick, bool) or not isinstance(tick, int) or tick < 1 or tick > 1_000_000:
+            raise ScenarioValidationError(f"scripted_events[{index}].tick must be an integer >= 1 and <= 1000000")
 
         raw_type = raw_action.get("action")
         try:
@@ -139,9 +147,15 @@ class ScenarioLoader:
                     f"scripted_events[{index}].params.traffic_state is invalid: {raw_traffic_state}"
                 ) from error
             travel_time = params.get("current_travel_time_min")
-            if isinstance(travel_time, bool) or not isinstance(travel_time, (int, float)) or travel_time < 0:
+            if (
+                isinstance(travel_time, bool)
+                or not isinstance(travel_time, (int, float))
+                or not math.isfinite(float(travel_time))
+                or travel_time < 0
+                or travel_time > 1440
+            ):
                 raise ScenarioValidationError(
-                    f"scripted_events[{index}].params.current_travel_time_min must be a non-negative number"
+                    f"scripted_events[{index}].params.current_travel_time_min must be a finite number between 0 and 1440"
                 )
             return {
                 "road_id": params["road_id"],
@@ -176,7 +190,12 @@ class ScenarioLoader:
             }
 
         if action_type == ScenarioActionType.WEATHER_CHANGE:
-            return {"weather": self._required_string(index, params, "weather")}
+            weather = self._required_string(index, params, "weather", max_len=40)
+            if not _WEATHER_RE.match(weather):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.weather contains unsupported characters"
+                )
+            return {"weather": weather}
 
         if action_type == ScenarioActionType.BIN_WASTE_DUMP:
             bin_id = self._required_bin(index, params)
@@ -184,6 +203,7 @@ class ScenarioLoader:
             if (
                 isinstance(added_kg, bool)
                 or not isinstance(added_kg, (int, float))
+                or not math.isfinite(float(added_kg))
                 or added_kg <= 0
                 or added_kg > 100000
             ):
@@ -211,16 +231,19 @@ class ScenarioLoader:
             if (
                 isinstance(reading, bool)
                 or not isinstance(reading, (int, float))
+                or not math.isfinite(float(reading))
                 or reading < 0
                 or reading > 100
             ):
                 raise ScenarioValidationError(
-                    f"scripted_events[{index}].params.reported_fill_pct must be between 0 and 100"
+                    f"scripted_events[{index}].params.reported_fill_pct must be a finite number between 0 and 100"
                 )
             note = params.get("note", "")
-            if not isinstance(note, str):
-                raise ScenarioValidationError(f"scripted_events[{index}].params.note must be a string")
-            return {"bin_id": bin_id, "reported_fill_pct": float(reading), "note": note}
+            if not isinstance(note, str) or len(note) > 500 or any(ord(ch) < 32 for ch in note):
+                raise ScenarioValidationError(
+                    f"scripted_events[{index}].params.note must be text without control characters (max 500 characters)"
+                )
+            return {"bin_id": bin_id, "reported_fill_pct": float(reading), "note": note.strip()}
 
         if action_type == ScenarioActionType.BIN_ACCESSIBILITY:
             bin_id = self._required_bin(index, params)
@@ -248,6 +271,7 @@ class ScenarioLoader:
             if (
                 isinstance(multiplier, bool)
                 or not isinstance(multiplier, (int, float))
+                or not math.isfinite(float(multiplier))
                 or multiplier <= 0
                 or multiplier > 50
             ):
@@ -285,17 +309,21 @@ class ScenarioLoader:
         return bin_id
 
     @staticmethod
-    def _required_string(index: int, params: Dict[str, Any], key: str) -> str:
+    def _required_string(index: int, params: Dict[str, Any], key: str, *, max_len: int = 120) -> str:
         value = params.get(key)
-        if not isinstance(value, str) or not value:
+        if not isinstance(value, str) or not value.strip() or len(value) > max_len:
             raise ScenarioValidationError(
-                f"scripted_events[{index}].params.{key} must be a non-empty string"
+                f"scripted_events[{index}].params.{key} must be a non-empty string (max {max_len} characters)"
             )
-        return value
+        if any(ord(ch) < 32 for ch in value):
+            raise ScenarioValidationError(f"scripted_events[{index}].params.{key} contains control characters")
+        return value.strip()
 
     @staticmethod
     def _optional_string(params: Dict[str, Any], key: str, default: str) -> str:
         value = params.get(key, default)
-        if not isinstance(value, str) or not value:
-            raise ScenarioValidationError(f"params.{key} must be a non-empty string")
-        return value
+        if not isinstance(value, str) or not value.strip() or len(value) > 300:
+            raise ScenarioValidationError(f"params.{key} must be a non-empty string (max 300 characters)")
+        if any(ord(ch) < 32 for ch in value):
+            raise ScenarioValidationError(f"params.{key} contains control characters")
+        return value.strip()

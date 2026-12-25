@@ -18,6 +18,13 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _write_preserving_newlines(path: Path, text: str) -> None:
+    existing = path.read_bytes() if path.exists() else b""
+    newline = "\r\n" if b"\r\n" in existing else "\n"
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    path.write_bytes(normalized.replace("\n", newline).encode("utf-8"))
 sys.path.insert(0, str(ROOT))
 
 from city_profiles.profile import haversine_km, write_profile_dir  # noqa: E402
@@ -325,7 +332,10 @@ def main():
         "# scenario compatibility; added places use real OpenStreetMap coords.\n"
         "# Regenerate with scripts/build_bhubaneswar_world.py.\n\n"
     )
-    area_path.write_text(area_header + yaml.safe_dump({"nodes": nodes, "roads": roads}, sort_keys=False), encoding="utf-8")
+    _write_preserving_newlines(
+        area_path,
+        area_header + yaml.safe_dump({"nodes": nodes, "roads": roads}, sort_keys=False),
+    )
 
     bt_header = (
         "# City-wide Bhubaneswar bins, trucks and hidden ground truth.\n"
@@ -333,9 +343,9 @@ def main():
         "# Public sections (bins/trucks) and the hidden ground_truth section are\n"
         "# read by separate loaders; no API router reads ground_truth.\n\n"
     )
-    bt_path.write_text(
+    _write_preserving_newlines(
+        bt_path,
         bt_header + yaml.safe_dump({"bins": bins, "trucks": trucks, "ground_truth": {"bins": gt_bins}}, sort_keys=False),
-        encoding="utf-8",
     )
 
     # Rebuild the bundled demo profile from the expanded configs.

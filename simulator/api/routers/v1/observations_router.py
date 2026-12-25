@@ -17,11 +17,12 @@ def get_observations(
     bin_id: Optional[str] = Query(default=None),
     source: Optional[str] = Query(default=None),
 ) -> list[dict]:
-    items = request.app.state.observation_store.list_since(since_sequence)
-    if bin_id is not None:
-        items = [item for item in items if item.bin_id == bin_id]
-    if source is not None:
-        items = [item for item in items if item.source == source]
+    with request.app.state.run_lock:
+        items = request.app.state.observation_store.list_since(since_sequence)
+        if bin_id is not None:
+            items = [item for item in items if item.bin_id == bin_id]
+        if source is not None:
+            items = [item for item in items if item.source == source]
     return [
         {
             "sequence": item.sequence,

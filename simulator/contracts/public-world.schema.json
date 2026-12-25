@@ -200,6 +200,32 @@
         "one_way": {
           "title": "One Way",
           "type": "boolean"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry"
+        },
+        "distance_source": {
+          "default": "configured",
+          "title": "Distance Source",
+          "type": "string"
         }
       },
       "required": [

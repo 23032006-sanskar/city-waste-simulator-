@@ -3,6 +3,7 @@
     "ScenarioEventDocument": {
       "properties": {
         "tick": {
+          "maximum": 1000000,
           "minimum": 1,
           "title": "Tick",
           "type": "integer"
@@ -54,6 +55,7 @@
       "items": {
         "$ref": "#/$defs/ScenarioEventDocument"
       },
+      "maxItems": 1000,
       "title": "Scripted Events",
       "type": "array"
     }

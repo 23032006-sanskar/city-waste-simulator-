@@ -961,10 +961,32 @@ function groupBy(list, keyOf) {
   return out;
 }
 
+function apiErrorText(body, fallback) {
+  const detail = body && body.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length) {
+    return detail.slice(0, 3).map((item) => {
+      if (item && typeof item.msg === "string") {
+        const field = Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : "";
+        return field ? `${field}: ${item.msg}` : item.msg;
+      }
+      return String(item);
+    }).join("; ");
+  }
+  if (detail && typeof detail === "object") return JSON.stringify(detail);
+  return fallback;
+}
+
+function showBanner(text) {
+  const el = $("banner");
+  el.textContent = text;
+  el.classList.add("on");
+}
+
 async function api(url, opts) {
   const r = await fetch(url, { cache: "no-store", ...opts });
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `${url} -> ${r.status}`);
+  if (!r.ok) throw new Error(apiErrorText(body, `${url} -> HTTP ${r.status}`));
   return body;
 }
 
@@ -980,7 +1002,14 @@ async function withBusy(btn, fn) {
   if (state.busy) return;
   state.busy = true;
   btn.disabled = true;
-  try { await fn(); } finally { state.busy = false; btn.disabled = false; }
+  try {
+    await fn();
+  } catch (err) {
+    showBanner("Action failed: " + (err && err.message ? err.message : String(err)));
+  } finally {
+    state.busy = false;
+    btn.disabled = false;
+  }
 }
 
 function setMsg(id, text, isErr) {
@@ -1037,7 +1066,9 @@ async function refresh() {
     renderLivePanel();
     if (!$("builderRows").children.length) addBuilderRow();
   } catch (err) {
-    $("banner").classList.add("on");
+    const reason = err && err.message ? err.message : String(err);
+    const network = err instanceof TypeError;
+    showBanner((network ? "Cannot reach the simulator API. Check that the server is running. " : "Could not refresh simulator data: " + reason + ". ") + "Showing the last loaded data.");
   }
 }
 
@@ -2361,6 +2392,7 @@ $("saveScnBtn").addEventListener("click", () => withBusy($("saveScnBtn"), async 
     $("librarySelect").value = name;
     setMsg("builderMsg", `Saved and loaded ${res.scenario_id} (${res.scheduled_actions} actions). Advance ticks to trigger them.`);
   } catch (err) {
+    await refresh().catch(() => {});
     setMsg("builderMsg", "Could not save scenario: " + err.message, true);
   }
 }));
@@ -2384,7 +2416,7 @@ $("tickBtn").addEventListener("click", () => withBusy($("tickBtn"), async () => 
     await post("/simulation/tick");
     await refresh();
   } catch (err) {
-    $("banner").classList.add("on");
+    showBanner("Could not advance the tick: " + (err && err.message ? err.message : String(err)));
   }
 }));
 

@@ -24,29 +24,29 @@ router = APIRouter()
 
 
 class PlanEventRequest(BaseModel):
-    tick: int = Field(ge=1)
-    action: str
+    tick: int = Field(ge=1, le=1_000_000)
+    action: str = Field(min_length=1, max_length=80)
     params: dict[str, Any] = Field(default_factory=dict)
 
 
 class V1RunStartRequest(BaseModel):
-    system_name: str
-    scenario_name: Optional[str] = None
-    scenario_names: Optional[list[str]] = None
-    events: Optional[list[PlanEventRequest]] = None
-    algorithm_version: Optional[str] = None
-    random_seed: Optional[str] = "deterministic-sha256"
+    system_name: str = Field(max_length=60)
+    scenario_name: Optional[str] = Field(default=None, max_length=40)
+    scenario_names: Optional[list[str]] = Field(default=None, max_length=30)
+    events: Optional[list[PlanEventRequest]] = Field(default=None, max_length=500)
+    algorithm_version: Optional[str] = Field(default=None, max_length=80)
+    random_seed: Optional[str] = Field(default="deterministic-sha256", max_length=80)
 
 
 class V1AutoRunRequest(V1RunStartRequest):
-    decision_url: str
+    decision_url: str = Field(max_length=2048)
     max_rounds: int = Field(default=30, ge=1, le=500)
     round_delay_ms: int = Field(default=0, ge=0, le=10000)
     stop_when_all_collected: bool = True
 
 
 class V1AutoStartRequest(V1RunStartRequest):
-    decision_url: str
+    decision_url: str = Field(max_length=2048)
     max_rounds: int = Field(default=300, ge=1, le=2000)
     round_delay_ms: int = Field(default=0, ge=0, le=10000)
     stop_when_all_collected: bool = True
@@ -138,13 +138,15 @@ def get_v1_run(request: Request, run_id: str) -> dict[str, Any]:
 
 @router.delete("/runs/{run_id}")
 def delete_v1_run(request: Request, run_id: str) -> dict[str, Any]:
-    store = request.app.state.run_store
-    run = store.get(run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="Unknown run")
-    if run.get("status") == "running":
-        raise HTTPException(status_code=409, detail="Finish the run before deleting it.")
-    store.delete(run_id)
+    app = request.app
+    store = app.state.run_store
+    with app.state.run_lock:
+        run = store.get(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail="Unknown run")
+        if run.get("status") == "running":
+            raise HTTPException(status_code=409, detail="Finish the run before deleting it.")
+        store.delete(run_id)
     return {"deleted": run_id}
 
 
@@ -161,10 +163,11 @@ def finish_v1(request: Request, run_id: str) -> dict[str, Any]:
     if control is not None:
         control["stop"].set()
         control["thread"].join(timeout=2.0)
+    with app.state.run_lock:
         fresh = store.get(run_id)
         if fresh and fresh.get("status") != "running":
             return fresh
-    return finish_v1_run(app, store, run, "manual_stop")
+        return finish_v1_run(app, store, fresh or run, "manual_stop")
 
 
 @router.post("/benchmark/auto")

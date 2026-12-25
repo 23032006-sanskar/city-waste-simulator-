@@ -34,7 +34,8 @@ def get_observations(
     since: Optional[str] = Query(default=None),
 ) -> List[ObservationResponse]:
     store = request.app.state.observation_store
-    observations = store.query(bin_id=bin_id, since=since)
+    with request.app.state.run_lock:
+        observations = store.query(bin_id=bin_id, since=since)
 
     return [
         ObservationResponse(

@@ -73,3 +73,14 @@ step. The v1 run plan accepts `scenario_names` and `events` at start.
 - Scenario actions run after bin fill and sensors in the tick order, so a
   sensor condition set at tick N affects readings from tick N+1.
 - Scenario IDs must match the library file stem for run plans.
+
+## Combined plans and limits
+
+Multiple library scenarios and custom events can be combined in one run. Actions
+are sorted by tick and applied in stable order; the same plan, seed and simulator
+version produce the same events and observations. Scenario definitions are
+limited to 1000 actions, ticks must be between 1 and 1,000,000, numeric fields
+must be finite and within their documented bounds, and text fields are length-
+limited and reject control characters. A combined plan can be validated before
+use with `POST /api/v1/scenarios/validate`, and `POST /scenarios/load` rejects
+invalid plans with 422 without loading partial state.

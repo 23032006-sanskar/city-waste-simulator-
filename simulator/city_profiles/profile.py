@@ -19,6 +19,10 @@ from domain.truck import TruckStatus, VehicleType
 
 PROFILE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 KNOWN_WASTE_TYPES = {"MIXED", "ORGANIC", "RECYCLABLE", "GENERAL", "HAZARDOUS", "CONSTRUCTION"}
+_DISTANCE_SOURCES = {"configured", "explicit", "geometry_estimate", "straight_line_estimate"}
+_SENSOR_CONDITIONS = {
+    "NORMAL", "NOISY", "STUCK", "SPIKE", "DRIFT", "WRONG_READING", "OFFLINE", "DELAYED",
+}
 _DEFAULT_RATE_BY_TYPE = {
     "RESIDENTIAL": 0.05,
     "MARKET": 0.13,
@@ -79,13 +83,68 @@ def _number(value: Any) -> Optional[float]:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
+        parsed = float(value)
+    elif isinstance(value, str):
         try:
-            return float(value.strip())
+            parsed = float(value.strip())
         except ValueError:
             return None
+    else:
+        return None
+    return parsed if math.isfinite(parsed) else None
+
+
+def _geometry_lines(geometry: Any) -> Optional[List[list]]:
+    """Normalize a GeoJSON LineString (point list) or MultiLineString (line list)."""
+    if not isinstance(geometry, list) or not geometry:
+        return None
+    first = geometry[0]
+    if (
+        isinstance(first, list)
+        and len(first) >= 2
+        and isinstance(first[0], (int, float))
+        and not isinstance(first[0], bool)
+    ):
+        return [geometry]
+    if isinstance(first, list) and first and isinstance(first[0], list):
+        return geometry
     return None
+
+
+def _distance_source(value: Any) -> Optional[str]:
+    return value if isinstance(value, str) and value in _DISTANCE_SOURCES else None
+
+
+def _valid_geometry_point(point: Any) -> bool:
+    if not isinstance(point, list) or len(point) < 2:
+        return False
+    lng, lat = _number(point[0]), _number(point[1])
+    return lng is not None and lat is not None and -180 <= lng <= 180 and -90 <= lat <= 90
+
+
+def _geometry_length_km(geometry: Any) -> Optional[float]:
+    lines = _geometry_lines(geometry)
+    if lines is None:
+        return None
+    total = 0.0
+    for line in lines:
+        if not isinstance(line, list) or len(line) < 2:
+            return None
+        points = []
+        for point in line:
+            if not _valid_geometry_point(point):
+                return None
+            points.append((float(point[1]), float(point[0])))
+        for (lat1, lng1), (lat2, lng2) in zip(points, points[1:]):
+            total += haversine_km(lat1, lng1, lat2, lng2)
+    return total
+
+
+def _geometry_endpoints(geometry: Any) -> Optional[tuple]:
+    lines = _geometry_lines(geometry)
+    if lines is None or any(not isinstance(line, list) or not line for line in lines):
+        return None
+    return lines[0][0], lines[-1][-1]
 
 
 def _boolean(value: Any) -> Optional[bool]:
@@ -116,9 +175,11 @@ def parse_nodes(raw: Any) -> List[dict]:
     if features is not None:
         nodes = []
         for index, feature in enumerate(features):
-            props = feature.get("properties") or {}
-            geom = feature.get("geometry") or {}
-            coords = geom.get("coordinates") or []
+            if not isinstance(feature, dict):
+                continue
+            props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+            geom = feature.get("geometry") if isinstance(feature.get("geometry"), dict) else {}
+            coords = geom.get("coordinates") if isinstance(geom.get("coordinates"), list) else []
             lat = coords[1] if isinstance(coords, list) and len(coords) >= 2 else props.get("lat")
             lng = coords[0] if isinstance(coords, list) and len(coords) >= 2 else props.get("lng")
             nodes.append({
@@ -145,27 +206,47 @@ def parse_nodes(raw: Any) -> List[dict]:
     return []
 
 
+def _parse_road_geometry(raw_geom: Any, road_id: str) -> Any:
+    """Normalize a road geometry object. Unsupported geometry types are rejected clearly."""
+    if raw_geom is None:
+        return None
+    if isinstance(raw_geom, list):
+        return raw_geom
+    if not isinstance(raw_geom, dict):
+        raise ProfileError(f"Road {road_id} has an invalid geometry object.")
+    geom_type = raw_geom.get("type")
+    if geom_type is None and not raw_geom:
+        return None
+    if geom_type not in {"LineString", "MultiLineString"}:
+        raise ProfileError(
+            f"Road {road_id} has unsupported geometry type {geom_type!r}; use LineString or MultiLineString."
+        )
+    coords = raw_geom.get("coordinates")
+    return coords if isinstance(coords, list) else []
+
+
 def parse_roads(raw: Any) -> List[dict]:
     features = _as_features(raw)
     if features is not None:
         roads = []
         for index, feature in enumerate(features):
-            props = dict(feature.get("properties") or {})
-            geom = feature.get("geometry") or {}
-            coords = geom.get("coordinates") if isinstance(geom.get("coordinates"), list) else None
-            if geom.get("type") == "MultiLineString" and coords:
-                coords = coords[0]
+            if not isinstance(feature, dict):
+                continue
+            props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+            road_id = str(props.get("road_id") or feature.get("id") or f"ROAD{index + 1}")
+            geometry = _parse_road_geometry(feature.get("geometry"), road_id)
             roads.append({
-                "road_id": str(props.get("road_id") or feature.get("id") or f"ROAD{index + 1}"),
+                "road_id": road_id,
                 "start_node": props.get("start_node"),
                 "end_node": props.get("end_node"),
                 "distance_km": _number(props.get("distance_km")),
+                "distance_source": _distance_source(props.get("distance_source")),
                 "road_type": props.get("road_type") or "LOCAL",
                 "lane_count": props.get("lane_count", 2),
                 "speed_limit_kmph": props.get("speed_limit_kmph", 30),
-                "normal_travel_time_min": props.get("normal_travel_time_min"),
+                "normal_travel_time_min": _number(props.get("normal_travel_time_min")),
                 "one_way": bool(_boolean(props.get("one_way")) or False),
-                "geometry": coords if isinstance(coords, list) else None,
+                "geometry": geometry,
             })
         return roads
     if isinstance(raw, list):
@@ -178,12 +259,16 @@ def parse_roads(raw: Any) -> List[dict]:
                 "start_node": item.get("start_node"),
                 "end_node": item.get("end_node"),
                 "distance_km": _number(item.get("distance_km")),
+                "distance_source": _distance_source(item.get("distance_source")),
                 "road_type": item.get("road_type") or "LOCAL",
                 "lane_count": item.get("lane_count", 2),
                 "speed_limit_kmph": item.get("speed_limit_kmph", 30),
                 "normal_travel_time_min": _number(item.get("normal_travel_time_min")),
                 "one_way": bool(_boolean(item.get("one_way")) or False),
-                "geometry": item.get("geometry") if isinstance(item.get("geometry"), list) else None,
+                "geometry": _parse_road_geometry(
+                    item.get("geometry"),
+                    str(item.get("road_id")) if item.get("road_id") is not None else "ROAD",
+                ),
             })
         return roads
     return []
@@ -194,9 +279,11 @@ def parse_depots(raw: Any) -> List[dict]:
     if features is not None:
         depots = []
         for index, feature in enumerate(features):
-            props = feature.get("properties") or {}
-            geom = feature.get("geometry") or {}
-            coords = geom.get("coordinates") or []
+            if not isinstance(feature, dict):
+                continue
+            props = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+            geom = feature.get("geometry") if isinstance(feature.get("geometry"), dict) else {}
+            coords = geom.get("coordinates") if isinstance(geom.get("coordinates"), list) else []
             depots.append({
                 "node_id": str(props.get("node_id") or feature.get("id") or f"DEPOT{index + 1}"),
                 "name": str(props.get("name") or "Depot"),
@@ -307,22 +394,33 @@ def parse_ground_truth(raw: Any) -> List[dict]:
 
 def parse_bundle(data: dict, source_format: str = "json") -> CityProfile:
     """Turn a JSON bundle (profile + lists or GeoJSON) into a CityProfile."""
-    meta = data.get("profile") or data.get("city") or {}
-    if not isinstance(meta, dict):
-        meta = {}
+    if not isinstance(data, dict):
+        raise ProfileError("City profile bundle must be a JSON object.")
+    raw_meta = data.get("profile") if data.get("profile") is not None else data.get("city")
+    meta = raw_meta if isinstance(raw_meta, dict) else {}
     profile_id = str(meta.get("id") or meta.get("profile_id") or data.get("profile_id") or "")
     ground_truth_source = str(
         data.get("ground_truth_source")
         or meta.get("ground_truth_source")
         or ("provided" if data.get("ground_truth") else "synthetic_seed")
     )
+    snap_value = _number(meta.get("snap_threshold_km"))
+    tick_value = _number(meta.get("tick_length_minutes"))
+    if "snap_threshold_km" in meta and snap_value is None:
+        snap_value = 0.0
+    if "tick_length_minutes" in meta and tick_value is None:
+        tick_value = 0
+    raw_scenarios = data.get("scenarios")
+    if raw_scenarios is not None and not isinstance(raw_scenarios, list):
+        raise ProfileError("City profile scenarios must be a list.")
+    scenarios = raw_scenarios if isinstance(raw_scenarios, list) else []
     profile = CityProfile(
         profile_id=profile_id,
         name=str(meta.get("name") or profile_id),
         version=str(meta.get("version") or "1.0.0"),
         crs=str(meta.get("crs") or "EPSG:4326"),
-        snap_threshold_km=_number(meta.get("snap_threshold_km")) or 0.25,
-        tick_length_minutes=int(_number(meta.get("tick_length_minutes")) or 5),
+        snap_threshold_km=0.25 if snap_value is None else snap_value,
+        tick_length_minutes=5 if tick_value is None else tick_value,
         nodes=parse_nodes(data.get("nodes") or []),
         roads=parse_roads(data.get("roads") or []),
         bins=parse_bins(data.get("bins") or []),
@@ -330,7 +428,7 @@ def parse_bundle(data: dict, source_format: str = "json") -> CityProfile:
         depots=parse_depots(data.get("depots") or []),
         ground_truth_bins=parse_ground_truth(data.get("ground_truth")),
         ground_truth_source=ground_truth_source,
-        scenarios=list(data.get("scenarios") or []),
+        scenarios=scenarios,
         source_format=source_format,
     )
     return profile
@@ -341,9 +439,15 @@ def profile_from_dir(path: Path) -> CityProfile:
     meta_file = path / "profile.yaml"
     if not meta_file.is_file():
         raise ProfileError(f"Profile {path.name} has no profile.yaml")
-    meta_doc = yaml.safe_load(meta_file.read_text(encoding="utf-8")) or {}
-    meta = meta_doc.get("profile") if isinstance(meta_doc, dict) else {}
-    data: Dict[str, Any] = {"profile": dict(meta or {})}
+    try:
+        meta_doc = yaml.safe_load(meta_file.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        raise ProfileError(f"Cannot read profile {path.name}: {error}") from error
+    if not isinstance(meta_doc, dict):
+        raise ProfileError(f"Profile {path.name} profile.yaml must be a mapping.")
+    raw_meta = meta_doc.get("profile")
+    meta = raw_meta if isinstance(raw_meta, dict) else {}
+    data: Dict[str, Any] = {"profile": dict(meta)}
     if not data["profile"].get("id"):
         data["profile"]["id"] = path.name
     try:
@@ -362,9 +466,9 @@ def profile_from_dir(path: Path) -> CityProfile:
         depots_file = path / "depots.geojson"
         if depots_file.is_file():
             data["depots"] = json.loads(depots_file.read_text(encoding="utf-8"))
-        elif isinstance(meta_doc, dict) and meta_doc.get("depots"):
+        elif meta_doc.get("depots"):
             data["depots"] = meta_doc["depots"]
-        if isinstance(meta, dict) and meta.get("ground_truth_source"):
+        if meta.get("ground_truth_source"):
             data["ground_truth_source"] = meta["ground_truth_source"]
         gt_file = path / "ground_truth.json"
         if gt_file.is_file():
@@ -375,7 +479,7 @@ def profile_from_dir(path: Path) -> CityProfile:
             if isinstance(bundle, dict):
                 for key, value in bundle.items():
                     data.setdefault(key, value)
-        if isinstance(meta_doc, dict) and meta_doc.get("scenarios"):
+        if meta_doc.get("scenarios"):
             data["scenarios"] = meta_doc["scenarios"]
     except (OSError, ValueError, yaml.YAMLError) as error:
         raise ProfileError(f"Cannot read profile {path.name}: {error}") from error
@@ -402,15 +506,31 @@ def validate_profile(profile: CityProfile) -> dict:
     warnings: List[ValidationIssue] = []
     add_error = lambda code, entity, msg: errors.append(ValidationIssue(code, str(entity), msg))
     add_warning = lambda code, entity, msg: warnings.append(ValidationIssue(code, str(entity), msg))
+    node_index = _node_index(profile)
 
     if not profile.profile_id or not PROFILE_NAME_RE.match(profile.profile_id):
         add_error("INVALID_PROFILE_ID", profile.profile_id, "profile id must use lowercase letters, digits, '_' or '-' (max 40).")
     if profile.crs.upper() != "EPSG:4326":
         add_error("UNSUPPORTED_CRS", profile.crs, "Only EPSG:4326 (WGS84) is supported.")
-    if profile.tick_length_minutes <= 0:
-        add_error("INVALID_TICK_LENGTH", "profile", "tick_length_minutes must be positive.")
-    if profile.snap_threshold_km <= 0:
-        add_error("INVALID_SNAP_THRESHOLD", "profile", "snap_threshold_km must be positive.")
+    tick = profile.tick_length_minutes
+    if (
+        isinstance(tick, bool)
+        or not isinstance(tick, (int, float))
+        or not math.isfinite(float(tick))
+        or float(tick) != int(tick)
+        or tick <= 0
+        or tick > 1440
+    ):
+        add_error("INVALID_TICK_LENGTH", "profile", "tick_length_minutes must be an integer between 1 and 1440.")
+    snap = profile.snap_threshold_km
+    if (
+        isinstance(snap, bool)
+        or not isinstance(snap, (int, float))
+        or not math.isfinite(float(snap))
+        or snap <= 0
+        or snap > 100
+    ):
+        add_error("INVALID_SNAP_THRESHOLD", "profile", "snap_threshold_km must be a finite number between 0 and 100.")
 
     location_types = {item.value for item in LocationType}
     if not profile.nodes:
@@ -443,33 +563,79 @@ def validate_profile(profile: CityProfile) -> dict:
             if road.get(end) not in node_ids:
                 add_error("UNKNOWN_ROAD_NODE", road_id, f"Road {road_id} {end} {road.get(end)!r} is not a node.")
         distance_value = _number(road.get("distance_km"))
-        if distance_value is not None and distance_value <= 0:
-            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} distance_km must be positive.")
+        if distance_value is not None and (distance_value <= 0 or distance_value > 1000):
+            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} distance_km must be > 0 and <= 1000.")
         if road.get("road_type") not in {"ARTERIAL", "COLLECTOR", "LOCAL"}:
             add_error("INVALID_ROAD_TYPE", road_id, f"Road {road_id} has unknown road_type {road.get('road_type')!r}.")
         lane_count = _number(road.get("lane_count"))
-        if lane_count is None or lane_count < 1 or lane_count != int(lane_count):
-            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} lane_count must be an integer >= 1.")
+        if lane_count is None or lane_count < 1 or lane_count > 20 or lane_count != int(lane_count):
+            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} lane_count must be an integer between 1 and 20.")
         speed = _number(road.get("speed_limit_kmph"))
-        if speed is None or speed <= 0:
-            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} speed_limit_kmph must be positive.")
+        if speed is None or speed <= 0 or speed > 200:
+            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} speed_limit_kmph must be > 0 and <= 200.")
         travel = _number(road.get("normal_travel_time_min"))
-        if travel is not None and travel < 0:
-            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} normal_travel_time_min must be non-negative.")
+        if travel is not None and (travel < 0 or travel > 1440):
+            add_error("INVALID_ROAD_VALUES", road_id, f"Road {road_id} normal_travel_time_min must be between 0 and 1440.")
         geometry = road.get("geometry")
-        start_node = _node_index(profile).get(road.get("start_node"))
-        end_node = _node_index(profile).get(road.get("end_node"))
-        if isinstance(geometry, list) and geometry and start_node and end_node:
-            try:
-                first, last = geometry[0], geometry[-1]
-                start_gap = haversine_km(first[1], first[0], start_node["lat"], start_node["lng"])
-                end_gap = haversine_km(last[1], last[0], end_node["lat"], end_node["lng"])
-                if start_gap > profile.snap_threshold_km or end_gap > profile.snap_threshold_km:
-                    add_error("GEOMETRY_TOPOLOGY_MISMATCH", road_id, f"Road {road_id} geometry endpoints do not match its nodes.")
-            except (TypeError, IndexError, KeyError):
-                add_warning("GEOMETRY_UNREADABLE", road_id, f"Road {road_id} geometry could not be checked.")
-        if road.get("distance_km") is None and start_node and end_node and start_node.get("lat") is not None and end_node.get("lat") is not None:
-            add_warning("DISTANCE_DERIVED", road_id, f"Road {road_id} distance_km is missing; it is derived from node coordinates.")
+        start_node = node_index.get(road.get("start_node"))
+        end_node = node_index.get(road.get("end_node"))
+        geometry_valid = False
+        if geometry is not None:
+            lines = _geometry_lines(geometry)
+            invalid_point = False
+            if lines is None:
+                add_error("INVALID_GEOMETRY", road_id, f"Road {road_id} geometry must be a LineString or MultiLineString coordinate list.")
+            else:
+                for line in lines:
+                    if not isinstance(line, list) or len(line) < 2:
+                        invalid_point = True
+                        break
+                    if any(not _valid_geometry_point(point) for point in line):
+                        invalid_point = True
+                        break
+                if invalid_point:
+                    add_error("INVALID_GEOMETRY", road_id, f"Road {road_id} geometry needs lines of at least 2 valid [lng, lat] points.")
+                else:
+                    geometry_valid = True
+                    if start_node and end_node:
+                        endpoints = _geometry_endpoints(lines)
+                        first, last = endpoints
+                        start_gap = haversine_km(float(first[1]), float(first[0]), start_node["lat"], start_node["lng"])
+                        end_gap = haversine_km(float(last[1]), float(last[0]), end_node["lat"], end_node["lng"])
+                        if start_gap > profile.snap_threshold_km or end_gap > profile.snap_threshold_km:
+                            add_error("GEOMETRY_TOPOLOGY_MISMATCH", road_id, f"Road {road_id} geometry endpoints do not match its nodes.")
+        if road.get("distance_km") is None:
+            if geometry_valid:
+                add_warning("DISTANCE_FROM_GEOMETRY", road_id, f"Road {road_id} distance_km is missing; it is derived from road geometry.")
+            elif start_node and end_node and start_node.get("lat") is not None and end_node.get("lat") is not None:
+                add_warning("DISTANCE_DERIVED", road_id, f"Road {road_id} distance_km is missing; it is derived from straight-line node coordinates.")
+
+    if node_ids and profile.roads:
+        adjacency = {node_id: set() for node_id in node_ids}
+        for road in profile.roads:
+            start, end = road.get("start_node"), road.get("end_node")
+            if start in node_ids and end in node_ids:
+                adjacency.setdefault(start, set()).add(end)
+                adjacency.setdefault(end, set()).add(start)
+        seen = set()
+        components = 0
+        for node_id in node_ids:
+            if node_id in seen:
+                continue
+            components += 1
+            stack = [node_id]
+            while stack:
+                current = stack.pop()
+                if current in seen:
+                    continue
+                seen.add(current)
+                stack.extend(adjacency.get(current, set()) - seen)
+        if components > 1:
+            add_warning(
+                "DISCONNECTED_ROAD_NETWORK",
+                "roads",
+                f"Road network has {components} disconnected components; trucks cannot reach nodes in another component.",
+            )
 
     depot_node_ids = {depot.get("node_id") for depot in profile.depots}
     actual_depot_nodes = {
@@ -510,7 +676,7 @@ def validate_profile(profile: CityProfile) -> dict:
         elif bin_.get("node_id") not in node_ids:
             add_error("UNKNOWN_BIN_NODE", bin_id, f"Bin {bin_id} references unknown node {bin_.get('node_id')!r}.")
         elif bin_.get("lat") is not None and bin_.get("lng") is not None:
-            node = _node_index(profile)[bin_["node_id"]]
+            node = node_index[bin_["node_id"]]
             if node.get("lat") is not None:
                 gap = haversine_km(bin_["lat"], bin_["lng"], node["lat"], node["lng"])
                 if gap > profile.snap_threshold_km:
@@ -573,20 +739,35 @@ def validate_profile(profile: CityProfile) -> dict:
             gt_bin_id = entry.get("bin_id") or "(missing)"
             if gt_bin_id not in bin_ids:
                 add_error("UNKNOWN_GROUND_TRUTH_BIN", gt_bin_id, f"Ground truth references unknown bin {gt_bin_id}.")
-            if entry.get("actual_fill_pct") is None or entry.get("actual_fill_kg") is None or entry.get("actual_fill_rate_pct_per_min") is None:
-                add_error("INVALID_GROUND_TRUTH_VALUE", gt_bin_id, f"Ground truth for {gt_bin_id} needs numeric fill and rate values.")
+            fill_pct = _number(entry.get("actual_fill_pct"))
+            fill_kg = _number(entry.get("actual_fill_kg"))
+            fill_rate = _number(entry.get("actual_fill_rate_pct_per_min"))
+            if (
+                fill_pct is None or fill_kg is None or fill_rate is None
+                or not (0 <= fill_pct <= 100) or fill_kg < 0 or fill_rate < 0
+            ):
+                add_error("INVALID_GROUND_TRUTH_VALUE", gt_bin_id, f"Ground truth for {gt_bin_id} needs finite fill (0-100) and non-negative kg/rate values.")
+            if entry.get("actual_sensor_condition") not in _SENSOR_CONDITIONS:
+                add_error(
+                    "INVALID_GROUND_TRUTH_VALUE",
+                    gt_bin_id,
+                    f"Ground truth for {gt_bin_id} has an unknown actual_sensor_condition.",
+                )
     elif profile.bins:
         add_warning("GROUND_TRUTH_SYNTHETIC", "ground_truth", "No hidden seed supplied; a deterministic synthetic hidden seed will be generated.")
 
     seen_scenarios = set()
     for index, scenario in enumerate(profile.scenarios):
-        scenario_id = scenario.get("scenario", {}).get("id") if isinstance(scenario, dict) else None
-        if not scenario_id:
-            add_error("INVALID_SCENARIO", f"scenarios[{index}]", "Scenario needs scenario.id.")
+        scenario_meta = scenario.get("scenario") if isinstance(scenario, dict) else None
+        scenario_id = scenario_meta.get("id") if isinstance(scenario_meta, dict) else None
+        if not isinstance(scenario_id, str) or not scenario_id.strip():
+            add_error("INVALID_SCENARIO", f"scenarios[{index}]", "Scenario needs a non-empty scenario.id.")
         elif scenario_id in seen_scenarios:
             add_error("DUPLICATE_SCENARIO_ID", scenario_id, f"Duplicate scenario id {scenario_id}.")
         else:
             seen_scenarios.add(scenario_id)
+        if isinstance(scenario, dict) and "scripted_events" in scenario and not isinstance(scenario.get("scripted_events"), list):
+            add_error("INVALID_SCENARIO", f"scenarios[{index}]", "scripted_events must be a list.")
 
     bounds = None
     if profile.nodes:
@@ -651,13 +832,25 @@ def resolve_profile(profile: CityProfile) -> CityProfile:
             if nearest is not None:
                 truck["current_node_id"] = nearest[1]
     for road in profile.roads:
+        existing_source = road.get("distance_source")
         if road.get("distance_km") is None:
-            start = node_index.get(road.get("start_node"))
-            end = node_index.get(road.get("end_node"))
-            if start and end and start.get("lat") is not None and end.get("lat") is not None:
-                road["distance_km"] = round(
-                    haversine_km(start["lat"], start["lng"], end["lat"], end["lng"]), 3
-                ) or 0.1
+            geometry_length = _geometry_length_km(road.get("geometry"))
+            if geometry_length is not None and geometry_length > 0:
+                road["distance_km"] = round(max(geometry_length, 0.001), 3)
+                road["distance_source"] = "geometry_estimate"
+            else:
+                start = node_index.get(road.get("start_node"))
+                end = node_index.get(road.get("end_node"))
+                if start and end and start.get("lat") is not None and end.get("lat") is not None:
+                    road["distance_km"] = round(
+                        haversine_km(start["lat"], start["lng"], end["lat"], end["lng"]), 3
+                    ) or 0.1
+                    road["distance_source"] = "straight_line_estimate"
+                else:
+                    road["distance_km"] = 0.1
+                    road["distance_source"] = "fallback_default"
+        elif existing_source in {None, ""}:
+            road["distance_source"] = "explicit"
         if road.get("normal_travel_time_min") is None:
             speed = float(road.get("speed_limit_kmph") or 30)
             road["normal_travel_time_min"] = round(max(0.5, float(road["distance_km"]) / speed * 60.0), 2)
@@ -683,6 +876,8 @@ def world_data_from_profile(profile: CityProfile) -> dict:
                 "lane_count": int(road["lane_count"]), "speed_limit_kmph": int(road["speed_limit_kmph"]),
                 "normal_travel_time_min": road["normal_travel_time_min"],
                 "one_way": bool(road.get("one_way", False)),
+                "geometry": road.get("geometry"),
+                "distance_source": road.get("distance_source") or "configured",
             }
             for road in profile.roads
         ],
@@ -779,14 +974,20 @@ def write_profile_dir(profile: CityProfile, path: Path) -> None:
     node_index = {node["node_id"]: node for node in profile.nodes}
     road_features = []
     for road in profile.roads:
-        geometry = road.get("geometry")
-        if not isinstance(geometry, list) or len(geometry) < 2:
+        lines = _geometry_lines(road.get("geometry"))
+        if lines is None:
             start = node_index.get(road["start_node"])
             end = node_index.get(road["end_node"])
-            geometry = (
-                [[start["lng"], start["lat"]], [end["lng"], end["lat"]]]
-                if start and end else []
+            lines = (
+                [[[start["lng"], start["lat"]], [end["lng"], end["lat"]]]]
+                if start and end else None
             )
+        geometry_obj: dict[str, Any] | None = None
+        if lines:
+            if len(lines) == 1:
+                geometry_obj = {"type": "LineString", "coordinates": lines[0]}
+            else:
+                geometry_obj = {"type": "MultiLineString", "coordinates": lines}
         road_features.append({
             "type": "Feature",
             "id": road["road_id"],
@@ -796,8 +997,9 @@ def write_profile_dir(profile: CityProfile, path: Path) -> None:
                 "speed_limit_kmph": road["speed_limit_kmph"],
                 "normal_travel_time_min": road["normal_travel_time_min"],
                 "distance_km": road["distance_km"], "one_way": bool(road.get("one_way", False)),
+                "distance_source": road.get("distance_source") or "configured",
             },
-            "geometry": {"type": "LineString", "coordinates": geometry},
+            "geometry": geometry_obj,
         })
     (path / "roads.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": road_features}, indent=2), encoding="utf-8"

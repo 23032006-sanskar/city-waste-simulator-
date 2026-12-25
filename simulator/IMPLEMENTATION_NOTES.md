@@ -89,7 +89,7 @@ No endpoint or module chooses a bin/truck/path, calculates a confidence/risk/pri
 - Dashboard: Leaflet + OpenStreetMap street map with layer toggles, bin clustering, popups, truck route lines, attribution, selection highlight and SVG schematic fallback; Manual updated with GIS, v1 contract, city import and benchmark/security sections.
 - Docs: `docs/ARCHITECTURE.md`, `docs/API_CONTRACT.md`, `docs/CITY_IMPORT.md`, `docs/SCENARIO_AUTHORING.md`, `docs/BENCHMARK_METHODOLOGY.md`, `.env.example`, README update; three new scenario library YAML files.
 - Clean source ZIP helper: `scripts/make_source_zip.py` writes `dist/city-waste-simulator-source.zip` and excludes venvs, caches, secrets, runtime runs and imported city profile folders.
-- Checks: dashboard inline script passes `node --check`; Leaflet CDN and OSM tile server return 200; all three new library scenarios load; full suite **212 passed, 2 warnings**; source ZIP verified with no excluded files.
+- Checks: dashboard inline script passes `node --check`; Leaflet CDN and OSM tile server return 200; all three new library scenarios load; final audit full suite **226 passed, 2 warnings**; source ZIP verified with no excluded files.
 - Browser check of `/dashboard/`: Leaflet loaded, street map rendered with OSM tiles and attribution, layers showed 14 roads, 16 bins, 3 trucks and 12 places, no console errors. Layer buttons, popups, clustering, schematic toggle and pick-by-click were not clicked through.
 
 ## Verification (upgrade)
@@ -106,4 +106,4 @@ No endpoint or module chooses a bin/truck/path, calculates a confidence/risk/pri
 - DecisionResponse requires contract_version instead of defaulting it; schemas regenerated.
 - Run observation metrics count only observations made during the run.
 - City profiles emit BIN_SNAPPED warning, keep ground_truth_source on bundle export, and docs now match the actual validation codes and deployment modes (local/shared).
-- Full suite after fixes: **212 passed, 2 warnings** (84 contract/security/integration/replay tests + 128 legacy tests).
+- Full suite after final audit: **226 passed, 2 warnings** (includes final hardening tests in `tests/test_audit_hardening.py`).

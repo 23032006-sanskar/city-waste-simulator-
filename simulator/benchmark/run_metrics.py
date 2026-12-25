@@ -6,12 +6,55 @@ Three separate groups (never one opaque score):
   - evaluator_metrics: hidden-ground-truth facts for the evaluator only
 """
 
+import math
 from collections import Counter
 from typing import Any, Optional
 
 from benchmark.evaluation_snapshot import evaluator_metrics
 from benchmark.public_snapshot import with_timezone_offset
 from events.event import EventType
+
+# Rough planning estimates, not calibrated to a specific fleet or fuel contract.
+FUEL_LITRES_PER_KM = {"COMPACTOR": 0.35, "MINI_TRUCK": 0.18, "TIPPER": 0.30}
+DEFAULT_FUEL_LITRES_PER_KM = 0.30
+FUEL_PRICE_INR_PER_LITRE = 100.0
+
+
+def movement_estimates(app, events) -> dict[str, Any]:
+    """Sum factual one-edge moves and apply clearly-labelled fuel/cost assumptions."""
+    vehicle_by_truck = {truck.truck_id: truck.vehicle_type.value for truck in app.state.trucks}
+    distance_km = 0.0
+    travel_time_min = 0.0
+    fuel_litres = 0.0
+    move_count = 0
+    for event in events:
+        if event.event_type != EventType.COMMAND_EXECUTED:
+            continue
+        if str(event.raw_data.get("command_type", "")) not in {"MOVE", "MOVE_ONE_STEP"}:
+            continue
+        move_count += 1
+        raw_distance = event.raw_data.get("distance_km")
+        raw_time = event.raw_data.get("travel_time_min")
+        if isinstance(raw_distance, (int, float)) and not isinstance(raw_distance, bool) and math.isfinite(raw_distance):
+            distance_km += float(raw_distance)
+            vehicle_type = vehicle_by_truck.get(str(event.raw_data.get("truck_id")), "DEFAULT")
+            rate = FUEL_LITRES_PER_KM.get(vehicle_type, DEFAULT_FUEL_LITRES_PER_KM)
+            fuel_litres += float(raw_distance) * rate
+        if isinstance(raw_time, (int, float)) and not isinstance(raw_time, bool) and math.isfinite(raw_time):
+            travel_time_min += float(raw_time)
+    estimated_fuel = round(fuel_litres, 3)
+    return {
+        "moves_executed": move_count,
+        "travel_distance_km": round(distance_km, 3),
+        "travel_time_min": round(travel_time_min, 2),
+        "estimated_fuel_litres": estimated_fuel,
+        "estimated_fuel_cost_inr": round(estimated_fuel * FUEL_PRICE_INR_PER_LITRE, 2),
+        "estimate_assumptions": {
+            "fuel_litres_per_km": {**FUEL_LITRES_PER_KM, "DEFAULT": DEFAULT_FUEL_LITRES_PER_KM},
+            "fuel_price_inr_per_litre": FUEL_PRICE_INR_PER_LITRE,
+            "note": "Rough planning estimate only; not calibrated to a real fleet.",
+        },
+    }
 
 
 def _collected_bin_ids(app, since_index: int) -> set[str]:
@@ -76,7 +119,9 @@ def build_simulator_facts(app, run: dict[str, Any], stats: Optional[dict[str, An
         "max_ms": round(max(latencies), 2) if latencies else None,
     }
     tick_length = int(getattr(app.state, "tick_length_minutes", 5))
+    estimates = movement_estimates(app, run_events)
     return {
+        **estimates,
         "start_tick": start_tick,
         "end_tick": end_tick,
         "sim_ticks_advanced": end_tick - start_tick,

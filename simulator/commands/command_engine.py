@@ -313,6 +313,9 @@ class CommandEngine:
                 {
                     "from_node": current_node,
                     "to_node": next_node,
+                    "road_id": road.road_id,
+                    "distance_km": road.distance_km,
+                    "travel_time_min": road.current_travel_time_min,
                     "route_command_id": active_path.command_id,
                     "path_complete": path_complete,
                 },

@@ -13,7 +13,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.91,
         "distance_km": 0.457,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "straight_line_estimate"
       },
       "geometry": {
         "type": "LineString",
@@ -41,7 +42,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.91,
         "distance_km": 0.457,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "straight_line_estimate"
       },
       "geometry": {
         "type": "LineString",

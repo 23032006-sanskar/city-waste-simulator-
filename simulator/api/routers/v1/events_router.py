@@ -16,9 +16,10 @@ def get_events(
     since_sequence: int = Query(default=0, ge=0),
     event_type: Optional[str] = Query(default=None, alias="type"),
 ) -> list[dict]:
-    items = request.app.state.event_store.list_since(since_sequence)
-    if event_type is not None:
-        items = [item for item in items if item.event_type.value == event_type]
+    with request.app.state.run_lock:
+        items = request.app.state.event_store.list_since(since_sequence)
+        if event_type is not None:
+            items = [item for item in items if item.event_type.value == event_type]
     return [
         {
             "sequence": item.sequence,

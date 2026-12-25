@@ -35,6 +35,7 @@ class ContractCommandService:
         run_store,
         scenario_id_getter,
         simulator_version: str,
+        state_lock=None,
     ) -> None:
         self._engine = engine
         self._clock = clock
@@ -45,11 +46,18 @@ class ContractCommandService:
         self._simulator_version = simulator_version
         self._results_by_command: dict[tuple[str, str], dict[str, Any]] = {}
         self._command_by_idempotency_key: dict[tuple[str, str], str] = {}
+        self._state_lock = state_lock
 
     # ------------------------------------------------------------------
     # Public entry point
     # ------------------------------------------------------------------
     def execute_decision(self, decision: DecisionResponse) -> tuple[int, dict[str, Any]]:
+        if self._state_lock is None:
+            return self._execute_decision(decision)
+        with self._state_lock:
+            return self._execute_decision(decision)
+
+    def _execute_decision(self, decision: DecisionResponse) -> tuple[int, dict[str, Any]]:
         if decision.contract_version != CONTRACT_VERSION:
             return 422, {
                 "reason_code": "UNSUPPORTED_CONTRACT_VERSION",
@@ -82,6 +90,14 @@ class ContractCommandService:
             return 409, {
                 "reason_code": "INVALID_WORLD_VERSION",
                 "detail": "based_on_world_version is ahead of the simulator world version.",
+            }
+        if decision.based_on_world_version < self._world_version.value:
+            return 409, {
+                "reason_code": "STALE_WORLD_VERSION",
+                "detail": (
+                    f"Decision was built on world_version {decision.based_on_world_version} "
+                    f"but the world is at world_version {self._world_version.value}."
+                ),
             }
 
         records: list[dict[str, Any]] = []

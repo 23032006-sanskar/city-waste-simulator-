@@ -44,7 +44,8 @@ def run_contract_rounds(
     for _ in range(max_rounds):
         if stop.is_set():
             return errors, "manual_stop", stats
-        snapshot = build_public_snapshot(app, run_id=run_id, scenario_id=scenario_id)
+        with app.state.run_lock:
+            snapshot = build_public_snapshot(app, run_id=run_id, scenario_id=scenario_id)
         started = time.perf_counter()
         try:
             raw = adapter.decide(snapshot)
@@ -88,19 +89,25 @@ def run_contract_rounds(
         calls = telemetry.get("optimization_calls")
         if isinstance(calls, int) and not isinstance(calls, bool) and calls >= 0:
             stats["system_reported_optimization_calls"] += calls
-            run = app.state.run_store.get(run_id)
-            if run is not None:
-                reported = run.setdefault("system_reported_telemetry", {})
-                reported["optimization_calls"] = stats["system_reported_optimization_calls"]
-                reported["decision_rounds_reported"] = int(telemetry.get("decision_rounds", 0) or 0)
+            with app.state.run_lock:
+                run = app.state.run_store.get(run_id)
+                if run is not None:
+                    reported = run.setdefault("system_reported_telemetry", {})
+                    reported["optimization_calls"] = stats["system_reported_optimization_calls"]
+                    reported["decision_rounds_reported"] = int(telemetry.get("decision_rounds", 0) or 0)
+                    app.state.run_store.add(run)
 
-        if all_collected is not None and all_collected():
-            return errors, "all_bins_collected", stats
+        if all_collected is not None:
+            with app.state.run_lock:
+                collected = all_collected()
+            if collected:
+                return errors, "all_bins_collected", stats
         if decision.done is True:
             return errors, "decision_app_done", stats
         if stop.is_set():
             return errors, "manual_stop", stats
-        app.state.simulation_engine.tick()
+        with app.state.run_lock:
+            app.state.simulation_engine.tick()
         if round_delay_ms > 0 and stop.wait(round_delay_ms / 1000.0):
             return errors, "manual_stop", stats
     return errors, "max_rounds", stats

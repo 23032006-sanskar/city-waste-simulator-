@@ -34,33 +34,38 @@ def _http_response(result: CommandResult) -> CommandResponse | JSONResponse:
 
 @router.post("/dispatch", response_model=CommandResponse)
 def post_dispatch(request: Request, body: DispatchRequest) -> CommandResponse | JSONResponse:
-    return _http_response(
-        request.app.state.command_engine.dispatch(body.truck_id, body.target_node_id)
-    )
+    with request.app.state.run_lock:
+        return _http_response(
+            request.app.state.command_engine.dispatch(body.truck_id, body.target_node_id)
+        )
 
 
 @router.post("/route", response_model=CommandResponse)
 def post_route(request: Request, body: RouteRequest) -> CommandResponse | JSONResponse:
-    return _http_response(request.app.state.command_engine.route(body.truck_id, body.path))
+    with request.app.state.run_lock:
+        return _http_response(request.app.state.command_engine.route(body.truck_id, body.path))
 
 
 @router.post("/move", response_model=CommandResponse)
 def post_move(request: Request, body: MoveRequest) -> CommandResponse | JSONResponse:
-    return _http_response(request.app.state.command_engine.move(body.truck_id))
+    with request.app.state.run_lock:
+        return _http_response(request.app.state.command_engine.move(body.truck_id))
 
 
 @router.post("/collect", response_model=CommandResponse)
 def post_collect(request: Request, body: CollectRequest) -> CommandResponse | JSONResponse:
-    result = request.app.state.command_engine.collect(body.truck_id, body.bin_id)
-    if result.accepted:
-        benchmark_router.maybe_finish_manual_run(request.app)
-    return _http_response(result)
+    with request.app.state.run_lock:
+        result = request.app.state.command_engine.collect(body.truck_id, body.bin_id)
+        if result.accepted:
+            benchmark_router.maybe_finish_manual_run(request.app)
+        return _http_response(result)
 
 
 @router.post("/return-to-depot", response_model=CommandResponse)
 def post_return_to_depot(
     request: Request, body: ReturnToDepotRequest
 ) -> CommandResponse | JSONResponse:
-    return _http_response(
-        request.app.state.command_engine.return_to_depot(body.truck_id, body.path)
-    )
+    with request.app.state.run_lock:
+        return _http_response(
+            request.app.state.command_engine.return_to_depot(body.truck_id, body.path)
+        )

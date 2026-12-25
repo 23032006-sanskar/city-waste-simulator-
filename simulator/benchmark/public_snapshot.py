@@ -69,6 +69,8 @@ def build_public_snapshot(
                 "traffic_state": r.traffic_state.value,
                 "road_status": r.road_status.value,
                 "one_way": r.one_way,
+                "geometry": r.geometry,
+                "distance_source": r.distance_source,
             }
             for r in graph.list_roads()
         ],
@@ -160,7 +162,7 @@ def build_public_snapshot(
         "observations": observations,
         "events": events,
         "constraints": {
-            "tick_length_minutes": settings.tick_length_minutes,
+            "tick_length_minutes": int(getattr(app.state, "tick_length_minutes", settings.tick_length_minutes)),
             "timezone_offset": settings.timezone_offset,
             "allowed_command_types": list(ALLOWED_COMMAND_TYPES),
             "cursor_field": "sequence",

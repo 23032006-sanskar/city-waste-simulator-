@@ -300,6 +300,7 @@ def test_one_way_road_rejects_wrong_direction(tmp_path, monkeypatch):
         make_command(snap, "C-WRONG", "SET_ROUTE", route={"stop_ids": [], "road_node_path": ["N10", "N4"]}),
     ], decision_id="DEC-WRONG")
     assert wrong.json()["results"][0]["reason_code"] == "WRONG_WAY"
+    snap = snapshot(client)
     right = send_decision(client, snap, [
         make_command(snap, "C-RIGHT", "SET_ROUTE", route={"stop_ids": [], "road_node_path": ["N10", "N4"]}),
     ], decision_id="DEC-RIGHT")

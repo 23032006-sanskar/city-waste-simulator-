@@ -7,6 +7,7 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 200,
           "title": "Stop Ids",
           "type": "array"
         },
@@ -14,6 +15,7 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 500,
           "minItems": 1,
           "title": "Road Node Path",
           "type": "array"
@@ -61,6 +63,7 @@
     "truck_id": {
       "anyOf": [
         {
+          "maxLength": 80,
           "type": "string"
         },
         {
@@ -73,6 +76,7 @@
     "bin_id": {
       "anyOf": [
         {
+          "maxLength": 80,
           "type": "string"
         },
         {
@@ -85,6 +89,7 @@
     "target_node_id": {
       "anyOf": [
         {
+          "maxLength": 80,
           "type": "string"
         },
         {
@@ -111,6 +116,7 @@
       "type": "integer"
     },
     "issued_at_sim_time": {
+      "maxLength": 64,
       "minLength": 1,
       "title": "Issued At Sim Time",
       "type": "string"
@@ -124,6 +130,7 @@
     "reason_code": {
       "anyOf": [
         {
+          "maxLength": 80,
           "type": "string"
         },
         {

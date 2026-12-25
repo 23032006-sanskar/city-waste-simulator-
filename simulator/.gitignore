@@ -8,7 +8,14 @@ __pycache__/
 
 # Local benchmark results (runtime data)
 benchmark/runs.json
-benchmark/runs.json.tmp
+benchmark/runs.json.*.tmp
+benchmark/runs.json.corrupt
+
+# Local duplicate folders/files and logs
+* - Copy*
+*.tmp
+*.log
+*.corrupt
 
 # Local secrets and source archives
 .env

@@ -23,8 +23,8 @@ ALLOWED_COMMAND_TYPES = [
 
 class RouteSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    stop_ids: List[str] = Field(default_factory=list)
-    road_node_path: List[str] = Field(min_length=1)
+    stop_ids: List[str] = Field(default_factory=list, max_length=200)
+    road_node_path: List[str] = Field(min_length=1, max_length=500)
 
 
 class ContractCommand(BaseModel):
@@ -40,14 +40,14 @@ class ContractCommand(BaseModel):
     ]
     run_id: str = Field(min_length=1, max_length=80)
     decision_id: str = Field(min_length=1, max_length=80)
-    truck_id: Optional[str] = None
-    bin_id: Optional[str] = None
-    target_node_id: Optional[str] = None
+    truck_id: Optional[str] = Field(default=None, max_length=80)
+    bin_id: Optional[str] = Field(default=None, max_length=80)
+    target_node_id: Optional[str] = Field(default=None, max_length=80)
     route: Optional[RouteSpec] = None
     expected_route_version: int = Field(ge=0)
-    issued_at_sim_time: str = Field(min_length=1)
+    issued_at_sim_time: str = Field(min_length=1, max_length=64)
     idempotency_key: str = Field(min_length=1, max_length=120)
-    reason_code: Optional[str] = None
+    reason_code: Optional[str] = Field(default=None, max_length=80)
 
     @model_validator(mode="after")
     def _required_fields_for_type(self) -> "ContractCommand":
@@ -71,7 +71,7 @@ class DecisionResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     contract_version: str = Field(min_length=1, max_length=20)
     run_id: str = Field(min_length=1, max_length=80)
-    scenario_id: Optional[str] = None
+    scenario_id: Optional[str] = Field(default=None, max_length=200)
     based_on_tick: int = Field(ge=0)
     based_on_world_version: int = Field(ge=0)
     decision_id: str = Field(min_length=1, max_length=80)
@@ -108,6 +108,8 @@ class SnapshotCityRoad(BaseModel):
     traffic_state: str
     road_status: str
     one_way: bool
+    geometry: Optional[List[List[List[float]]]] = None
+    distance_source: str = "configured"
 
 
 class SnapshotCity(BaseModel):
@@ -226,7 +228,7 @@ class DecisionResultEnvelope(BaseModel):
 
 
 class ScenarioEventDocument(BaseModel):
-    tick: int = Field(ge=1)
+    tick: int = Field(ge=1, le=1_000_000)
     action: Literal[
         "block_road",
         "traffic_change",
@@ -248,4 +250,4 @@ class ScenarioEventDocument(BaseModel):
 
 class ScenarioDocument(BaseModel):
     scenario: Dict[str, str]
-    scripted_events: List[ScenarioEventDocument]
+    scripted_events: List[ScenarioEventDocument] = Field(max_length=1000)

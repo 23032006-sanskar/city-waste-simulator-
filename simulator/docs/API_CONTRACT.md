@@ -23,8 +23,10 @@ model change.
 | `GET /api/v1/events?since_sequence=&type=` | Raw public events. |
 
 Trucks include `route_version` and `remaining_route`. Bins include
-`waste_type` and `access_status`. Roads include `one_way` and `road_status`.
-Depots include `status` (`OPEN` or `CLOSED`).
+`waste_type` and `access_status`. Roads include `one_way`, `road_status`,
+`geometry` (normalized list of `[lng, lat]` lines, or null) and
+`distance_source` (`configured`, `explicit`, `geometry_estimate` or
+`straight_line_estimate`). Depots include `status` (`OPEN` or `CLOSED`).
 
 The snapshot never contains hidden fill, hidden sensor condition, future
 scenario actions, evaluator metrics, seeds or any decision (no score, rank,
@@ -121,6 +123,8 @@ active path; the simulator stops the truck and never invents a new route.
 - Unknown or inactive run: HTTP 409 `NO_ACTIVE_RUN` or `RUN_MISMATCH`.
 - `based_on_tick` not equal to current tick: HTTP 409 `STALE_DECISION`.
 - `based_on_world_version` ahead of the world: HTTP 409 `INVALID_WORLD_VERSION`.
+- `based_on_world_version` behind the current world version: HTTP 409 `STALE_WORLD_VERSION`. A fresh snapshot is required after any event, command result or tick.
+- Route paths and command strings are bounded (`road_node_path` max 500 nodes, decision commands max 500, negative/invalid values rejected with 422).
 - Unknown `contract_version`: HTTP 422 `UNSUPPORTED_CONTRACT_VERSION`.
 
 ## Runs, relay, export, compare, replay
@@ -139,7 +143,9 @@ active path; the simulator stops the truck and never invents a new route.
 
 Relay body: `decision_url`, `max_rounds`, `round_delay_ms`,
 `stop_when_all_collected`, plus the run plan fields. The relay sends only the
-public snapshot. It accepts only contract commands.
+public snapshot. It accepts only contract commands. Both v1 and legacy relay
+routes use `GenericRestAdapter` (no redirects, timeout, response size cap,
+JSON depth cap, peer address re-check, SSRF URL rules).
 
 ## Scenarios and city profiles
 
@@ -158,7 +164,11 @@ public snapshot. It accepts only contract commands.
 - Relay and run routes are rate limited per minute. A limited caller gets
   429 with `Retry-After: 60`.
 - Error bodies are `{"detail": ...}` for HTTP errors or JSON with
-  `reason_code` and `detail` for contract conflicts.
+  `reason_code` and `detail` for contract conflicts. Request bodies over
+  `SIM_MAX_REQUEST_BYTES` (default 5 MB) get HTTP 413. Unhandled server errors
+  return a generic HTTP 500 body without internal details.
+- Reads stay public for local dashboard use; writes require the token when set.
+  Do not expose this single-session simulator directly to an untrusted network.
 
 ## Legacy routes
 
@@ -167,3 +177,16 @@ public snapshot. It accepts only contract commands.
 `/collect`, `/return-to-depot`, `/evaluation/report`, `/scenarios/*`,
 `/controls/*`, `/runs/*`, `/benchmark/auto-run` stay available. Legacy auto
 payloads keep the factual `report` for older tools; v1 never sends it.
+
+## Legacy routes and single-session behavior
+
+Legacy routes keep their old shapes, but write operations share the same mechanical
+command engine and the same global state lock. Legacy auto/one-call relays now
+use `GenericRestAdapter`, so URL validation, response caps, timeouts and
+redirect rejection apply there too.
+
+The application has one active world and at most one active run. Concurrent
+HTTP requests are serialized for state-changing operations by a shared lock;
+this prevents inconsistent versions and file races, but it is not multi-user
+isolation. Event and observation logs are in-memory and grow for the life of a
+world reset.

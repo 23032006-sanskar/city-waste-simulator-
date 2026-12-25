@@ -22,25 +22,25 @@ router = APIRouter()
 
 @router.get("/bins", response_model=list[BinResponse])
 def get_bins(request: Request) -> list[BinResponse]:
-    bins = request.app.state.bins
-    city_graph = request.app.state.city_graph
-
-    responses = []
-    for b in bins:
-        node = city_graph.get_node(b.node_id)
-        responses.append(
-            BinResponse(
-                bin_id=b.bin_id,
-                location=BinLocationResponse(
-                    node_id=node.node_id,
-                    lat=node.lat,
-                    lng=node.lng,
-                ),
-                capacity_kg=b.capacity_kg,
-                location_type=b.location_type,
-                iot_available=b.iot_available,
-                sensor_id=b.sensor_id,
-                last_observation_time=b.last_observation_time,
+    with request.app.state.run_lock:
+        bins = request.app.state.bins
+        city_graph = request.app.state.city_graph
+        responses = []
+        for b in bins:
+            node = city_graph.get_node(b.node_id)
+            responses.append(
+                BinResponse(
+                    bin_id=b.bin_id,
+                    location=BinLocationResponse(
+                        node_id=node.node_id,
+                        lat=node.lat,
+                        lng=node.lng,
+                    ),
+                    capacity_kg=b.capacity_kg,
+                    location_type=b.location_type,
+                    iot_available=b.iot_available,
+                    sensor_id=b.sensor_id,
+                    last_observation_time=b.last_observation_time,
+                )
             )
-        )
-    return responses
+        return responses

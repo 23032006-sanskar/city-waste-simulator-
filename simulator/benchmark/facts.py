@@ -2,6 +2,7 @@
 from typing import Any
 
 from config.settings import settings
+from benchmark.run_metrics import movement_estimates
 from evaluation.reporting import build_report
 from events.event import EventType
 
@@ -34,7 +35,8 @@ def public_facts(app) -> dict[str, Any]:
              "lane_count": r.lane_count, "speed_limit_kmph": r.speed_limit_kmph,
              "normal_travel_time_min": r.normal_travel_time_min,
              "current_travel_time_min": r.current_travel_time_min,
-             "traffic_state": r.traffic_state.value, "road_status": r.road_status.value}
+             "traffic_state": r.traffic_state.value, "road_status": r.road_status.value,
+             "one_way": r.one_way, "geometry": r.geometry, "distance_source": r.distance_source}
             for r in graph.list_roads()
         ],
         "clock": {
@@ -110,11 +112,16 @@ def run_metrics(app, run: dict[str, Any]) -> dict[str, Any]:
     report = factual_report(app)
     end_tick = app.state.clock.tick_number
     start_tick = run["start_tick"]
+    start_index = int(run.get("start_event_index", 0))
+    run_events = app.state.event_store.list_all()[start_index:]
+    estimates = movement_estimates(app, run_events)
+    tick_length = int(getattr(app.state, "tick_length_minutes", settings.tick_length_minutes))
     return {
+        **estimates,
         "end_tick": end_tick,
         "sim_ticks_advanced": end_tick - start_tick,
         "sim_end_time": app.state.clock.sim_datetime.isoformat(),
-        "sim_minutes_elapsed": (end_tick - start_tick) * settings.tick_length_minutes,
+        "sim_minutes_elapsed": (end_tick - start_tick) * tick_length,
         "scenario_actions_executed": report["scenario_actions_executed"],
         "observations": report["observations"],
         "events_by_type": report["events_by_type"],

@@ -29,22 +29,23 @@ router = APIRouter()
 
 @router.post("/simulation/tick", response_model=SimulationTickResponse)
 def post_simulation_tick(request: Request) -> SimulationTickResponse:
-    engine = request.app.state.simulation_engine
-    engine.tick()
-
-    clock = request.app.state.clock
-    return SimulationTickResponse(
-        tick_number=clock.tick_number,
-        sim_datetime=clock.sim_datetime.isoformat(),
-    )
+    app = request.app
+    with app.state.run_lock:
+        app.state.simulation_engine.tick()
+        clock = app.state.clock
+        return SimulationTickResponse(
+            tick_number=clock.tick_number,
+            sim_datetime=clock.sim_datetime.isoformat(),
+        )
 
 
 @router.post("/simulation/reset")
 def post_simulation_reset(request: Request) -> dict[str, str]:
     """Reset the world to a clean start (same as a fresh server). Blocked while a test is running."""
     app = request.app
-    store = getattr(app.state, "run_store", None)
-    if store is not None and any(run.get("status") == "running" for run in store.list()):
-        raise HTTPException(status_code=409, detail="A test is running. Stop the timer first.")
-    app.state.reset_world()
-    return {"status": "reset"}
+    with app.state.run_lock:
+        store = getattr(app.state, "run_store", None)
+        if store is not None and any(run.get("status") == "running" for run in store.list()):
+            raise HTTPException(status_code=409, detail="A test is running. Stop the timer first.")
+        app.state.reset_world()
+        return {"status": "reset"}

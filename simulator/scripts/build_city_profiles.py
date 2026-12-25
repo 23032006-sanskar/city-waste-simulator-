@@ -44,6 +44,11 @@ def build_demo() -> CityProfile:
         ground_truth_source="config_seed",
         source_format="directory",
     )
+    for road in profile.roads:
+        # The built-in YAML uses curated approximate road distances, not surveyed
+        # geometry. Keep that source label; resolve_profile handles missing values.
+        if road.get("distance_km") is not None:
+            road["distance_source"] = "configured"
     report = validate_profile(profile)
     if not report["valid"]:
         raise SystemExit(f"demo profile is invalid: {report['errors']}")

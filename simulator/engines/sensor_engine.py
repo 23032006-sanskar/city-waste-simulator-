@@ -70,12 +70,7 @@ class SensorEngine:
 
         ground_truth = self._store.get_bin_ground_truth(bin_public.bin_id)
         actual = ground_truth.actual_fill_pct
-        condition = ground_truth.actual_sensor_condition
-        if condition == SensorCondition.NORMAL:
-            if bin_public.bin_id in self._faulty_bin_ids:
-                condition = SensorCondition.WRONG_READING
-            elif bin_public.bin_id in self._noisy_bin_ids:
-                condition = SensorCondition.NOISY
+        condition = self.effective_condition(bin_public.bin_id)
 
         reading = self._reading(condition, bin_public.bin_id, tick_number, actual)
         if reading is None:
@@ -87,6 +82,17 @@ class SensorEngine:
             sensor_reading_pct=reading,
             source="SENSOR",
         )
+
+    def effective_condition(self, bin_id: str) -> SensorCondition:
+        """Return the sensor condition used for this bin, including configured defaults."""
+        ground_truth = self._store.get_bin_ground_truth(bin_id)
+        condition = ground_truth.actual_sensor_condition
+        if condition == SensorCondition.NORMAL:
+            if bin_id in self._faulty_bin_ids:
+                condition = SensorCondition.WRONG_READING
+            elif bin_id in self._noisy_bin_ids:
+                condition = SensorCondition.NOISY
+        return condition
 
     def _reading(
         self,

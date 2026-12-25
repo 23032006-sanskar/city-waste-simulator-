@@ -1,15 +1,45 @@
 """Explicit world-state disturbances that emit raw events without making decisions."""
 
+import math
+import re
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from domain.bin import BinPublic
 from domain.city_graph import CityGraph
-from domain.enums import RoadStatus, TrafficState
+from domain.enums import LocationType, RoadStatus, TrafficState
 from domain.truck import TruckPublic, TruckStatus
 from engines.clock import SimClock
 from events.event import Event, EventType
 from events.event_store import EventStore
 from observations.observation import Observation
+
+_TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_ -]{0,39}$")
+
+
+def _text(value: Any, field: str, max_len: int = 120, *, allow_empty: bool = False) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be a string")
+    cleaned = value.strip()
+    if (not cleaned and not allow_empty) or len(cleaned) > max_len:
+        raise ValueError(f"{field} must be 1 to {max_len} characters")
+    if any(ord(ch) < 32 for ch in cleaned):
+        raise ValueError(f"{field} contains control characters")
+    return cleaned
+
+
+def _finite(value: Any, field: str, minimum: float, maximum: float, *, inclusive_min: bool = True) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{field} must be a number")
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"{field} must be a number") from error
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be a finite number")
+    if (number < minimum if inclusive_min else number <= minimum) or number > maximum:
+        bound = ">=" if inclusive_min else ">"
+        raise ValueError(f"{field} must be {bound} {minimum} and <= {maximum}")
+    return number
 
 
 class WorldEventEngine:
@@ -65,6 +95,7 @@ class WorldEventEngine:
 
     def block_road(self, road_id: str, reason: str) -> Event:
         road = self._city_graph.get_road(road_id)
+        reason = _text(reason, "reason")
         road.road_status = RoadStatus.BLOCKED
         event = self._emit(
             EventType.ROAD_BLOCKED,
@@ -76,6 +107,7 @@ class WorldEventEngine:
 
     def flood_road(self, road_id: str, reason: str = "FLOODING") -> Event:
         road = self._city_graph.get_road(road_id)
+        reason = _text(reason, "reason")
         road.road_status = RoadStatus.WATERLOGGED
         event = self._emit(
             EventType.ROAD_FLOODED,
@@ -87,6 +119,7 @@ class WorldEventEngine:
 
     def set_road_one_way(self, road_id: str, one_way: bool = True, reason: str = "SCENARIO") -> Event:
         road = self._city_graph.get_road(road_id)
+        reason = _text(reason, "reason")
         road.one_way = bool(one_way)
         event = self._emit(
             EventType.ROAD_DIRECTION_CHANGED,
@@ -103,20 +136,22 @@ class WorldEventEngine:
         current_travel_time_min: float,
     ) -> Event:
         road = self._city_graph.get_road(road_id)
+        travel_time = _finite(current_travel_time_min, "current_travel_time_min", 0.0, 1440.0)
         road.traffic_state = traffic_state
-        road.current_travel_time_min = current_travel_time_min
+        road.current_travel_time_min = travel_time
         return self._emit(
             EventType.TRAFFIC_CHANGED,
             road_id,
             {
                 "road_id": road_id,
                 "traffic_state": traffic_state.value,
-                "current_travel_time_min": current_travel_time_min,
+                "current_travel_time_min": travel_time,
             },
         )
 
     def record_accident(self, road_id: str, description: str) -> Event:
         self._city_graph.get_road(road_id)
+        description = _text(description, "description", 300)
         return self._emit(
             EventType.ACCIDENT,
             road_id,
@@ -125,6 +160,7 @@ class WorldEventEngine:
 
     def break_truck(self, truck_id: str, reason: str) -> Event:
         truck = self._trucks[truck_id]
+        reason = _text(reason, "reason")
         truck.status = TruckStatus.BROKEN
         event = self._emit(
             EventType.TRUCK_BREAKDOWN,
@@ -138,6 +174,7 @@ class WorldEventEngine:
         if truck_id not in self._trucks:
             raise KeyError(f"unknown truck_id: {truck_id}")
         new_status = TruckStatus(status)
+        reason = _text(reason, "reason")
         truck = self._trucks[truck_id]
         truck.status = new_status
         event = self._emit(
@@ -151,9 +188,8 @@ class WorldEventEngine:
     def dump_waste_on_bin(self, bin_id: str, added_kg: float, reason: str = "SCENARIO") -> Event:
         if bin_id not in self._bins:
             raise KeyError(f"unknown bin_id: {bin_id}")
-        amount = float(added_kg)
-        if not amount > 0:
-            raise ValueError("added_kg must be greater than 0")
+        amount = _finite(added_kg, "added_kg", 0.0, 100000.0, inclusive_min=False)
+        reason = _text(reason, "reason")
         if self._bin_waste_adder is not None:
             self._bin_waste_adder(bin_id, amount, self._bins[bin_id].capacity_kg)
         return self._emit(
@@ -163,6 +199,9 @@ class WorldEventEngine:
         )
 
     def change_weather(self, weather: str) -> Event:
+        weather = _text(weather, "weather", 40)
+        if not _TOKEN_RE.match(weather):
+            raise ValueError("weather contains unsupported characters")
         self._weather = weather
         return self._emit(
             EventType.WEATHER_CHANGED,
@@ -190,9 +229,8 @@ class WorldEventEngine:
         """A manual worker reading is a public observation with source WORKER."""
         if bin_id not in self._bins:
             raise KeyError(f"unknown bin_id: {bin_id}")
-        reading = float(reported_fill_pct)
-        if reading < 0 or reading > 100:
-            raise ValueError("reported_fill_pct must be between 0 and 100")
+        reading = _finite(reported_fill_pct, "reported_fill_pct", 0.0, 100.0)
+        note = _text(note, "note", 500, allow_empty=True)
         if self._observation_store is None:
             raise RuntimeError("observation store is not attached")
         timestamp = self._clock.sim_datetime.isoformat()
@@ -223,6 +261,7 @@ class WorldEventEngine:
             raise KeyError(f"unknown bin_id: {bin_id}")
         if access_status not in {"ACCESSIBLE", "INACCESSIBLE", "REMOVED"}:
             raise ValueError("access_status must be ACCESSIBLE, INACCESSIBLE or REMOVED")
+        reason = _text(reason, "reason")
         self._bins[bin_id].access_status = access_status
         return self._emit(
             EventType.BIN_ACCESS_CHANGED,
@@ -233,6 +272,7 @@ class WorldEventEngine:
     def set_depot_status(self, status: str, reason: str = "SCENARIO") -> Event:
         if status not in {"OPEN", "CLOSED"}:
             raise ValueError("status must be OPEN or CLOSED")
+        reason = _text(reason, "reason")
         self._depot_open = status == "OPEN"
         return self._emit(
             EventType.DEPOT_STATUS_CHANGED,
@@ -243,9 +283,10 @@ class WorldEventEngine:
     def set_generation_multiplier(
         self, multiplier: float, location_type: Optional[str] = None, reason: str = "SCENARIO"
     ) -> Event:
-        value = float(multiplier)
-        if not value > 0 or value > 50:
-            raise ValueError("multiplier must be greater than 0 and at most 50")
+        value = _finite(multiplier, "multiplier", 0.0, 50.0, inclusive_min=False)
+        reason = _text(reason, "reason")
+        if location_type is not None and location_type not in {item.value for item in LocationType}:
+            raise ValueError("location_type is invalid")
         self._generation_rules.append((location_type, value))
         return self._emit(
             EventType.GENERATION_CHANGED,

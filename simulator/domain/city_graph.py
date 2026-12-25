@@ -1,5 +1,5 @@
 ﻿from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from domain.enums import LocationType, RoadType, RoadStatus, TrafficState
 
@@ -27,6 +27,9 @@ class Road:
     traffic_state: TrafficState = TrafficState.LOW
     road_status: RoadStatus = RoadStatus.OPEN
     one_way: bool = False
+    # List of geometry lines; each line is a list of [lng, lat] points.
+    geometry: Optional[List[List[List[float]]]] = None
+    distance_source: str = "configured"
 
     def __post_init__(self) -> None:
         self.current_travel_time_min = self.normal_travel_time_min
@@ -67,6 +70,17 @@ class CityGraph:
     def list_roads(self) -> List[Road]:
         return list(self.roads.values())
 
+    @staticmethod
+    def _normalise_geometry(raw) -> Optional[List[List[List[float]]]]:
+        if not isinstance(raw, list) or not raw:
+            return None
+        first = raw[0]
+        if isinstance(first, list) and len(first) >= 2 and isinstance(first[0], (int, float)):
+            return [raw]
+        if isinstance(first, list) and first and isinstance(first[0], list):
+            return raw
+        return None
+
     @classmethod
     def from_config(cls, config: dict) -> "CityGraph":
         graph = cls()
@@ -94,6 +108,8 @@ class CityGraph:
                     speed_limit_kmph=r["speed_limit_kmph"],
                     normal_travel_time_min=r["normal_travel_time_min"],
                     one_way=bool(r.get("one_way", False)),
+                    geometry=cls._normalise_geometry(r.get("geometry")),
+                    distance_source=str(r.get("distance_source") or "configured"),
                 )
             )
 

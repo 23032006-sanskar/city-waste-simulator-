@@ -56,9 +56,12 @@ rejected with the error `UNSUPPORTED_CRS`; coordinates are not projected.
   `/import` with `{"name": "...", "bundle": {...}}`.
 - **YAML** (`profile.yaml` / `bundle.yaml`) with the same keys.
 - **GeoJSON** layers: `nodes.geojson` (Points) and `roads.geojson`
-  (LineStrings). Put `node_id`, `name`, `location_type` in point properties and
-  `road_id`, `start_node`, `end_node` plus road properties in line properties.
+  (`LineString` or `MultiLineString`). Put `node_id`, `name`, `location_type`
+  in point properties and `road_id`, `start_node`, `end_node` plus road
+  properties in line properties. Coordinates are GeoJSON order `[lng, lat]`.
   Optional `bins.geojson` (Points with `bin_id` and `node_id` or coordinates).
+  Unsupported road geometry types (for example `Polygon` or `Point`) are
+  rejected with a clear 422 validation error instead of being silently dropped.
 - **CSV** files: `nodes.csv`, `roads.csv`, `bins.csv`, `trucks.csv`,
   `depots.csv`. An empty optional field is allowed.
 
@@ -95,19 +98,22 @@ Validation error codes include: `INVALID_PROFILE_ID`, `UNSUPPORTED_CRS`,
 `INVALID_TRUCK_VALUES`, `INVALID_VEHICLE_TYPE`, `INVALID_TRUCK_STATUS`,
 `INVALID_ALLOWED_WASTE_TYPE`, `UNKNOWN_TRUCK_NODE`, `TRUCK_SNAP_OUT_OF_RANGE`,
 `GROUND_TRUTH_MISSING_BIN`, `UNKNOWN_GROUND_TRUTH_BIN`,
-`INVALID_GROUND_TRUTH_VALUE`, `INVALID_SCENARIO`. A bundle with errors is not
-saved (HTTP 422 with the report).
+`INVALID_GEOMETRY`, `INVALID_GROUND_TRUTH_VALUE`, `INVALID_SCENARIO`. A bundle
+with errors is not saved (HTTP 422 with the report). Malformed types (for
+example non-finite numbers, non-list scenarios, wrong geometry types) return a
+422 parse error rather than a 500.
 
 Warnings:
 
 | Code | Meaning |
 | --- | --- |
 | `GROUND_TRUTH_SYNTHETIC` | No ground truth supplied. Deterministic synthetic hidden fill and sensor condition are generated from the profile ID. |
-| `DISTANCE_DERIVED` | A road has no `distance_km`; it will be derived from node coordinates. |
+| `DISTANCE_FROM_GEOMETRY` | A road has no `distance_km`; it will be derived from its LineString/MultiLineString geometry length. |
+| `DISTANCE_DERIVED` | A road has no `distance_km` or usable geometry; it will be derived from straight-line node coordinates. |
+| `DISCONNECTED_ROAD_NETWORK` | Nodes or roads form more than one connected component. The profile is still valid, but routes cannot cross components. |
 | `BIN_SNAPPED` | A bin without `node_id` will be attached to the nearest node within `snap_threshold_km`. |
 | `NO_ROADS` | The profile has no roads. |
 | `MISSING_SENSOR_ID` | A bin has `iot_available: true` but no `sensor_id`. |
-| `GEOMETRY_UNREADABLE` | A road geometry could not be checked. |
 
 ## Bin snapping
 
@@ -158,3 +164,13 @@ unless you want to share them.
 - One depot is used by the command engine for return-to-depot checks.
 - The profile UI map uses the active world coordinates but keeps the built-in
   scenario library.
+
+## Road geometry, directions and lengths
+
+- A road may include a GeoJSON-style geometry object: `{"type": "LineString", "coordinates": [[lng, lat], ...]}` or `{"type": "MultiLineString", "coordinates": [[[lng, lat], ...], ...]}`. Plain bundle lists also accept a coordinate list or geometry object.
+- Every line needs at least two valid finite `[lng, lat]` points inside WGS84 bounds. The first point of the first line must match `start_node` (within `snap_threshold_km`); the last point of the last line must match `end_node`.
+- MultiLineString components are preserved in order and all components contribute to the geometry length. Components are not silently truncated.
+- If `distance_km` is supplied, it is kept. Imported profiles label it `distance_source: "explicit"`. The built-in demo profile labels its curated config distances `configured`. If distance is absent, geometry length is used first (`geometry_estimate`); without geometry, straight-line node distance is the documented fallback (`straight_line_estimate`, warning `DISTANCE_DERIVED`).
+- `one_way: true` permits travel only from `start_node` to `end_node`. Commands that use the reverse direction return `WRONG_WAY`.
+- `distance_source` and `geometry` are exposed on v1 snapshot roads. The built-in Bhubaneswar world uses curated approximate road distances, labelled `configured`; it does not claim surveyed road lengths.
+- Duplicate node IDs, duplicate road IDs, unknown road/depot/bin/truck references and out-of-range values are validation errors.

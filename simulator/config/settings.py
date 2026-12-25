@@ -21,12 +21,32 @@ import yaml
 BASE_DIR = Path(__file__).resolve().parent.parent  # .../simulator
 
 
+def _env_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    try:
+        value = int(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+    if value < minimum or value > maximum:
+        return default
+    return value
+
+
+def _env_float(name: str, default: float, minimum: float, maximum: float) -> float:
+    try:
+        value = float(os.getenv(name, str(default)))
+    except ValueError:
+        return default
+    if not (minimum <= value <= maximum):
+        return default
+    return value
+
+
 class Settings:
     def __init__(self) -> None:
         self.host: str = os.getenv("SIM_HOST", "0.0.0.0")
-        self.port: int = int(os.getenv("SIM_PORT", "8000"))
+        self.port: int = _env_int("SIM_PORT", 8000, 1, 65535)
 
-        self.tick_length_minutes: int = int(os.getenv("SIM_TICK_MINUTES", "5"))
+        self.tick_length_minutes: int = _env_int("SIM_TICK_MINUTES", 5, 1, 1440)
 
         # Default: a Monday morning in monsoon season (August), matching the
         # "Normal Monday" baseline scenario planned for a later phase.
@@ -46,10 +66,11 @@ class Settings:
             for host in os.getenv("SIM_ALLOWED_DECISION_HOSTS", "").split(",")
             if host.strip()
         )
-        self.relay_timeout_seconds: float = float(os.getenv("SIM_RELAY_TIMEOUT_SECONDS", "10"))
-        self.relay_max_response_bytes: int = int(os.getenv("SIM_RELAY_MAX_RESPONSE_BYTES", "1000000"))
-        self.relay_rate_limit_per_minute: int = int(os.getenv("SIM_RELAY_RATE_LIMIT_PER_MINUTE", "120"))
-        self.run_rate_limit_per_minute: int = int(os.getenv("SIM_RUN_RATE_LIMIT_PER_MINUTE", "30"))
+        self.relay_timeout_seconds: float = _env_float("SIM_RELAY_TIMEOUT_SECONDS", 10.0, 0.1, 120.0)
+        self.relay_max_response_bytes: int = _env_int("SIM_RELAY_MAX_RESPONSE_BYTES", 1_000_000, 1000, 50_000_000)
+        self.relay_rate_limit_per_minute: int = _env_int("SIM_RELAY_RATE_LIMIT_PER_MINUTE", 120, 0, 1_000_000)
+        self.run_rate_limit_per_minute: int = _env_int("SIM_RUN_RATE_LIMIT_PER_MINUTE", 30, 0, 1_000_000)
+        self.max_request_bytes: int = _env_int("SIM_MAX_REQUEST_BYTES", 5_000_000, 100_000, 50_000_000)
         self.api_token: str = os.getenv("SIM_API_TOKEN", "").strip()
         self.city_profiles_dir: Path = Path(
             os.getenv("SIM_CITY_PROFILES_DIR", str(BASE_DIR / "city_profiles"))

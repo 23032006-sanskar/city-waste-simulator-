@@ -13,7 +13,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 3.5,
         "distance_km": 1.2,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -41,7 +42,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 4.5,
         "distance_km": 2.1,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -69,7 +71,8 @@
         "speed_limit_kmph": 25,
         "normal_travel_time_min": 2.5,
         "distance_km": 0.9,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -97,7 +100,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 5.0,
         "distance_km": 2.6,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -125,7 +129,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 4.0,
         "distance_km": 1.8,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -153,7 +158,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 2.5,
         "distance_km": 1.5,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -181,7 +187,8 @@
         "speed_limit_kmph": 25,
         "normal_travel_time_min": 2.0,
         "distance_km": 0.7,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -209,7 +216,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 5.5,
         "distance_km": 3.2,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -237,7 +245,8 @@
         "speed_limit_kmph": 35,
         "normal_travel_time_min": 3.0,
         "distance_km": 1.4,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -265,7 +274,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.5,
         "distance_km": 1.9,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -293,7 +303,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.0,
         "distance_km": 2.3,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -321,7 +332,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 2.8,
         "distance_km": 1.1,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -349,7 +361,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.2,
         "distance_km": 2.4,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -377,7 +390,8 @@
         "speed_limit_kmph": 35,
         "normal_travel_time_min": 6.0,
         "distance_km": 3.0,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -405,7 +419,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.64,
         "distance_km": 1.76,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -433,7 +448,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.81,
         "distance_km": 1.21,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -461,7 +477,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.25,
         "distance_km": 1.5,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -489,7 +506,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.78,
         "distance_km": 3.15,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -517,7 +535,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.48,
         "distance_km": 2.32,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -545,7 +564,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.96,
         "distance_km": 0.98,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -573,7 +593,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.71,
         "distance_km": 1.81,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -601,7 +622,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.5,
         "distance_km": 0.19,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -629,7 +651,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 5.51,
         "distance_km": 4.59,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -657,7 +680,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.57,
         "distance_km": 3.81,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -685,7 +709,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 8.39,
         "distance_km": 6.99,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -713,7 +738,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 6.1,
         "distance_km": 5.08,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -741,7 +767,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.95,
         "distance_km": 3.29,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -769,7 +796,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.52,
         "distance_km": 1.01,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -797,7 +825,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.46,
         "distance_km": 1.64,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -825,7 +854,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.91,
         "distance_km": 1.27,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -853,7 +883,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.91,
         "distance_km": 1.94,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -881,7 +912,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.3,
         "distance_km": 0.65,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -909,7 +941,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.43,
         "distance_km": 2.86,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -937,7 +970,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.53,
         "distance_km": 2.94,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -965,7 +999,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.62,
         "distance_km": 1.08,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -993,7 +1028,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.79,
         "distance_km": 3.16,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1021,7 +1057,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.99,
         "distance_km": 4.16,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1049,7 +1086,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.78,
         "distance_km": 1.19,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1077,7 +1115,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.64,
         "distance_km": 3.87,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1105,7 +1144,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.06,
         "distance_km": 1.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1133,7 +1173,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.16,
         "distance_km": 1.44,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1161,7 +1202,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.69,
         "distance_km": 1.79,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1189,7 +1231,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.03,
         "distance_km": 1.35,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1217,7 +1260,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.96,
         "distance_km": 0.98,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1245,7 +1289,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.8,
         "distance_km": 0.9,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1273,7 +1318,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.38,
         "distance_km": 2.82,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1301,7 +1347,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.0,
         "distance_km": 2.5,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1329,7 +1376,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.23,
         "distance_km": 1.49,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1357,7 +1405,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.86,
         "distance_km": 1.24,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1385,7 +1434,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.05,
         "distance_km": 2.54,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1413,7 +1463,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.62,
         "distance_km": 1.75,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1441,7 +1492,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.53,
         "distance_km": 1.02,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1469,7 +1521,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.92,
         "distance_km": 3.27,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1497,7 +1550,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.8,
         "distance_km": 0.9,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1525,7 +1579,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.97,
         "distance_km": 1.31,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1553,7 +1608,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.72,
         "distance_km": 1.15,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1581,7 +1637,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.07,
         "distance_km": 3.39,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1609,7 +1666,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.75,
         "distance_km": 1.17,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1637,7 +1695,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.52,
         "distance_km": 1.68,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1665,7 +1724,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.93,
         "distance_km": 1.95,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1693,7 +1753,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.53,
         "distance_km": 1.02,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1721,7 +1782,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.1,
         "distance_km": 2.58,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1749,7 +1811,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.56,
         "distance_km": 2.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1777,7 +1840,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.41,
         "distance_km": 2.27,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1805,7 +1869,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.59,
         "distance_km": 2.39,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1833,7 +1898,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.74,
         "distance_km": 0.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1861,7 +1927,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.07,
         "distance_km": 1.38,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1889,7 +1956,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.22,
         "distance_km": 1.48,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1917,7 +1985,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.59,
         "distance_km": 1.73,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1945,7 +2014,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.34,
         "distance_km": 1.56,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -1973,7 +2043,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.76,
         "distance_km": 0.88,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2001,7 +2072,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.66,
         "distance_km": 0.33,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2029,7 +2101,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.47,
         "distance_km": 2.31,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2057,7 +2130,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.4,
         "distance_km": 0.7,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2085,7 +2159,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.44,
         "distance_km": 0.72,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2113,7 +2188,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.84,
         "distance_km": 0.92,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2141,7 +2217,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.18,
         "distance_km": 2.65,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2169,7 +2246,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.21,
         "distance_km": 1.47,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2197,7 +2275,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.15,
         "distance_km": 1.43,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2225,7 +2304,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.44,
         "distance_km": 0.72,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2253,7 +2333,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.88,
         "distance_km": 1.25,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2281,7 +2362,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.47,
         "distance_km": 1.65,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2309,7 +2391,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.1,
         "distance_km": 2.07,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2337,7 +2420,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.96,
         "distance_km": 3.3,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2365,7 +2449,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.05,
         "distance_km": 2.54,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2393,7 +2478,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.96,
         "distance_km": 0.98,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2421,7 +2507,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 0.5,
         "distance_km": 0.21,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2449,7 +2536,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.55,
         "distance_km": 1.03,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2477,7 +2565,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.38,
         "distance_km": 2.25,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2505,7 +2594,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.01,
         "distance_km": 2.01,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2533,7 +2623,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.71,
         "distance_km": 1.81,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2561,7 +2652,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.88,
         "distance_km": 0.94,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2589,7 +2681,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.06,
         "distance_km": 1.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2617,7 +2710,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.66,
         "distance_km": 3.88,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2645,7 +2739,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.68,
         "distance_km": 2.45,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2673,7 +2768,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.1,
         "distance_km": 1.4,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2701,7 +2797,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.03,
         "distance_km": 3.36,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2729,7 +2826,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.13,
         "distance_km": 2.61,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2757,7 +2855,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.71,
         "distance_km": 1.14,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2785,7 +2884,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.0,
         "distance_km": 2.0,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2813,7 +2913,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.44,
         "distance_km": 2.29,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2841,7 +2942,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.1,
         "distance_km": 1.4,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2869,7 +2971,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.81,
         "distance_km": 1.21,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2897,7 +3000,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.94,
         "distance_km": 3.28,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2925,7 +3029,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.68,
         "distance_km": 0.84,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2953,7 +3058,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.59,
         "distance_km": 1.06,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -2981,7 +3087,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.97,
         "distance_km": 1.98,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3009,7 +3116,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.5,
         "distance_km": 1.67,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3037,7 +3145,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.25,
         "distance_km": 1.5,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3065,7 +3174,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.97,
         "distance_km": 1.31,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3093,7 +3203,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.1,
         "distance_km": 2.07,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3121,7 +3232,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.4,
         "distance_km": 1.6,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3149,7 +3261,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.13,
         "distance_km": 1.42,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3177,7 +3290,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.58,
         "distance_km": 1.05,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3205,7 +3319,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.79,
         "distance_km": 1.86,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3233,7 +3348,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.52,
         "distance_km": 1.01,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3261,7 +3377,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.91,
         "distance_km": 1.27,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3289,7 +3406,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.86,
         "distance_km": 1.24,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3317,7 +3435,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.38,
         "distance_km": 2.25,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3345,7 +3464,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.75,
         "distance_km": 1.83,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3373,7 +3493,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.43,
         "distance_km": 1.62,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3401,7 +3522,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.86,
         "distance_km": 0.93,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3429,7 +3551,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.8,
         "distance_km": 1.2,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3457,7 +3580,8 @@
         "speed_limit_kmph": 30,
         "normal_travel_time_min": 1.2,
         "distance_km": 0.6,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3485,7 +3609,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.8,
         "distance_km": 1.2,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3513,7 +3638,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.81,
         "distance_km": 1.87,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3541,7 +3667,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.06,
         "distance_km": 1.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3569,7 +3696,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.46,
         "distance_km": 1.64,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3597,7 +3725,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.77,
         "distance_km": 1.85,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3625,7 +3754,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.61,
         "distance_km": 1.07,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3653,7 +3783,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.56,
         "distance_km": 2.37,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3681,7 +3812,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.03,
         "distance_km": 2.02,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3709,7 +3841,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.17,
         "distance_km": 2.11,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3737,7 +3870,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.35,
         "distance_km": 1.57,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3765,7 +3899,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.55,
         "distance_km": 1.03,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3793,7 +3928,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.76,
         "distance_km": 3.13,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3821,7 +3957,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.13,
         "distance_km": 3.44,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3849,7 +3986,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 3.28,
         "distance_km": 2.73,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3877,7 +4015,8 @@
         "speed_limit_kmph": 50,
         "normal_travel_time_min": 4.34,
         "distance_km": 3.62,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3905,7 +4044,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 2.5,
         "distance_km": 1.67,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3933,7 +4073,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 1.62,
         "distance_km": 1.08,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",
@@ -3961,7 +4102,8 @@
         "speed_limit_kmph": 40,
         "normal_travel_time_min": 3.23,
         "distance_km": 2.15,
-        "one_way": false
+        "one_way": false,
+        "distance_source": "configured"
       },
       "geometry": {
         "type": "LineString",

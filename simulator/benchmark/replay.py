@@ -3,9 +3,12 @@
 from pathlib import Path
 from typing import Any
 
+import re
+
 import yaml
 
 _LIBRARY = Path(__file__).resolve().parent.parent / "scenarios" / "library"
+_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 
 
 def _tick_key(action: Any) -> int:
@@ -22,8 +25,10 @@ def apply_run_plan(app, run: dict[str, Any]) -> dict[str, Any]:
         scenario_names = [run["scenario"]]
     actions: list[dict[str, Any]] = []
     for name in scenario_names:
+        if not isinstance(name, str) or not _NAME_RE.match(name):
+            raise ValueError(f"Saved scenario name is invalid: {name!r}")
         path = _LIBRARY / f"{name}.yaml"
-        if not path.is_file() or path.parent != _LIBRARY:
+        if not path.is_file() or path.resolve().parent != _LIBRARY.resolve():
             raise ValueError(f"Saved scenario is not in the library: {name}")
         definition = yaml.safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(definition, dict):

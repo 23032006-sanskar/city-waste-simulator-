@@ -10,10 +10,11 @@ Phases 1-8 plus the v1 integration-contract upgrade are implemented:
 """
 
 import hmac
+import logging
 import threading
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -59,6 +60,8 @@ from observations.observation_store import ObservationStore
 from scenarios.scenario_engine import ScenarioEngine
 from scenarios.scenario_loader import ScenarioLoader
 from security.ratelimit import RateLimiter
+
+logger = logging.getLogger("city_waste_simulator")
 
 
 def _init_simulator_state(app: FastAPI) -> None:
@@ -183,6 +186,7 @@ def _init_simulator_state(app: FastAPI) -> None:
             else None
         ),
         simulator_version=settings.simulator_version,
+        state_lock=getattr(app.state, "run_lock", None),
     )
 
 
@@ -206,6 +210,19 @@ def create_app() -> FastAPI:
     recover_interrupted_runs(app.state.run_store)
     _init_simulator_state(app)
     app.state.reset_world = lambda: _init_simulator_state(app)
+
+    @app.middleware("http")
+    async def limit_request_size(request: Request, call_next):
+        if request.method in {"POST", "PUT", "PATCH"}:
+            length_header = request.headers.get("content-length")
+            if length_header is not None:
+                try:
+                    length = int(length_header)
+                except ValueError:
+                    return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+                if length > settings.max_request_bytes:
+                    return JSONResponse(status_code=413, content={"detail": "Request body is too large."})
+        return await call_next(request)
 
     @app.middleware("http")
     async def require_api_token(request, call_next):
@@ -252,6 +269,11 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:
         return RedirectResponse(url="/dashboard/", status_code=307)
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
     return app
 

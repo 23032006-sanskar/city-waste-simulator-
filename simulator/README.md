@@ -2,7 +2,7 @@
 
 This is a deterministic FastAPI simulator for a city-wide Bhubaneswar waste collection world. It was first named Smart Waste Collection Simulator; it is now called City Waste Simulator in the dashboard, the API docs and this README. It provides public world state, raw observations, raw events, caller-supplied command execution, scenarios, manual disturbance controls, a read-only evaluation report, and a browser dashboard.
 
-Status: Phases 1–8 are complete, plus the v1 integration upgrade: a versioned contract under `/api/v1`, mechanical command checks (route versions, one-way roads, flooded roads, bin access, capacity, depot state), richer scenarios and sensor faults, city profile import, a deterministic run/replay/compare harness with export, relay security, and a Leaflet street map in the dashboard (with the SVG schematic map as fallback). All 213 tests pass (2 third-party deprecation warnings).
+Status: Phases 1–8 are complete, plus the v1 integration upgrade: a versioned contract under `/api/v1`, mechanical command checks (route versions, one-way roads, flooded roads, bin access, capacity, depot state), richer scenarios and sensor faults, city profile import, a deterministic run/replay/compare harness with export, relay security, and a Leaflet street map in the dashboard (with the SVG schematic map as fallback). All 226 tests pass (2 third-party deprecation warnings).
 
 The `/dashboard/` page is a guided simple view for normal users: 4 plain summary cards, a street map (OpenStreetMap tiles, layer toggles, bin clustering, popups, route lines) with one-click switch to the schematic SVG map, and a 5-step test flow:
 
@@ -79,7 +79,7 @@ Or in Git Bash:
 .venv314/Scripts/python.exe -m pytest -q --basetemp "$TEMP/sws-pytest-tmp"
 ```
 
-Expected result: 213 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
+Expected result: 226 passed, 2 warnings. Do not use a `.pytest-tmp` folder inside the project; OneDrive can lock it and cause permission errors.
 
 Clean source ZIP (no venvs, caches, secrets or run data):
 
@@ -88,3 +88,31 @@ Clean source ZIP (no venvs, caches, secrets or run data):
 ```
 
 It writes `dist/city-waste-simulator-source.zip`.
+
+## What is realistic and what is approximate
+
+Realistic or mechanically enforced:
+
+- Public/hidden separation: hidden fill, hidden sensor condition, fill rates, evaluator data and future scenario actions never enter the v1 public snapshot or decision relay.
+- Bin fill grows from capacity and elapsed simulated time; collection resets the physical bin only after an accepted truck operation at the same node.
+- Truck capacity, waste compatibility, bin access, depot state, one-way direction, road closures, flooded roads, active route invalidation, stale route versions and idempotent replays are enforced mechanically.
+- Sensor faults (noise, bias, stuck, spike, drift, delayed, offline) are deterministic per bin, condition and tick.
+- Scenario actions are tick-driven raw disturbances. Replays with the same simulator version, plan and seeds are deterministic.
+- Road geometry can be LineString or MultiLineString; geometry lengths are computed from coordinates when explicit distance is absent. One-way, speed limits, normal travel time, traffic travel time, blockages and flooding are represented.
+
+Approximate or deliberately out of scope:
+
+- The built-in Bhubaneswar road distances are curated approximations from `config/area_config.yaml`, labelled `configured`. They are not surveyed road lengths. Imported profiles that supply `distance_km` are labelled `explicit`; when distance is missing, geometry length (`geometry_estimate`) is used first, then straight-line node distance (`straight_line_estimate`).
+- The simulator does not solve routing, dispatch, collection scheduling or optimization. An external algorithm supplies every route and move.
+- Travel is one edge per `MOVE_ONE_STEP` command; command movement and collection are not simulated as continuous motion or timed service. Distance and travel time are reported as factual edge facts.
+- Traffic is a per-road state plus travel-time value changed by events; there is no continuous congestion flow model. Monsoon effects are scenario-driven disturbances, not a weather physics model.
+- Fuel and cost values in benchmark facts are rough planning estimates with explicit assumptions (see `docs/BENCHMARK_METHODOLOGY.md`); they are not calibrated fleet measurements.
+- The app is a single-world, single-active-run local simulator. It does not provide multi-user session isolation. Concurrent HTTP writes are serialized by one shared lock, and one active run at a time is enforced.
+
+## Security notes
+
+- Outbound decision URLs are validated with `security/outbound.py`: http/https only, no credentials, DNS/IP checks, blocked link-local/metadata and reserved ranges, private ranges only by explicit host allowlist, https required for remote hosts, and loopback http only in `local` mode or when allowlisted.
+- Requests use `GenericRestAdapter` for both v1 and legacy relays: redirects are rejected, timeouts and response size caps apply, content types are restricted, JSON depth is capped, and the connected peer address is re-checked where the transport exposes it. DNS is revalidated before each call to reduce rebinding risk.
+- Set `SIM_API_TOKEN` to require `Authorization: Bearer <token>` for all non-GET requests. GET routes remain public for local dashboard use; do not expose the API to an untrusted network without a reverse proxy or additional access control.
+- Request bodies have a size limit (`SIM_MAX_REQUEST_BYTES`, default 5 MB). Scenario names, profile names, library paths and run IDs are validated. Invalid payloads return 4xx, and unhandled server errors return a generic 500 body.
+- Debug/evaluation endpoints and legacy `/evaluation/report` expose evaluator facts for local use; they are not part of the decision contract and must not be sent to external algorithms.

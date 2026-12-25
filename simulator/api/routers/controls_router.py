@@ -1,7 +1,7 @@
 """Manual raw-disturbance injection. These controls never make decisions."""
 from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from domain.enums import TrafficState
 
 router = APIRouter()
@@ -13,7 +13,7 @@ class ControlEventRequest(BaseModel):
 
 
 class ControlEventBatchRequest(BaseModel):
-    events: list[ControlEventRequest]
+    events: list[ControlEventRequest] = Field(max_length=200)
 
 
 def _apply_control_event(engine, item: ControlEventRequest):
@@ -35,7 +35,7 @@ def _outcome(engine, index: int, item: ControlEventRequest) -> dict[str, Any]:
     """Run one raw disturbance and report its factual result. A bad item does not stop the rest."""
     try:
         event = _apply_control_event(engine, item)
-    except (KeyError, ValueError, TypeError) as error:
+    except (KeyError, ValueError, TypeError, OverflowError) as error:
         return {"index": index, "action": item.action, "accepted": False, "error": f"Invalid control parameters: {error}"}
     return {
         "index": index,
@@ -49,7 +49,8 @@ def _outcome(engine, index: int, item: ControlEventRequest) -> dict[str, Any]:
 
 @router.post("/controls/event")
 def inject_event(request: Request, body: ControlEventRequest) -> dict[str, Any]:
-    outcome = _outcome(request.app.state.world_event_engine, 0, body)
+    with request.app.state.run_lock:
+        outcome = _outcome(request.app.state.world_event_engine, 0, body)
     if not outcome["accepted"]:
         raise HTTPException(status_code=422, detail=outcome["error"])
     return {key: outcome[key] for key in ("event_id", "event_type", "timestamp")}
@@ -59,6 +60,7 @@ def inject_event(request: Request, body: ControlEventRequest) -> dict[str, Any]:
 def inject_events(request: Request, body: ControlEventBatchRequest) -> dict[str, Any]:
     """Apply each raw disturbance in order. Items are independent."""
     engine = request.app.state.world_event_engine
-    results = [_outcome(engine, index, item) for index, item in enumerate(body.events)]
+    with request.app.state.run_lock:
+        results = [_outcome(engine, index, item) for index, item in enumerate(body.events)]
     accepted = sum(1 for result in results if result["accepted"])
     return {"accepted": accepted, "rejected": len(results) - accepted, "results": results}
