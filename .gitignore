@@ -23,8 +23,6 @@ __pycache__/
 *.log
 dist/
 
-# Local duplicate folders, tool state and unrelated clones
+# Local duplicate folders and unrelated clones
 * - Copy*
-.freebuff/
-/rute-hijau/
 /smart waste management system/

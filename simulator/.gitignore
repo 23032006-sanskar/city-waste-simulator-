@@ -11,13 +11,11 @@ benchmark/runs.json
 benchmark/runs.json.*.tmp
 benchmark/runs.json.corrupt
 
-# Local duplicate folders/files, tool state and logs
+# Local duplicate folders/files, editor state and logs
 * - Copy*
 *.tmp
 *.log
 *.corrupt
-.freebuff*/
-.cloud-attachments*/
 .vscode/
 
 # Local secrets, source archives and private working notes

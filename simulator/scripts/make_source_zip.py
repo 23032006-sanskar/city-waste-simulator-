@@ -7,9 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "dist" / "city-waste-simulator-source.zip"
 
 EXCLUDED_DIR_NAMES = {
-    ".git", ".freebuff", ".cloud-attachments", ".pytest_cache", ".vscode", "dist",
-    "__pycache__", ".venv", ".venv314", "venv", "htmlcov", ".mypy_cache", ".ruff_cache",
-    ".tox", ".idea",
+    "dist", "__pycache__", "venv", "htmlcov",
 }
 EXCLUDED_FILE_NAMES = {".env", "runs.json", "runs.json.tmp", ".coverage"}
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".zip", ".tmp", ".log", ".bak", ".corrupt"}
@@ -18,10 +16,9 @@ TRACKED_PROFILE_DIRS = {"bhubaneswar_demo", "_template"}
 
 def _skip(relative: Path) -> bool:
     parts = relative.parts
-    excluded_prefixes = (".venv", ".pytest", ".cloud-attachments", ".freebuff", ".mypy", ".ruff")
     if any(
         part in EXCLUDED_DIR_NAMES
-        or part.startswith(excluded_prefixes)
+        or part.startswith(".")
         or " - Copy" in part
         for part in parts[:-1]
     ):

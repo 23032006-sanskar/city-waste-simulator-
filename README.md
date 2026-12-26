@@ -1,6 +1,6 @@
 # City Waste Simulator
 
-A modular simulation platform for testing and evaluating waste-collection decision-making algorithms.
+A modular city waste-collection simulation and benchmarking platform that lets independent external decision-making algorithms interact with the simulated environment.
 
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -100,7 +100,7 @@ In automatic mode, the simulator's relay (`POST /api/v1/benchmark/auto` or `/aut
 - **Tests:** pytest and httpx (through FastAPI/Starlette's test client).
 - **Storage:** a local JSON file (`benchmark/runs.json`) for saved runs. No database.
 - **Dashboard:** one static `index.html` file with plain JavaScript and CSS. No frontend build step. It loads Leaflet 1.9.4 and Leaflet.markercluster 1.5.3 from unpkg, and OpenStreetMap tiles, when the browser has internet access. The SVG schematic map works without those resources.
-- **Example clients:** standard-library Python only. The RuteHijau adapter calls a separate external optimizer service over HTTP.
+- **Example clients:** standard-library Python only. The example decision apps show how an external algorithm reads public data and sends commands to the simulator.
 
 ## Project structure
 
@@ -136,7 +136,7 @@ smart-waste-system/
     ├── scripts/                  schema, city data and source ZIP helpers
     ├── dashboard/                index.html (street map, schematic map, manual)
     ├── docs/                     architecture, API contract, city import, scenarios, benchmark
-    ├── examples/                 example decision apps and the RuteHijau adapter
+    ├── examples/                 original example decision apps
     └── tests/                    pytest suite
 ```
 
@@ -297,11 +297,12 @@ curl -X POST http://127.0.0.1:8000/api/v1/benchmark/auto \
 
 ### Legacy routes and example apps
 
-The dashboard and older tools use the original routes: `/city/state`, `/bins`, `/trucks`, `/observations`, `/events`, `/simulation/tick`, `/simulation/reset`, `/dispatch`, `/route`, `/move`, `/collect`, `/return-to-depot`, `/scenarios/*`, `/controls/*`, `/runs/*` and `/benchmark/auto-run`. Their automatic mode calls a decision URL with public facts and expects `{"commands": [{"path": "/move", "body": {...}}], "done": false}`. Three examples are included:
+The dashboard and older tools use the original routes: `/city/state`, `/bins`, `/trucks`, `/observations`, `/events`, `/simulation/tick`, `/simulation/reset`, `/dispatch`, `/route`, `/move`, `/collect`, `/return-to-depot`, `/scenarios/*`, `/controls/*`, `/runs/*` and `/benchmark/auto-run`. Their automatic mode calls a decision URL with public facts and expects `{"commands": [{"path": "/move", "body": {...}}], "done": false}`. Two original example decision apps are included:
 
 - `examples/decision_app.py` - smallest legacy example. Sends T1 to bin B1 on port 9000.
 - `examples/contract_decision_app.py` - v1 example. Picks the nearest accessible bin with a small breadth-first search on port 9100 and works on imported cities.
-- `examples/rute_hijau_decision_app.py` - adapter that calls the separate [RuteHijau](https://github.com/robotjaol/rute-hijau) route optimizer (MIT) over HTTP and converts its order into legacy simulator commands. It uses truck T1 only, requires a clean plan with no closed roads on its route, and stops when no sensor-reading bins remain. The docstring has the start steps. It was tested against RuteHijau's engine with the simulator's relay timeout set to 20 seconds, because one optimization call takes about 8 seconds.
+
+Both examples are original project examples that show the connector shape. External decision algorithms, including any third-party algorithm used only for testing, are separate programs. They are not part of the simulator and are not required for it to run.
 
 ## City profiles and scenarios
 
@@ -410,7 +411,6 @@ Test areas include the core simulation phases 1-8, plan and timer behavior, benc
 - Add multi-user sessions and per-user run isolation with proper authentication.
 - Improve the movement model with continuous travel time, service time and a simple traffic flow model.
 - Add city profile upload and management to the dashboard.
-- Expand the RuteHijau adapter to use the v1 contract and multiple trucks.
 
 ## Author
 
