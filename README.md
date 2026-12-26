@@ -109,7 +109,6 @@ smart-waste-system/
 ├── README.md                     this file
 ├── LICENSE                       Apache License 2.0
 ├── .gitignore
-├── waste-management-app/         separate decision app project
 └── simulator/
     ├── main.py                   FastAPI app wiring, middleware, startup recovery
     ├── requirements.txt          original Python 3.12 pins
